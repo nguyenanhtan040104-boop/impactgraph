@@ -212,12 +212,13 @@ traversed. Nothing flows from a declaration to its implementations or between si
 **Algorithm (per changed, non-cosmetic symbol).**
 
 1. Build the flow graph: each stored edge yields one directed flow edge with a hop level.
-2. Run a widest-path search: label the changed symbol (confirmed, distance 0); repeatedly
-   finalize the best unfinalized node ordered by (stronger level, smaller distance, smaller
-   node id); relax outgoing flow edges with candidate level = weaker of node level and hop
-   level, distance + 1; ties broken by the lexicographic sequence of flow-edge ids.
-   Extension never improves a label, so the ordering is monotone, cycles are safe, and the
-   result is deterministic. There is no path enumeration.
+2. Phase 1: widest-path search for the best level of every node (strongest label first, each
+   node finalized once, candidate level = weaker of node level and hop level). Phase 2: for
+   each of the four levels as a threshold, a breadth-first search over flow edges at or above
+   the threshold gives shortest distances; a node takes its distance from the search at its
+   own best level. Ordering the whole search by (level, distance) in one pass is wrong
+   (see MVP_SPEC 4.2). Tie-break is canonical: adjacency sorted by flow-edge id, FIFO queue.
+   Cycles are safe, there is no path enumeration, and the result is deterministic.
 3. The result per (changed symbol, journey step) is the best path. Reaching a step
    entrypoint symbol continues across the `entrypoint` flow edge to the step node.
 4. `analysis.maxDepth` bounds expansion; any cut sets `truncated: true`, never silently.

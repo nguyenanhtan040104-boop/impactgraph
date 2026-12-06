@@ -23,7 +23,7 @@ Status: revision 2 (owner review applied; see DECISIONS.md). Sizes are relative 
 | M3 | Edges, unresolved sites, G1a harness | `calls`, `references`, `references_type`, `extends`, `implements_member`, `declares`, `imports`; unresolved sites with reason codes; evidence and provenance on every edge; canonical `graph.json`. A `bench/` tool that classifies every call site (R, H, A, U by reason, E) and draws the seeded edge sample for manual review. | AC-14, AC-20, AC-12 (graph part), AC-18 (first measurement) | L |
 | **G1a** | **Gate: analysis accuracy on real code** | Section 4.1. Owner decides continue, redesign, or stop. | Written G1a report | S |
 | M4 | Journey format | Schema, loader (YAML and JSON), validator J001 to J009, entrypoint resolution with suggestions, `journey validate`, `init`. | AC-01, AC-02 | M |
-| M5 | Impact engine | Flow table implementation (3.2.1), widest-path search (4.2), step aggregation, completeness, truncation. | AC-03 to AC-09, AC-23 | L |
+| M5 | Impact engine | Flow table implementation (3.2.1), two-phase best-level and shortest-distance search (4.2), step aggregation, completeness, truncation. | AC-03 to AC-09, AC-23, AC-25 | L |
 | **G1b** | **Gate: ground truth and product value** | Section 4.2. Owner decides continue, pivot to Option B, or stop. | Written G1b report | M |
 | M6 | Tests and ranking | Test detection, `tests` edges, per-test mock cap, journey links, `exercisesStep`, ranking with criticality evidence. | AC-10a, AC-10b, AC-11, AC-24 | M |
 | M7 | CLI and JSON report | `analyze`, `report`, `explain`, exit codes, `--fail-on`, error messages, versioned `report.json`, schemas under `schemas/`. | AC-12, AC-13, AC-15, AC-16 | M |

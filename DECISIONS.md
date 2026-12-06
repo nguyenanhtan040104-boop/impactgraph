@@ -43,6 +43,7 @@ my problem", not a large codebase. The target output is MVP_SPEC section 1.1.
 | e | Re-export and import specifiers could create bogus `references` edges | Specifiers are not references; aliases are followed to the original declaration |
 | f | Interface changes do not propagate to implementations; object-literal implementations are not linked | Declared as static limitations instead of left implicit |
 | g | G1 originally sat before journeys existed, so it could not measure journey correctness | Split into G1a (after M3, edges only) and G1b (after M5, journeys and impact) |
+| i | **Error in my own revision-2 algorithm.** The single widest-path search ordered by (level, distance) can return a longer distance than necessary, because a weak hop later on a path makes the level of earlier nodes irrelevant. A brute-force check on 20,000 random small graphs found 61 mismatches in distance (levels were right). Replaced by two phases: best level, then shortest distance per level threshold. The same check finds 0 mismatches. | MVP_SPEC 4.2, ARCHITECTURE 5.5, AC-25 |
 | h | Byte determinism could fail across Windows and Linux checkouts (CRLF) | Hashes and excerpts normalize line endings; tested in AC-12 and AC-22 |
 
 ## 4. Unresolved risks (honest list)

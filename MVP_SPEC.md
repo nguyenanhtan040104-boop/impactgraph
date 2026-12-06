@@ -4,6 +4,8 @@ Status: revision 2. Phase 1 specification with the owner's review applied (see
 DECISIONS.md). Nothing here is implemented. Schema version `0.1`; all schemas are draft
 until Phase 2 ships and are expected to change.
 
+Revision 2.1: the search algorithm in 4.2 was corrected (the first version of revision 2 chose wrong distances in some graphs) and AC-25 added.
+
 Changes from revision 1: explicit impact-flow direction per edge type (section 3.2.1),
 widest-path search instead of path enumeration (4.2), snapshot identity for committed and
 dirty working trees (3.7), test-to-journey relationship and ranking rewritten (5), unmapped
@@ -284,27 +286,43 @@ Anything not in this table is not an edge: it becomes an unresolved site or is o
 
 ### 4.2 Path level and the search algorithm
 
-Path level = weakest hop level on the path. Distance = number of flow steps from the changed
-symbol to the entrypoint symbol (the final `entrypoint` step is not counted).
+Path level = weakest hop level on the path (order: confirmed, strongly_supported,
+potential, unknown; unknown is the weakest). A path's level can only stay equal or get
+weaker as hops are added; it is never raised. Distance = number of flow steps from the
+changed symbol to the entrypoint symbol (the final `entrypoint` step is not counted).
 
-Impact paths are found with a **widest-path search per changed symbol**, not by enumerating
-paths (which can explode and is not deterministic under pruning):
+The **best path** to a node is the path with the strongest level; among paths with that
+level, the shortest. Impact paths are found per changed symbol in two phases (a single
+search ordered by level and then distance is *not* correct, because a weak hop later on a
+path makes the level of earlier nodes irrelevant, so the shortest best-level path can use a
+weaker sub-path; this was found by brute-force checking, see DECISIONS.md):
 
 1. Build the flow graph by applying table 3.2.1 to every stored edge.
-2. Label the changed symbol with level confirmed, distance 0.
-3. Repeatedly finalize the unfinalized node with the best label, ordered by (stronger level,
-   then smaller distance, then smaller node id). Relax its outgoing flow edges: candidate
-   level = weaker of (node level, hop level), candidate distance = distance + 1. A candidate
-   replaces a label if its level is stronger; if equal, if its distance is shorter; if equal,
-   if its sequence of flow-edge ids is lexicographically smaller.
+2. **Phase 1, best level.** Widest-path search: label the changed symbol confirmed; repeatedly
+   finalize the unfinalized node with the strongest label (ties by node id); relax outgoing
+   flow edges with candidate level = weaker of (node level, hop level). Each node is
+   finalized once, so cycles and recursion terminate. This gives `L*(n)` for every
+   reachable node. A node with no label has no path (status `no-evidence`); a node labeled
+   `unknown` has a path whose best level is unknown.
+3. **Phase 2, shortest distance at that level.** For each threshold `t` in (confirmed,
+   strongly_supported, potential, unknown), run a breadth-first search from the changed
+   symbol that uses only flow edges with hop level at least `t`. A node `n` takes its distance
+   and path from the search with `t = L*(n)`. Tie-break: adjacency sorted by flow-edge id,
+   FIFO queue, first discovery wins (canonical and deterministic, not claimed to be the
+   lexicographic minimum).
 4. Stop expanding at `analysis.maxDepth`; if any expansion was cut, the result carries
    `truncated: true`.
-5. Cycles and recursion are safe because each node is finalized once. Extending a path
-   never improves its level and always increases distance, so this ordering is monotone and
-   the search is correct and deterministic.
 
-The result per (changed symbol, step) is the **best path**. Weaker alternative paths are not
-listed in the MVP.
+The result per (changed symbol, step) is the best path. Behavior in the cases a reviewer
+should check:
+
+- A confirmed path and an unknown path to the same node: the node is `confirmed`; the
+  unknown path is not listed in the MVP.
+- Level never rises: a path crossing `implements_member` (unknown) stays unknown whatever
+  the later hops are.
+- Cycles and recursion: each node is finalized once in phase 1 and BFS visits each node once.
+- No path versus unknown path: no label means `no-evidence`; a label of `unknown` means a
+  path exists but only through unknown hops.
 
 ### 4.3 Step impact level
 
@@ -533,6 +551,7 @@ directly), `receipt.test.ts` (calls `ReportService.render`), `cart.test.ts`,
 | AC-22 | Snapshot identity matrix: clean; unstaged edit; staged edit; edit staged then changed again on disk; untracked `.ts` file; untracked file ignored by `.gitignore`; CRLF versus LF copy of the same tree; `--head HEAD` on a dirty tree; `--head <other sha>`. | Clean gives `kind: commit`, and `--head WORKTREE` on a clean tree also gives `commit`. Unstaged and staged edits give `worktree-dirty` with the right counts and the same `inputDigest` when disk content is equal. Staged-then-changed adds `index-differs-from-disk`. Untracked `.ts` is included and changes the digest; the ignored file does not. CRLF and LF give the same digest. `--head HEAD` on dirty and `--head <other sha>` exit 3. A dirty report is never labeled `commit`, and its text and HTML show the banner. |
 | AC-23 | One minimal fixture per edge type in `fixtures/flow`. | Table-driven test asserts the flow direction of 3.2.1 for each type: `calls`, `references`, `references_type`, `extends` against; `implements_member` along (and not against); `imports` against with the potential cap; `entrypoint` against; `tests` against. A deliberately wrong direction in the engine makes the matching case fail. |
 | AC-24 | Two changed symbols in one commit: `roundCurrency` (reaches `checkout`, high) and `formatReceipt` (reaches `reports`, low), tests `pricing.test.ts` and `receipt.test.ts` at equal level and distance. Variants: (a) `roundCurrency` reaches the journey only through an unknown hop; (b) `reports` has no `criticality`. | Base case: `pricing.test.ts` ranks first because of criticality, and its `journeyLinks` list the full chain with the criticality source line. (a): the unknown link is displayed but not used, ranking falls to the next key, and the report says so. (b): criticality shows `unspecified`, ranking below `low`. A test with no journey link shows `none` and no invented criticality. |
+| AC-25 | Algorithm properties on the flow graph. (a) Diamond: a confirmed path and an unknown path reach the same step. (b) Bottleneck distance: node P reachable at confirmed distance 3 and at strongly_supported distance 1, then a strongly_supported hop to X. (c) Cycle: mutual recursion between two symbols on the path. (d) Brute-force cross-check: random small graphs (at least 5,000, fixed seed) comparing the engine's (level, distance) per node with exhaustive simple-path enumeration. | (a) step is `confirmed`; the unknown path is not reported. (b) X has level strongly_supported and distance 2, not 4. (c) terminates, same result under any edge order. (d) zero mismatches. Also: a path through `implements_member` is never reported stronger than unknown. |
 
 Definition of done for the MVP is the nine-step workflow of the original brief, demonstrated
 by `examples/shop` and automated as one test that runs those CLI commands in a temporary
