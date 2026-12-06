@@ -149,10 +149,13 @@ declarations.
 |---|---|---|
 | `f(...)`, `obj.m(...)`, `new C(...)` resolving to exactly one declaration | `calls` | Confirmed. |
 | Identifier referring to a function/class/variable used as a value (callback, assigned, returned, put in object) | `references` | Strongly Supported. |
-| Type annotation, generic argument, `extends`/`implements` clause naming a declared type | `references_type` | Strongly Supported. `extends` of a class also gives `extends`. |
-| Class/object member implementing an interface member or overriding a base member | `implements_member` | Traversed along its stored direction with hop level Unknown (see 5.3 and 5.5). |
-| `import { x } from "./m"` | `imports` (file to file) | Used for module-level change propagation and test detection. |
-| Declaration contained in a file | `declares` (file to symbol) | Structural; Confirmed. |
+| Type annotation, generic argument, `typeof` query or assertion naming a declared project type | `references_type` | Strongly Supported. Not created for an `implements` clause or a class `extends` expression: `implements` yields only `implements_member` edges, `extends` yields `extends` (AC-05b requires that an interface edit does not reach implementing classes). |
+| Class `extends` clause, interface `extends` clause | `extends` (derived to base) | Strongly Supported. |
+| Member of a class with an explicit `implements` or `extends` clause, with the same name as a member of that interface or base | `implements_member` | Traversed along its stored direction with hop level Unknown, whatever the number of implementations (MVP_SPEC 4.1.1). Structural conformance without a clause and object-literal implementations are not linked. |
+| Value import, side-effect import, re-export, `import("./literal")` resolving to a project file | `imports` (file to file) | Module-level propagation (Potential) and test detection. Type-only imports and external modules make no edge. |
+| Declaration contained in a file | `declares` (file to symbol) | Flows **along** from a module node to its own symbols, Potential, `module-level-change` (MVP_SPEC 3.2.1). |
+
+The checker's answer is mapped to project symbols through the declaration nodes recorded in the index (`declToId`). A declaration that is not indexed but lies inside an indexed symbol (object-literal member, nested function) is attributed to that symbol; if it is the caller's own symbol, no edge is made. `new C()` targets `C.constructor` when declared. Call sites are classified exactly once into the counters of `graph.json.stats.callSites` (resolved, declaredMember, ambiguous, external, internal, unresolved by reason), which are the G1a counters. Module specifiers are resolved with the checker, not by string matching. MVP_SPEC 3.2.3 gives, per edge type, semantics, flow, level, evidence, omissions and the fixtures that test them.
 
 Import and re-export specifiers are not references; aliases are followed with `getAliasedSymbol` to the original declaration. Overload signatures collapse into the implementation symbol. An enclosing symbol is the nearest enclosing top-level declaration or member (anonymous functions and inner functions are attributed to it), or the module scope; the
 edge goes from that enclosing symbol to the callee or referenced symbol.
@@ -168,12 +171,11 @@ Reason codes in the MVP:
 | `computed-member-call` | `obj[expr](...)` where `expr` is not a string literal. |
 | `any-typed-call` | Callee or receiver has type `any` or `unknown`. |
 | `dynamic-import` | `import(expr)` or `require(expr)` with a non-literal argument. |
-| `di-resolution` | Value obtained from a container or registry by string or token (pattern list below), or a constructor parameter typed by an interface. |
+| `dynamic-callee` | The callee is a parameter, a mutable variable, a destructured binding or a function-typed property without a function initializer. |
 | `eval-like` | `eval`, `new Function`. |
 | `unresolved-symbol` | The checker returns no symbol (missing types, broken imports). |
 
-The pattern list for `di-resolution` is conservative and explicit (documented, testable).
-**An unresolved site never becomes an edge.**
+`di-resolution` is reserved and not emitted in the MVP: a container-lookup pattern list would need its own ground truth, so such a call is reported as the checker can prove it (`any-typed-call` for an `any` result). **An unresolved site never becomes an edge.**
 
 **Dynamic dispatch is modeled as a hop, not as an unresolved site.** When a call's receiver
 is typed as an interface, abstract class or union, the checker resolves the call to the
@@ -183,8 +185,7 @@ establish is *which implementation runs*. So the adapter also adds `implements_m
 edges (implementing or overriding member to declared member), which are **Unknown** in the
 propagation direction. A union receiver that resolves to several declarations produces one
 `calls` edge per candidate, each marked Unknown with reason `ambiguous-target`.
-Dependency injection by interface type is covered by this same mechanism; DI by string or
-token lookup is `di-resolution`.
+Dependency injection by interface type is covered by this same mechanism. The number of known implementations is an annotation on the hop (0, 1, or more), never an input to its level: a single statically identifiable implementation stays `unknown` (MVP_SPEC 4.1.1).
 
 ### 5.4 Test detection
 
@@ -224,14 +225,13 @@ traversed. Nothing flows from a declaration to its implementations or between si
 3. The result per (changed symbol, journey step) is the best path. Reaching a step
    entrypoint symbol continues across the `entrypoint` flow edge to the step node.
 4. `analysis.maxDepth` is a reporting limit only (MVP_SPEC 4.2.1): labels are globally optimal; a best path longer than the limit is reported with its level and distance, `truncated: true` and no listed path, and is never shown as `no-evidence`.
-5. Module-level changes also flow against `imports` edges, capped at Potential.
+5. Module-level changes start at the module node and flow against `imports` (to importers) and along `declares` (to the module's own symbols). Every hop out of a module is Potential, so any path through a module is Potential at best (MVP_SPEC 3.2.1, 4.5). `maxDepth` is a provisional display default (12), not tuned by benchmarks; global level and distance do not depend on it.
 6. Tests are reached by the same search through `tests` edges. For tests whose file mocks
    modules, the search is re-run for that test with hops into mocked symbols capped.
 7. `exercisesStep(T, S)` runs the search from S's entrypoint and checks that T is reached
    at confirmed or strongly_supported.
-8. For each step the analyzer counts unresolved sites forward-reachable from its entrypoint
-   (bounded depth). This is the step's *completeness*; it is reported, never turned into an
-   impact claim.
+8. Completeness (MVP_SPEC 4.3.1): the set of distinct unresolved-site ids whose enclosing symbol is forward-reachable from the step's entrypoint (via `calls`, `references`, `extends`, and known implementations of declared members). Counted uniquely per step, never per traversal; a journey is a union; the report total is a union, never a sum. Not limited by depth; only by a symbol-count safety limit, which sets `truncated` and makes the numbers lower bounds. Reported with the reachable-symbol count and never converted into a percentage, a score or an impact claim.
+9. Weak evidence (`module-level-change`, `import-only`, `mocked-module`) always yields Potential, carries a fixed explanation and is never worded as a confirmed behavior change (MVP_SPEC 4.5).
 
 **Test and journey linking** follows MVP_SPEC 5: Test, changed symbol, Step, Journey, each
 link evidenced; only links at confirmed, strongly_supported or potential count for ranking;
