@@ -1,6 +1,7 @@
 # G1 validation report
 
 **Status: IN PROGRESS. Both baselines measured. fp-ts FAILS G1a-1 and G1a-3; mikro-orm passes the three automatic metrics. Independent review has not happened.**
+**Explicit results: fp-ts FAILS G1a-1 (54.66%) and G1a-3 (45.34%). mikro-orm passes ONLY the three automatic metrics (G1a-1, G1a-2, G1a-3); its G1a-4 and G1a-5 are unreviewed. A mikro-orm pass does not offset an fp-ts fail.**
 **Recommendation: none. No GO, CONDITIONAL GO or NO-GO is issued until both baselines, the independent reviews and the three-OS CI exist.**
 
 Implementation under test: M3 at commit `4d73095`. Harness and scope lock committed at `97a1aef` (before any run).
@@ -64,37 +65,54 @@ Preserved files (SHA-256, also in `bench/results/fp-ts/SHA256SUMS`, verified OK 
 
 The samples were drawn from this run and are not regenerated. The analyzer was not changed after this run.
 
-## 3. Diagnosis of the 2,280 `dynamic-callee` sites (findings, NOT baseline results)
+## 3. Investigation of the 2,280 fp-ts `dynamic-callee` sites (findings, not baseline results)
 
-Method: `bench/scripts/diagnose-dynamic-callee.mjs`, external and read-only. It re-opens the pinned project, looks up each stored in-scope `dynamic-callee` site by file, line and column (0 unmatched of 2,280), and records the kind of the callee's first declaration. It does not touch the analyzer, graph or any baseline file. Output: `bench/results/fp-ts/diagnosis-dynamic-callee.json`. Caveat: only the first declaration is classified.
+Two external, read-only scripts, no analyzer call and no baseline file touched (baseline hashes re-verified, see section 8):
+`bench/scripts/diagnose-dynamic-callee.mjs` (first pass, first declaration only) and `bench/scripts/diagnose-dynamic-callee-detail.mjs` (second pass: all declarations of the callee symbol, the extractor's own symbol resolution, alias chains, every call that starts at a position). Output: `diagnosis-dynamic-callee.json` and `diagnosis-dynamic-callee-detail.json` (hashes in `SHA256SUMS.diagnosis`). The second pass reconciles 2,279 of 2,280 sites with the analyzer's recorded decision; 1 is unreconciled (below).
 
-| Group (callee declaration) | Sites |
-|---|---|
-| Parameter (function type 278, untyped 261, type reference 180, indexed access 3) | 722 |
-| `const`, initializer is a call expression (identifier callee 578, member callee 13) | 591 |
-| Function-valued interface property (PropertySignature; function type 433, type reference 19, type literal 6) | 458 |
-| `const`, initializer is a property access (identifier callee 310, member callee 17) | 327 |
-| `const`, initializer is an identifier (identifier callee 69, member callee 24) | 93 |
-| FunctionDeclaration (identifier callee 34, member callee 8) | 42 |
-| `const`, initializer function-like (identifier callee 27, member callee 8) | 35 |
-| BindingElement | 7 |
-| No declaration (ConditionalExpression callee) | 4 |
-| `const`, initializer is a conditional expression | 1 |
-| Interface MethodSignature | 0 (such calls would be class H; there are no H sites at all) |
+**Correction to the first pass.** The first pass reported 42 `FunctionDeclaration` and 35 function-like `const` sites as dynamic. That was a diagnostic artifact: in a curried call such as `f(a)(b)` the outer and inner call start at the same position and the first pass inspected the inner one. The second pass finds no site whose callee symbol has only statically bound declarations. Those sites are curried or call-result callees (group D' below). No analyzer defect is implied by them.
 
-Two kinds of statement, kept apart:
+| Group | Sites | % of N | Verdict |
+|---|---|---|---|
+| A. Parameter (677) or destructured binding (7) | 684 | 13.55% | **Expected limitation** (dynamic by nature: the caller supplies the function) |
+| D. `const` whose initializer is a call result (`const SF = f(S)`) | 557 | 11.03% | **Expected limitation in principle** (value computed at runtime); unresolved question whether some are statically trackable (return-value analysis is outside the MVP) |
+| B. Function-valued property signature in an `interface` | 458 | 9.07% | **Classification inconsistency, confirmed by source and code reading** (section 4); owner decision needed |
+| C. `const` alias chain ending in ONE statically bound function (`export const isNonEmpty = NEA.isNonEmpty`) | 399 | 7.90% | **Analyzer limitation, confirmed on the examples read**: the target is statically one function and is not followed |
+| D'. Callee is itself a call result (`splitAt(n)(as)`, `(cond ? a : b)(x)`) | 161 | 3.19% | **Expected limitation** (callee is a runtime value); includes the 2 conditional-expression callees |
+| C'. `const` alias chain ending in a non-function declaration (`of(_.emptyRecord)` style `Do`/`ApT` constants, one `PropertySignature`) | 19 | 0.38% | Expected limitation, not examined further |
+| E. `const` initialized with a conditional expression | 1 | 0.02% | Expected limitation |
+| Z. Unreconciled: `src/function.ts:215` `f(a)(args[0])`; recorded 1 dynamic site, replay predicts 2 | 1 | | **Unresolved question** (probably the inner call is `any`-typed; not verified) |
+| Total | 2,280 | 45.17% | |
 
-**By design (the rule in MVP_SPEC 3.5 does what it says):** parameters (722) and BindingElements (7) are values chosen by the caller; an honest tool cannot bind them statically. This is the "dynamic by nature" case.
+Evidence for B and C (read in the pinned source, TypeChecker data from the second pass):
+- B: all 458 callee declarations are a single `PropertySignature` directly in an `InterfaceDeclaration`; 0 are in abstract classes or type literals; all 458 are `readonly`; the checker reports a call signature for every one (458 of 458 callable). Representative: `src/Alt.ts:26` declares `readonly alt: <A>(fa, that) => HKT<F, A>`; `src/Alt.ts:104` and `src/Alternative.ts:132` call `F.alt(...)` where `F: Alt<F>`.
+- C: `src/Array.ts:86` is `export const isNonEmpty: <A>(as: Array<A>) => as is NonEmptyArray<A> = NEA.isNonEmpty`; `src/NonEmptyArray.ts:64` defines it as one `const` arrow function; the calls at `src/Array.ts:264`, `:306`, `:353` therefore have exactly one static target but are reported as `dynamic-callee`. 399 sites end in a chain of `const` aliases whose final declarations are all statically bound by the analyzer's own rule.
 
-**Unconfirmed or partially verified classification inconsistencies (candidates, not confirmed bugs):**
-1. Function-valued interface properties versus method signatures. Read in the pinned source: `src/Alt.ts:26` declares `readonly alt: <A>(fa, that) => HKT<F, A>` (a PropertySignature), and `src/Alt.ts:104` calls `F.alt(...)` where `F: Alt<F>` is a parameter. The rule sends this to `dynamic-callee`, while the same call written as an interface method signature would be class H. For dispatch these are the same situation (interface member, implementation chosen at runtime). Verified for this example; the 458 group total is by pattern, not by reading each site. Whether to treat it as H is a design decision for the owner, not a decision made here.
-2. `const` bound to a non-function-like initializer. Read in the pinned source: `src/Array.ts:86` is `export const isNonEmpty: <A>(as) => as is NonEmptyArray<A> = NEA.isNonEmpty`, and `src/NonEmptyArray.ts:64` defines `isNonEmpty` as one const arrow function. The call at `src/Array.ts:264` is therefore statically one function through an alias, yet it is `dynamic-callee`. Verified for this example only. The 327 and 93 groups (property access and identifier initializers) may contain more aliases; they may also contain values that are genuinely dynamic. Not separated yet.
-3. `const` with a call-expression initializer (591 sites, for example `const SF = f(S)`, `src/Alternative.ts:129`). The callee is a value produced by calling another function. Whether each is dynamic by nature (curried or higher-order results) or statically trackable was not checked per site. Not confirmed either way.
-4. FunctionDeclaration (42) and function-like `const` (35) classified as dynamic: the rule says these are bound, so these sites should not appear. A likely explanation is that the callee at the stored position is a call result (curried call such as `f(a)(b)`) or an artifact of the diagnostic reading only the first declaration. Not verified. Not called a bug.
+What is not known: whether fixing B and C is safe in every case (see the separate proposal), how many of D are statically trackable, and the 365 mikro-orm `dynamic-callee` sites (not examined).
 
-Not established: how many of the 2,280 are fixable, and whether fixing would pass G1a-1 or G1a-3. Fixing is not authorized yet. No analyzer change, no second run.
+## 4. Interface method signatures versus function-valued interface properties
 
-## 4. Baseline run 2: mikro-orm (operational record)
+Semantics. In TypeScript `interface I { m(x: number): number }` and `interface I { readonly m: (x: number) => number }` give the checker one declaration (`MethodSignature` or `PropertySignature`) and say nothing about which implementation runs. For call-target resolution they are the same situation: a declared member of a contract, implementation chosen at runtime. The analyzer treats the first as class H and the second as `dynamic-callee`.
+
+Evidence of inconsistency inside the analyzer itself (read, not run): `src/ts/edges.ts` `isDeclaredMember` already lists `PropertySignature` as a declared member that would be class H, but `staticallyBound` rejects a `PropertySignature` before that code is reached in call mode, so that branch is dead for calls. MVP_SPEC 3.5 states the current behavior explicitly (a "function-typed property or interface property signature" is `dynamic-callee`), so the behavior is as documented; what is in question is the rule, not an implementation slip.
+
+Distinction to keep (the owner's conditions, adopted as the proposed rule): H only for a callee whose single declaration is a property with a callable type declared directly in an `interface` or an `abstract class`, with the exact declaration known to the TypeChecker, and with no claim about which implementation runs. Not H: mutable function-valued properties on ordinary classes and object literals, properties in anonymous type literals, parameters, variables. In fp-ts all 458 sites meet the conditions; mikro-orm has not been examined.
+
+Not decided: no analyzer change has been made. The rule awaits owner approval and an entry in DECISIONS.md.
+
+## 5. What fixing B and C would and would not do (arithmetic on the baseline, not a run)
+
+| Scenario | R | H | A+U | R/N | (A+U)/N |
+|---|---|---|---|---|---|
+| Baseline | 2,759 | 0 | 2,289 | 54.66% | 45.34% |
+| B moved to H | 2,759 | 458 | 1,831 | 54.66% | 36.27% |
+| B to H and C to R | 3,158 | 458 | 1,432 | 62.56% | 28.37% |
+
+The residual cannot be removed by these two fixes: parameters and bindings (684), call-result constants (557) and call-result callees (161) alone are 1,402 sites, 27.77% of N. So even if both fixes are right, fp-ts would still fail G1a-1 (62.56%, if H stays outside R) and G1a-3 (28.37%). Counting H as resolved would be a definition change, not a fix, and is not proposed. Whether G1a-3 at 15% is a realistic bar for a point-free, higher-order codebase is an owner question about the thresholds; it is raised, not answered, and nothing was tuned.
+
+Risk to name: moving B to H raises the classification metrics without making the impact output better, because implementers are usually object literals (instances), which the analyzer does not link to the interface member. The metric would improve while impact recall on such code would not. That is a reason to review any change against G1b-style evidence, not only against G1a rates.
+
+## 6. Baseline run 2: mikro-orm (operational record)
 
 | Item | Value |
 |---|---|
@@ -132,7 +150,7 @@ Scope as measured: 2,140 files in the program, 344 in scope (`packages/*/src/**`
 
 Automatic metrics only. G1a needs both repositories to pass, and fp-ts fails G1a-1 and G1a-3. The 365 mikro-orm `dynamic-callee` sites were not diagnosed.
 
-## 5. Steps and status
+## 7. Steps and status
 
 | Step | Status |
 |---|---|
@@ -144,10 +162,13 @@ Automatic metrics only. G1a needs both repositories to pass, and fp-ts fails G1a
 | Independent review of G1a-4 and G1a-5 (both repos) | **Not done; needs a non-author reviewer** (`bench/REVIEWER_INSTRUCTIONS.md`). Author labels are not allowed |
 | G1b (journeys, 30 labeled changes, V8 coverage) | Deferred until an application repo is chosen |
 | Windows, Linux, macOS | Windows only. Linux and macOS pending the owner's push |
+| Interface-property and alias findings | Investigated; change proposal in `bench/PROPOSAL_dynamic-callee.md`; awaiting owner approval; nothing implemented |
 | M4 | Not started |
 
-## 6. Known limitations that affect the readings
+## 8. Known limitations and integrity check
 Module-level changes are noisy at potential; a member call on a receiver from a broken import is labeled `any-typed-call`; object-literal and structural implementations, decorator DI and callbacks invoked elsewhere are not linked; owner-symbol attribution is not method-level; the readonly function-property check covers one class only. A low unresolved count is not coverage. G1a gives no evidence about journey-level impact accuracy (that is G1b).
 
-## 7. Verdict
+Integrity check (second round): all baseline files for fp-ts and mikro-orm match their recorded SHA-256. One bookkeeping discrepancy: the `diagnosis-dynamic-callee.json` line in `bench/results/fp-ts/SHA256SUMS` was written with a path relative to the repository root instead of to the results folder, so `sha256sum -c` run inside the folder cannot open it (the hash itself is correct when checked from the root). `SHA256SUMS` was left as committed; correct-path hashes of both diagnosis files are in `SHA256SUMS.diagnosis`.
+
+## 9. Verdict
 None. Evidence required first: independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.

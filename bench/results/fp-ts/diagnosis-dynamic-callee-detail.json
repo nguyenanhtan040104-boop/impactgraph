@@ -1,0 +1,122 @@
+{
+  "target": "fp-ts",
+  "sites": 2280,
+  "unmatched": 0,
+  "reconciled": 2279,
+  "unreconciled": 1,
+  "groups": [
+    {
+      "group": "A. parameter (dynamic by nature)",
+      "count": 677,
+      "examples": [
+        "src/Array.ts:201 return (a) => (predicate(a) ? [a] : [])",
+        "src/Array.ts:264 isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:264 isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:306 isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()"
+      ]
+    },
+    {
+      "group": "D. const = call result",
+      "count": 557,
+      "examples": [
+        "src/Alternative.ts:129 const SF = f(S)",
+        "src/Applicative.ts:115 concat: f(M).concat,",
+        "src/Applicative.ts:311 ap: (fgab, fga) => pipe(fgab, _ap(fga))",
+        "src/Array.ts:1097 return (as) => (isNonEmpty(as) ? f(as) : [])"
+      ]
+    },
+    {
+      "group": "B. function-valued property signature in interfaceDecl",
+      "count": 458,
+      "examples": [
+        "src/Alt.ts:104 return (startWith) => (as) => as.reduce((acc, a) => F.alt(acc, () => a), startWith)",
+        "src/Alternative.ts:102 return altAll_(F)(F.zero())",
+        "src/Alternative.ts:132 F.alt(SF.concat(first, second), () => F.alt(first, () => second)),",
+        "src/Alternative.ts:132 F.alt(SF.concat(first, second), () => F.alt(first, () => second)),"
+      ]
+    },
+    {
+      "group": "C. const alias chain ending in ONE statically bound function",
+      "count": 399,
+      "examples": [
+        "src/Array.ts:264 isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:306 isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()",
+        "src/Array.ts:306 isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()",
+        "src/Array.ts:353 isNonEmpty(as) ? onNonEmpty(NEA.init(as), NEA.last(as)) : onEmpty()"
+      ]
+    },
+    {
+      "group": "D'. callee is itself a call/other expression (CallExpression): curried or call-result callee",
+      "count": 159,
+      "examples": [
+        "src/Alternative.ts:102 return altAll_(F)(F.zero())",
+        "src/Array.ts:160 export const makeBy = <A>(n: number, f: (i: number) => A): Array<A> => (n <= 0 ? [] : NEA.makeBy(f)(n))",
+        "src/Array.ts:669 const [init, rest] = splitAt(spanLeftIndex(as, predicate))(as)",
+        "src/Array.ts:1242 n >= 1 && isNonEmpty(as) ? NEA.splitAt(n)(as) : isEmpty(as) ? [copy(as), []] : [[], copy(as)]"
+      ]
+    },
+    {
+      "group": "C'. const alias chain ending in a non-bound declaration (VariableDeclaration)",
+      "count": 18,
+      "examples": [
+        "src/IOEither.ts:1057 export const Do: IOEither<never, {}> = /*#__PURE__*/ of(_.emptyRecord)",
+        "src/IOEither.ts:1116 export const ApT: IOEither<never, readonly []> = /*#__PURE__*/ of(_.emptyReadonlyArray)",
+        "src/IOOption.ts:756 export const Do: IOOption<{}> = /*#__PURE__*/ of(_.emptyRecord)",
+        "src/IOOption.ts:789 export const ApT: IOOption<readonly []> = /*#__PURE__*/ of(_.emptyReadonlyArray)"
+      ]
+    },
+    {
+      "group": "A. destructured binding (dynamic by nature)",
+      "count": 7,
+      "examples": [
+        "src/State.ts:87 return [f(a), s3]",
+        "src/StateT.ts:110 return (fa) => (fab) => (s) => M.chain(fab(s), ([f, s]) => M.map(fa(s), ([a, s]) => [f(a), s]))",
+        "src/Task.ts:116 Promise.all([Promise.resolve().then(fab), Promise.resolve().then(fa)]).then(([f, a]) => f(a))",
+        "src/Writer.ts:59 return [a, f(w)]"
+      ]
+    },
+    {
+      "group": "D'. callee is itself a call/other expression (ConditionalExpression): curried or call-result callee",
+      "count": 2,
+      "examples": [
+        "src/ReadonlySet.ts:352 return (a) => (set) => (elemE(a, set) ? removeE : insertE)(a)(set)",
+        "src/Set.ts:341 return (a) => (set) => (elemE(a, set) ? removeE : insertE)(a)(set)"
+      ]
+    },
+    {
+      "group": "C'. const alias chain ending in a non-bound declaration (PropertySignature)",
+      "count": 1,
+      "examples": [
+        "src/Tree.ts:293 forest: concat(forest, ma.forest.map(flatMap(f)))"
+      ]
+    },
+    {
+      "group": "Z. UNRECONCILED position (recorded dynamic sites differ from replayed)",
+      "count": 1,
+      "examples": [
+        "src/function.ts:215 sites=1 replayed=2 return (a: any) => f(a)(args[0])"
+      ]
+    },
+    {
+      "group": "E. const = ConditionalExpression",
+      "count": 1,
+      "examples": [
+        "src/function.ts:786 if (isDataFirst(arguments)) {"
+      ]
+    }
+  ],
+  "interfacePropertySignatures": {
+    "total": 458,
+    "interfaceDecl": 458,
+    "abstractClassMember": 0,
+    "typeLiteral": 0,
+    "other": 0,
+    "callable": 458,
+    "notCallable": 0,
+    "readonly": 458,
+    "mutable": 0,
+    "multiDecl": 0,
+    "singleDecl": 458,
+    "notCallableExamples": []
+  }
+}
