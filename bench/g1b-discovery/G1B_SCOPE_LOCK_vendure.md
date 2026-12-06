@@ -232,7 +232,7 @@ A mechanical edit recipe kept as data: file, line range, operation (for example 
 
 ### 7.4 Expected impact: reachability and impact labeled separately
 
-> Deviation from the plan text, by owner decision. IMPLEMENTATION_PLAN 4.2 defines a pair as impacted if the changed symbol executes in the step's scenario or the labeler documents a resolved call chain. The owner has ruled that execution alone must not make a pair impacted. This lock therefore uses the stricter definition below. The plan text and DECISIONS.md must be amended by the owner (U16) before the lock is final; this draft does not edit the plan.
+> Owner decision U16. IMPLEMENTATION_PLAN 4.2 originally defined a pair as impacted if the changed symbol executes in the step's scenario or the labeler documents a resolved call chain. The owner ruled that execution alone must not make a pair impacted. IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u were amended on 2026-12-06 to the stricter definition below, so the three documents now agree. No numeric threshold changed.
 
 For every (change, journey, step) triple the label file has two independent columns:
 
@@ -320,14 +320,14 @@ The catalog is fixed now. No new dispatch kind may be added after the analyzer h
 | G1b-1 (reachability recall) | (must-reach (step, symbol) pairs whose symbol, as the changed symbol, is reported for its step at `strongly_supported` or `confirmed`) / (all selected must-reach (step, symbol) pairs) | selected unique (step, symbol) pairs | at least 75%. Not an impact-accuracy rate. |
 | G1b-2 | `|{p in I : p has status no-evidence}| / |I|` | `|I|` | at most 5% |
 | G1b-3 | `|{p reported at confirmed and p in I}| / |{p reported at confirmed}|` | unique pairs whose reported level is `confirmed` | at least 95%, **evaluable only if** at least 30 unique confirmed pairs, across at least 3 journeys, involving at least 10 distinct changes. Otherwise "not evaluable", never "passed". |
-| G1b-4a | cosmetic changes with at least one pair reported (any level) | the 4 cosmetic changes | 0 |
+| G1b-4a | cosmetic changes with at least one pair reported at any level (`unknown` included) | the 4 cosmetic changes | 0 |
 | G1b-4b | unrelated changes with at least one pair at `confirmed` or `strongly_supported` | the 4 unrelated changes | 0 |
-| G1b-4c | unrelated changes whose best level across pairs is `potential` or `unknown` | the 4 unrelated changes | at most 25% (that is, at most 1 of 4) |
+| G1b-4c | (unrelated changes with at least one pair reported at `potential` or `unknown`) / (number of unrelated changes). The unit is the change, not the pair: a change counts once however many (journey, step) pairs it has, so no change weighs more than another. A change that also has a pair at `confirmed` or `strongly_supported` counts here and fails G1b-4b | the 4 unrelated changes | at most 25% (that is, at most 1 of 4) |
 | G1b-5 | `|{p in I : best level is unknown}| / |I|` | `|I|` | at most 30% |
 | G1b-6 | See 10.3 | all pairs `P` | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
 | G1b-D | Section 9.3 | dispatch-dependent reported triples | numerator 0; not evaluable if the denominator is 0 |
 
-"Cosmetic changes with any journey impact reported" in the plan is read here as: any level other than `no-evidence`, consistent with the plan's own G1b-6 statement that "reported means any level". The owner ratifies this reading (U13).
+"Cosmetic changes with any journey impact reported" in the plan is read here as: any level other than `no-evidence`, consistent with the plan's own G1b-6 statement that "reported means any level". The owner confirmed this reading (U13a, 2026-12-06): `unknown` counts as reported for G1b-4a and G1b-6, and baseline B follows static imports only.
 
 ### 10.3 Baseline B
 
@@ -395,6 +395,8 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | U11 | At most 2 of 20 disagreements; unsure counts; more stops labeling | 8.2, S10 |
 | U12 | Wait for M4 and M5; no bench-only driver | S11, 3.3 |
 | U13 | Plan thresholds retained; denominators, deduplication and baseline B defined | 10 |
+| U13a | `unknown` is reported for G1b-4a and G1b-6; G1b-4c unit is the unrelated change; baseline B uses static imports only | 10.2, 10.3 |
+| U16 | IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u synchronized with sections 6.2, 7.4, 10 | 7.4 |
 | U14 | J1 to J4 stay proposed until a Vendure domain expert confirms names and exact symbols; J3 cancel and refund split | 4 |
 
 ### 13.2 Still open (needs the owner or other people; nothing here may be decided by me)
@@ -404,8 +406,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | U3a | Names of the journey owner, the independent labeler and the second reviewer. |
 | U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
 | U15 | Tolerated unmapped-function share for source-map check I3, and the 30-function sample seed. I propose that every sampled mapped function must resolve; the unmapped share is only reported. |
-| U16 | The owner amends IMPLEMENTATION_PLAN 4.2 and DECISIONS.md for the stricter "impacted" definition (7.4), and records seeds, formulas and the G1b-D addition. I have not edited the plan. |
-| U13a | Ratify the readings in 10.2: "reported" includes `unknown` for G1b-4a and G1b-6; G1b-4c as at most 1 of 4 unrelated changes; baseline B follows static imports only (10.3). |
+| U20 | Owner approval of the amended IMPLEMENTATION_PLAN 4.2, DECISIONS.md item u and this draft as one consistent set. Until then none of the three is a lock. |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
 | U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |

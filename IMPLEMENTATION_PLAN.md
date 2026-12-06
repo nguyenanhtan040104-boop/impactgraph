@@ -1,6 +1,6 @@
 # IMPLEMENTATION_PLAN
 
-Status: revision 2 (owner review applied; see DECISIONS.md). Sizes are relative effort
+Status: revision 3 (owner review applied; section 4.2 amended 2026-12-06, see DECISIONS.md item u). Sizes are relative effort
 (S, M, L), not calendar estimates. Acceptance IDs refer to MVP_SPEC.md section 9.
 
 ## 1. Working rules for every milestone
@@ -103,30 +103,46 @@ than a plain file-level import graph?
   pre-registration rules; may be one of the G1a repositories if it has identifiable
   user-facing flows) with at least 3 journeys of at least 3 steps, declared by someone who
   knows the application.
-- For each step, at least 3 **must-reach** symbols, verified by running the step's scenario
+- For each step, at least 3 **must-reach** symbols (a reachability fact), found by running the step's scenario
   (an existing test or a small driver) under function-level V8 coverage (for example with
   `c8`) and mapping to source through source maps.
 - At least 30 labeled changes, committed with their content hash before the tool runs:
   at least 8 edits to leaf utilities, 6 to middle-layer services, 4 to interface
   implementations, 4 to types or interfaces, 4 cosmetic (comments or blanks only), 4
   unrelated to any journey. Each label states which (journey, step) pairs are truly
-  impacted. A pair is **impacted** if the changed symbol executes in the step's scenario or
-  the labeler documents a resolved call chain the scenario does not exercise. Everything
-  else is **not impacted**.
+  impacted. **Reachability and user impact are separate.** V8 coverage proves only that a
+  symbol executed in a scenario (reachability); it does not prove that changing it alters what
+  the user observes. A pair is **impacted** only if the independent labeler documents the
+  observable effect of the change at that step (`impact_basis`) and, when the symbol was not
+  executed in the scenario or any hop is dynamic dispatch, a resolved call chain (`chain`).
+  Execution alone never makes a pair impacted. Everything else is **not impacted**. A pair is a
+  unique (change, journey, step) triple. Full definitions: `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` 7.4 and 10.
 
 **Metrics and thresholds (all must pass).**
 
 | ID | Metric | Pass |
 |---|---|---|
-| G1b-1 | Strict recall: share of must-reach symbols reported at `strongly_supported` or `confirmed` for their step | at least 75% |
-| G1b-2 | False-negative rate: labeled impacted pairs reported `no-evidence` | at most 5% |
-| G1b-3 | Precision at `confirmed`: reported `confirmed` pairs that are labeled impacted | at least 95% |
-| G1b-4 | False alarms: cosmetic changes with any journey impact reported; unrelated changes reported at `confirmed` or `strongly_supported`; unrelated changes reported at `potential` or `unknown` | cosmetic 0; unrelated at confirmed or strongly_supported 0; unrelated at potential or unknown at most 25% of the unrelated changes |
-| G1b-5 | Unknown share: labeled impacted pairs reported only as `unknown` | at most 30% |
-| G1b-6 | Baseline comparison. Baseline B marks step S affected by change c iff the file declaring S's entrypoint is, or transitively imports, the changed file (same TypeScript Program). ImpactGraph "reported" means any level. Compare precision and recall over all labeled changes | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
+| G1b-1 | Reachability recall (strict): share of selected must-reach (step, symbol) pairs whose symbol, taken as the changed symbol, is reported for its step at `strongly_supported` or `confirmed`. Reachability only; not a user-impact accuracy rate | at least 75% |
+| G1b-2 | False-negative rate: labeled impacted unique pairs with status `no-evidence`, over all labeled impacted unique pairs | at most 5% |
+| G1b-3 | Precision at `confirmed`: unique pairs reported `confirmed` that are labeled impacted, over all unique pairs reported `confirmed`. Evaluable only with at least 30 unique confirmed pairs, in at least 3 journeys, from at least 10 distinct changes; otherwise "not evaluable", never passed | at least 95% |
+| G1b-4a | Cosmetic changes (of the 4) with at least one pair reported at any level, `unknown` included | 0 |
+| G1b-4b | Unrelated changes (of the 4) with at least one pair reported `confirmed` or `strongly_supported` | 0 |
+| G1b-4c | Unrelated changes with at least one pair reported at `potential` or `unknown`, divided by the number of unrelated changes (the unit is the change, not the pair; a change counts once however many pairs it has) | at most 25% |
+| G1b-5 | Unknown share: labeled impacted unique pairs whose best level is `unknown`, over all labeled impacted unique pairs | at most 30% |
+| G1b-6 | Baseline comparison over all labeled unique pairs. Baseline B reports pair (change c, step S) iff the file declaring S's entrypoint is the changed file or transitively imports it through static `import` / `export ... from` declarations in the same TypeScript Program (dynamic `import()` and `require` not followed). ImpactGraph "reported" means any level, `unknown` included. Precision = TP/(TP+FP), recall = TP/(TP+FN) for both systems | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
+| G1b-D | Dispatch over-confidence: unique (change, journey, step) pairs whose path depends on dynamic dispatch (event bus, strategy, handler, state machine; catalog fixed before the run), reported `confirmed` or `strongly_supported` without a reviewer-verified static chain for each dispatch hop. Added by owner decision U5. Denominator: dispatch-dependent pairs reported at any level; "not evaluable" if it is 0 | 0 |
 
 The report also lists every false positive and false negative with its evidence chain, so
 the cause can be classified (extractor defect, true static limit, labeling error).
+
+**Amendment 2026-12-06 (owner decisions U4 to U16 for the Vendure G1b scope lock).** No numeric
+threshold above changed. Clarified before any measurement: (1) reachability is separated from
+user impact; G1b-1 is a reachability metric; (2) denominators, unique-pair deduplication and
+the unit of G1b-4c are fixed as written in the rows above; (3) G1b-3 gets an evaluability
+minimum; (4) G1b-D is added with threshold 0; (5) per-step coverage isolation must pass
+objective checks, and a journey-level fallback needs a separate owner-approved amendment
+before measurement; (6) G1b runs only after M4 and M5, through the official pipeline. Source
+of truth for formulas: `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` (draft until approved).
 
 ### 4.3 G2: developer usefulness (after M7)
 
