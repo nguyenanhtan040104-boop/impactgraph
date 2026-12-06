@@ -1,4 +1,4 @@
-# G1a target proposal (status: PROPOSED, awaiting owner approval)
+# G1a targets (status: APPROVED by the owner on 2026-12-06 with a scope lock; locked configuration in `bench/g1a.config.json`)
 
 Nothing below has been cloned, built or run. This file exists only so that the targets are fixed
 before any measurement (IMPLEMENTATION_PLAN 4.1, DECISIONS P2). Metadata was read on 2026-12-06
@@ -44,3 +44,53 @@ proposed yet. This is a gap, not something to paper over.
 2. Approve the plan thresholds in 4.1 unchanged, or amend them now (DECISIONS P1).
 3. Name the reviewers for the 100-edge precision samples and the 50-site classification samples.
    The author of the tool cannot be that reviewer.
+
+## Verification on the pinned checkouts (2026-12-06, before any benchmark run)
+
+Produced by `node bench/scripts/eligibility.mjs bench/work/<name>` (read-only). Checkouts were
+fetched by exact SHA (`git fetch --depth 1 origin <sha>`) and verified clean. Dependencies were
+installed without running any package script (`npm ci --ignore-scripts`; `corepack yarn install
+--immutable --mode=skip-build`) so that third-party types resolve.
+
+| Criterion | fp-ts | mikro-orm |
+|---|---|---|
+| Commit | c0a6472121c67a2b083e62fcff13e7d022e39d8f | 1c398124bf2211d2ad3e22a69c040f4081cba9a5 |
+| License | MIT (LICENSE file, Giulio Canti) | MIT (GitHub API; LICENSE file present) |
+| TypeScript share, tracked files (ts / (ts + js)) | 270 / 270 = 100% | 2142 / 2183 = 98.1% |
+| Non-test source files in scope | 123 (`src/`) | about 344 (`packages/*/src/`, derived below) |
+| In the 50 to 500 range | yes | yes |
+| Has a test suite | yes (`test/`, 81 files in the program) | yes (`tests/` and per-package tests) |
+| tsconfig | `tsconfig.json`, one, unmodified | root `tsconfig.json`, one, unmodified |
+| Program size under that tsconfig | 267 files | 2140 files |
+| Repository's own TypeScript | ^5.5.2 | 7.0.2 (native port); we analyze with 6.0.3 |
+| Style | functional | class based |
+
+Result: **both repositories meet every G1a eligibility criterion; no replacement is proposed.**
+
+### Scope lock for mikro-orm (conditions 1 to 4 of the approval)
+- tsconfig: the root `tsconfig.json` at the pinned commit, unmodified. It extends
+  `tsconfig.build.json`, declares `paths` for `@mikro-orm/*` to `packages/*/src`, and has **no
+  `include`**, so the program is every `.ts` file under the root except `node_modules` and `dist`
+  (2140 files, 21 packages, `tests/`, `docs/`, `vitest.config.ts`).
+- Packages in scope for the rates: all 21 under `packages/` (cli, core, decorators,
+  entity-generator, knex-compat, libsql, mariadb, migrations, migrations-mongodb, mikro-orm,
+  mongodb, mssql, mysql, oracledb, pglite, postgresql, reflection, seeder, sql, sql-js, sqlite),
+  restricted to non-declaration files under `packages/*/src/`.
+- Outside the rates, still in the graph: `tests/`, `docs/`, `vitest.config.ts`.
+- Nothing is added or changed after results. A scope change would be a threshold-style change
+  (plan section 5) and starts a new, separately labeled run.
+
+fp-ts scope: `tsconfig.json` unmodified; rates over `src/**` (123 files); `test/`, `dtslint/`,
+`perf/` and `scripts/` are in the program but outside the rates.
+
+### Locked sampling
+Seeds (`bench/g1a.config.json`): precision sample 20261206, classification sample 20261207.
+Selection: sort the pool by a stable key, seeded Fisher-Yates (mulberry32), take the first 100
+(edges of type `calls` or `references` whose source is in scope) and the first 50 (call sites
+classed H, A or U in scope; all of them if fewer than 50).
+
+### Counting rule
+A call site is every `CallExpression` or `NewExpression` in scope, classified once by the extractor.
+`import("./literal")` and literal `require("./x")` that resolve are static module loads and are not
+call sites; non-literal ones are call sites of class U. A call whose target lies inside the
+caller's own symbol (nested function) is class I and, like E, is outside N.

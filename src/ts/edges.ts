@@ -13,6 +13,20 @@ export interface ExtractOptions {
    * result that depended on visiting order would differ between seeds. Not a user option.
    */
   testShuffleSeed?: number;
+  /**
+   * Output only (used by the G1a benchmark): receives one record per call or `new` expression, with its class
+   * (R, H, A, U or E; I for a call whose target lies inside the caller's own symbol). Does not affect the graph.
+   */
+  callSiteLog?: CallSiteRecord[];
+}
+
+export interface CallSiteRecord {
+  file: string;
+  line: number;
+  col: number;
+  class: "R" | "H" | "A" | "U" | "E" | "I";
+  reason?: string;
+  enclosing: string;
 }
 
 function mulberry32(seed: number): () => number {
@@ -102,7 +116,7 @@ class Extractor {
   private readonly rng?: () => number;
   private pf!: ProjectFile;
 
-  constructor(private readonly project: LoadedProject, private readonly index: ProjectIndex, opts: ExtractOptions) {
+  constructor(private readonly project: LoadedProject, private readonly index: ProjectIndex, private readonly opts: ExtractOptions) {
     this.checker = project.checker;
     for (const f of project.files) this.fileOfSf.set(f.sourceFile, f);
     if (opts.testShuffleSeed !== undefined) this.rng = mulberry32(opts.testShuffleSeed);
@@ -415,7 +429,14 @@ class Extractor {
   }
 
   // ---- calls -------------------------------------------------------------------------------------------
+  private log(cls: CallSiteRecord["class"], call: ts.Node, enclosing: string, reason?: string): void {
+    if (!this.opts.callSiteLog) return;
+    const p = this.pos(call.getStart(this.pf.sourceFile));
+    this.opts.callSiteLog.push({ file: this.pf.path, line: p.line, col: p.col, class: cls, ...(reason ? { reason } : {}), enclosing });
+  }
+
   private site(reason: UnresolvedReason, enclosing: string, at: ts.Node, call: ts.Node): void {
+    this.log("U", call, enclosing, reason);
     const sf = this.pf.sourceFile;
     const p = this.pos(at.getStart(sf));
     this.b.addSite(`u:${reason}:${this.pf.path}@${p.line}:${p.col}`, enclosing, reason,
@@ -464,6 +485,7 @@ class Extractor {
       nameNode = arg; isMember = true;
     } else if (ts.isFunctionExpression(callee) || ts.isArrowFunction(callee)) {
       this.b.callSites.internal++;
+      this.log("I", node, enclosing);
       return;
     } else {
       const anyCallee = (this.checker.getTypeAtLocation(callee).flags & ANY_LIKE) !== 0;
@@ -492,12 +514,14 @@ class Extractor {
     if (entries.length === 0) {
       if (t.dynamic) { this.site("dynamic-callee", enclosing, nameNode, node); return; }
       if (t.external) this.b.callSites.external++; else this.b.callSites.internal++;
+      this.log(t.external ? "E" : "I", node, enclosing);
       return;
     }
     const ambiguous = entries.length > 1;
     if (ambiguous) this.b.callSites.ambiguous++;
     else if (entries[0]![1].declared) this.b.callSites.declaredMember++;
     else this.b.callSites.resolved++;
+    this.log(ambiguous ? "A" : entries[0]![1].declared ? "H" : "R", node, enclosing);
     for (const [to, v] of entries) {
       const note = v.viaContainer ? `owner-symbol attribution: the callee is declared inside ${to}; this edge is to that symbol, not to the exact method`
         : v.declared ? "declared member of an interface or abstract class; the implementation that runs is not determined" : undefined;

@@ -1,0 +1,31 @@
+{
+  "preRegisteredOn": "2026-12-06",
+  "note": "Scope, tsconfig and seeds are locked before the first run and must not be changed after seeing results. Changes follow IMPLEMENTATION_PLAN section 5 and are logged in DECISIONS.md.",
+  "precisionSample": { "size": 100, "seed": 20261206, "edgeTypes": ["calls", "references"] },
+  "classificationSample": { "size": 50, "seed": 20261207, "classes": ["H", "A", "U"] },
+  "thresholds": { "G1a-1_minUniqueResolution": 0.70, "G1a-2_maxUnresolvedSymbol": 0.05, "G1a-3_maxUnresolvedPlusAmbiguous": 0.15, "G1a-4_minCorrectOf100": 98, "G1a-4_maxFabricated": 0, "G1a-5_minClassificationAccuracy": 0.90, "info_alertHRate": 0.30 },
+  "targets": [
+    {
+      "name": "fp-ts",
+      "path": "bench/work/fp-ts",
+      "repo": "https://github.com/gcanti/fp-ts",
+      "commit": "c0a6472121c67a2b083e62fcff13e7d022e39d8f",
+      "license": "MIT",
+      "tsconfig": "tsconfig.json",
+      "install": "npm ci --ignore-scripts",
+      "sourceScope": ["src/**"],
+      "scopeNote": "Call sites counted only in non-test, non-declaration files under src/. The program also contains test/, dtslint/, perf/ and scripts/ (the tsconfig include list); they stay in the graph but are outside the rates."
+    },
+    {
+      "name": "mikro-orm",
+      "path": "bench/work/mikro-orm",
+      "repo": "https://github.com/mikro-orm/mikro-orm",
+      "commit": "1c398124bf2211d2ad3e22a69c040f4081cba9a5",
+      "license": "MIT",
+      "tsconfig": "tsconfig.json",
+      "install": "corepack yarn install --immutable --mode=skip-build",
+      "sourceScope": ["packages/*/src/**"],
+      "scopeNote": "Root tsconfig.json (extends tsconfig.build.json, no include list, so the program is every .ts file under the root except node_modules and dist). Rates count call sites only in non-declaration files under packages/*/src/ (all 21 packages). tests/, docs/ and vitest.config.ts are in the program but outside the rates. The repository itself builds with TypeScript 7.0.2; this tool analyzes with 6.0.3 (recorded risk)."
+    }
+  ]
+}
