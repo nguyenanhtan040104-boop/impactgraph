@@ -1,6 +1,6 @@
 # G1b scope lock (DRAFT for owner review): Vendure core
 
-Status: DRAFT. Not locked. Nothing in this document has been executed: no install, build, test, coverage or analyzer run. Facts below were read from the pinned checkout only (`bench/g1b-discovery/work/vendure`, git-ignored sparse clone). Items marked **[UNVERIFIED]** must be checked in the environment step (section 3.3) before the lock is declared. This document gives no GO, CONDITIONAL GO or NO-GO and does not say G1b succeeded. It is kept apart from every G1a and P-B record.
+Status: DRAFT, revision 2 (owner review of revision 1 applied; see section 13). Not locked. Nothing in this document has been executed: no install, build, test, coverage or analyzer run. Facts below were read from the pinned checkout only (`bench/g1b-discovery/work/vendure`, git-ignored sparse clone). Items marked **[UNVERIFIED]** must be checked in the environment step (section 3.3) before the lock is declared. This document gives no GO, CONDITIONAL GO or NO-GO and does not say G1b succeeded. It is kept apart from every G1a and P-B record.
 
 Out of scope for this document: M4, any analyzer change, any change to G1a or P-B records, any threshold change.
 
@@ -12,8 +12,8 @@ Out of scope for this document: M4, any analyzer change, any change to G1a or P-
 | Pinned commit | `13b5a596ca20c251c4e0005a091cc2d7354021e3` (committed 2026-12-05T09:40:51Z) |
 | License at this commit | `LICENSE.md`: dual license. (1) GNU GPLv3, "Vendure Community Edition", the default without a commercial agreement; (2) Vendure Commercial License (VCL). `packages/core/package.json` field `license`: `GPL-3.0-or-later`. |
 | What we use it under | GPLv3, for research and measurement only. |
-| Source in our artifacts | No Vendure source is copied into the product or the benchmark artifacts. Artifacts hold file paths, line numbers, symbol names, SHA-256 of excerpts, and the analyzer's own evidence excerpts (short, as ImpactGraph already stores them). Labeled-change files hold a mechanical recipe (file, line, operation), not copied code. Open decision U10 asks the owner to confirm this handling. |
-| Clone rule | Pinned by SHA, cloned by the harness, never vendored into this repository. The current sparse clone covers only `packages/core/src` and `packages/core/e2e`; the real run needs the full pinned tree (decision U2). |
+| Source in our artifacts | Owner decision U10: committed artifacts hold only file paths, symbol names, line numbers, hashes and mechanical recipes (file, line, operation). No Vendure source text, including analyzer evidence excerpts, is committed; raw excerpts stay local and git-ignored, and a GPLv3 license review precedes any redistribution (section 11). |
+| Clone rule | Pinned by SHA, cloned by the harness, never vendored into this repository. The current sparse clone covers only `packages/core/src` and `packages/core/e2e`; the real run uses a full clone at the exact pinned commit in a directory outside this repository (owner decision U2). No Vendure source enters the ImpactGraph repository. |
 
 ## 2. tsconfig and analysis boundary
 
@@ -66,21 +66,21 @@ Why this one, and not `packages/core/tsconfig.json`: the latter has no `include`
 
 Not yet verified, and I will not claim it. The risks, each to be resolved in 3.3:
 
-1. Bun absent. Options: install bun for Windows (owner action), or install the workspace with npm.
-2. npm workspace install of a bun-lockfile repo may resolve different versions from `bun.lock`. That would break "exact commit" reproducibility for dependencies. Preferred is bun with the frozen lockfile.
+1. Bun absent. Owner decision U1: use Bun with the frozen lockfile (owner action to install; version recorded in the environment record). npm is not used, so dependency resolution matches the repository.
+2. A frozen-lockfile install must not change `bun.lock`; any change to it is recorded and stops the step.
 3. Native modules (`better-sqlite3`, `re2`) need prebuilt binaries or a local toolchain on Windows.
 4. Path length and line endings (CRLF working tree on this machine) could change the swc-transformed output and snapshot comparisons. `git config core.autocrlf false` for the clone.
-5. Per-step coverage isolation (section 6) is only a design until a dry run shows it works.
+5. Per-step coverage isolation (section 6.3, mechanism M-a and checks I1 to I4) is only a design until a dry run shows it works.
 
-### 3.3 Environment verification protocol (requires owner permission to run; it is the only step that installs anything)
+### 3.3 Environment verification protocol (NOT authorized yet: the owner has not permitted any install, build, test or coverage run; it is the only step that installs anything)
 
 Done in a separate clean directory outside this repository, on a full pinned clone, never inside `bench/g1b-discovery/work`:
 
-1. Install bun at a version recorded in the record. Run `bun install --frozen-lockfile`. Record exit code and any native-module failure.
+1. Install Bun at a version recorded in the record. Run `bun install --frozen-lockfile` in the full pinned clone. Record exit code and any native-module failure.
 2. Build only `@vendure/common`. Assert `packages/core/dist` does not exist afterwards.
 3. Run one small e2e spec (proposed: `shop-auth.e2e-spec.ts`) with the exact command in 3.1, three times, to record pass or fail and the spread in time. No coverage yet.
 4. Run the full core e2e suite once to record the baseline pass/fail list (131 files). The set of specs allowed to be ground truth is the set that passes in this run (section 5.3).
-5. Write `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` with versions, hashes of `bun.lock` and the lock files, commands, exit codes, wall times.
+5. Run the M-a dry run and checks I1 to I4 of section 6.3 on the chosen spec. Write `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` with versions, hashes of `bun.lock` and the lock files, commands, exit codes, wall times.
 
 Result routing, decided now: if step 1 to 4 fail for reasons that cannot be fixed without changing Vendure source or the commit, then stop condition S1 applies and the owner decides between the RealWorld dry-run fallback and a different application. I do not decide that.
 
@@ -106,14 +106,15 @@ Rule: a journey step is an entrypoint symbol in the Program, plus a name written
 | J2-S3 sign in | `ShopAuthResolver.login` (:68) or `authenticate` (:84) | Authenticate through an authentication strategy. |
 | J2-S4 reset password | `ShopAuthResolver.requestPasswordReset` (:199), `resetPassword` (:214) | Request a token, then reset with the token. |
 
-### J3 Order fulfilment (admin API)
+### J3 Order fulfilment (admin API; cancellation and refund are split into separate steps, owner decision U14)
 
 | Step | Entrypoint symbol | Definition |
 |---|---|---|
 | J3-S1 settle payment | `OrderResolver.settlePayment` (order.resolver.ts:88) | Settle an authorized payment. |
 | J3-S2 create fulfilment | `OrderResolver.addFulfillmentToOrder` (:108) | Create a fulfilment for order lines through a `FulfillmentHandler`. |
 | J3-S3 ship / deliver | `OrderResolver.transitionFulfillmentToState` (:190) | Move the fulfilment through the fulfilment state machine (`Shipped`, `Delivered`). |
-| J3-S4 cancel or refund | `OrderResolver.cancelOrder` (:118), `refundOrder` (:128) | Cancel or refund. |
+| J3-S4 cancel | `OrderResolver.cancelOrder` (:118) | Cancel an order or order lines. |
+| J3-S5 refund | `OrderResolver.refundOrder` (:128) | Refund a payment for order lines. |
 
 ### J4 Promotions applied to the cart (shop API)
 
@@ -123,13 +124,13 @@ Rule: a journey step is an entrypoint symbol in the Program, plus a name written
 | J4-S2 change quantity | `ShopOrderResolver.adjustOrderLine` (:398) | Quantity change re-runs the order calculation. |
 | J4-S3 remove line | `ShopOrderResolver.removeOrderLine` (:425) | Remove a line; promotions recalculated. |
 
-### J5 (optional, see U9) Catalog browse and search (shop API)
+### J5 Catalog browse and search: EXCLUDED from the first lock (owner decision U9)
 
-`ShopProductsResolver.products` (shop-products.resolver.ts:46), `product` (:56), `collection` (:103), `search` (:130; defined with `...args: any`, so a likely U site by design).
+J5 is not part of this lock and is not added later to rescue S2 or after any result is seen.
 
 ### Journey ownership
 
-The owner (or the independent person who knows the application, decision U3) must confirm every step name and boundary before the lock. I wrote the table from reading code, so by the plan's own rule ("declared by someone who knows the application") my draft is a proposal, not a declaration.
+J1 to J4 are **proposed only**. They become a declaration when a Vendure domain expert (journey owner, section 8.1) confirms every step name, the exact resolver symbols (including the J1-S2 names still marked UNVERIFIED), and checks that each entrypoint symbol is in the TypeScript Program (check C1). I wrote the tables from reading code, so by the plan's own rule ("declared by someone who knows the application") they are a proposal, not a declaration.
 
 ## 5. Ground truth: e2e specs per journey
 
@@ -141,7 +142,6 @@ The owner (or the independent person who knows the application, decision U3) mus
 | J2 | `shop-auth.e2e-spec.ts` | register, verify, login, password reset |
 | J3 | `order.e2e-spec.ts` describe `fulfillment` (starts line 580), `order-fulfillment.e2e-spec.ts` | 'creates the first fulfillment' (626), transition to Shipped (791) and Delivered (823); `order-fulfillment` 'creates fulfillment based on args' (149), 'onFulfillmentTransition is called' (170), 'can prevent state transition' (175), 'throwing from createFulfillment returns CreateFulfillmentError result' (186) |
 | J4 | `order-promotion.e2e-spec.ts`, `promotion.e2e-spec.ts`, `shop-order.e2e-spec.ts` coupon tests | apply coupon, adjust and remove lines |
-| J5 | `shop-catalog.e2e-spec.ts`, `product.e2e-spec.ts` (shop part) | list, get, search |
 
 ### 5.2 Rules for using a spec as step ground truth
 
@@ -153,191 +153,263 @@ The owner (or the independent person who knows the application, decision U3) mus
 
 Many Vendure e2e files are stateful sequences (later tests rely on earlier ones, shared database). A single test often cannot be run alone. So step-level isolation is not a given (section 6.3).
 
-## 6. V8 coverage protocol
+## 6. V8 coverage protocol (reachability evidence only)
 
 ### 6.1 What coverage is
 
-Function-level V8 coverage (`NODE_V8_COVERAGE` or `v8.takeCoverage`) with the swc-transformed code mapped to source via source maps, restricted to files in scope (section 2.2). Output per step: the set of source functions that executed (count above zero).
+Function-level V8 coverage (`NODE_V8_COVERAGE` or `v8.takeCoverage`) with swc-transformed code mapped to source through source maps, restricted to files in scope (section 2.2). Output per step: the set of source functions that executed at least once. This is a **reachability** fact.
 
-### 6.2 What coverage can and cannot establish
+### 6.2 Reachability is not user impact
 
-| Can | Cannot |
+| Coverage can show | Coverage cannot show |
 |---|---|
-| A function executed at least once while the step's tests ran. It is a lower bound on what the step touches on the paths the tests took. | That a change to the function changes the step's result (execution is not causality; a logging helper executes everywhere). |
-| That a symbol is not executed by this scenario (so a labeled "not impacted" is supported only for this scenario, not for other data or config). | Dispatch targets not taken by the tests, config combinations not tested, error paths without tests. |
-| Mapping holds only where source maps resolve. | Anything swc inlines or renames without a source-map entry, and class field initializers executed at module load (these are attributed to module load, not to the step). |
+| A function executed at least once while the step's tests ran (a lower bound on what the tests touched). | That changing the function changes what the user experiences. A logging helper executes in every checkout; editing its message does not change the checkout result. |
+| That a function did not execute in this scenario (supports "not reached", for this data and configuration only). | Dispatch targets, configuration combinations or error paths the tests did not take. |
+| Source-mapped locations, where maps resolve. | Anything swc inlines or renames without a map entry; class field initializers run at module load (attributed to module load, not to the step). |
 
-Consequence for labels: a symbol executed in the scenario is a **must-reach candidate**, not an "impacted" truth by itself. The plan's own definition is used unchanged: impacted if the changed symbol executes in the scenario, or the labeler documents a resolved call chain the scenario does not exercise. Coverage is evidence for the first case only. Symbols that execute for every step (bootstrap, logger, config load, database connection setup) must be removed from must-reach by a written, pre-registered rule (6.4), not by judgment after the fact.
+Two separate concepts are kept apart in every table and metric of this protocol:
 
-### 6.3 Per-step isolation
+- **Reachability**: from coverage, mechanical, no judgment. Used for must-reach symbols (G1b-1), candidate pools and the "unrelated" category.
+- **User impact**: a judgment by the independent labeler about whether the change can alter the behavior or result observable at the step (API response, persisted state, emitted side effect, state-machine outcome). It is never derived from coverage alone (section 7.4).
 
-Two mechanisms, to be dry-run in 3.3; the lock records which one worked (decision U4):
+A covered symbol is therefore never labeled impacted automatically. G1b-1 is a reachability recall; it is not reported or interpreted as the rate of correct user-impact predictions.
 
-- M-a: call `v8.takeCoverage()` between tests through a vitest setup hook keyed on the test title, so each step's tests produce their own coverage delta.
-- M-b: run a step's tests with `-t <title pattern>` plus the preceding setup tests that it depends on, and take whole-process coverage.
-- Fallback if neither isolates steps: coverage is collected at the **journey** level (spec file set) and the must-reach unit becomes (journey, symbol) not (step, symbol). This weakens G1b-1 as written. It requires an owner-approved amendment before the run, not after (U4).
+### 6.3 Per-step isolation: mechanism M-a first
+
+M-a: call `v8.takeCoverage()` in a vitest setup hook at the start and end of each test (and each `beforeAll`), so each step's tests produce their own coverage delta; `beforeAll`/`beforeEach` work is written to a separate **setup bucket**, not to the step.
+
+M-a is accepted only if all four objective checks pass in the dry run of the environment step (3.3). The checks are written now; the outcomes are recorded, not argued afterwards.
+
+| Check | Procedure | Pass |
+|---|---|---|
+| I1 Isolation | Choose, before running, two tests in one spec whose first-order code differs (for example one only calling `settlePayment`, one only calling `addFulfillmentToOrder`). Compare their deltas. | A function executed only in test A appears only in A's delta, and the boot-only delta (server start, no test body) contains no test-body function. |
+| I2 Carry-over | Run the spec file once whole and once with the later test alone where the spec permits. | Differences are explained entirely by state the later test needs from earlier tests; the delta of the later test contains no function from the earlier test's own body. If the later test cannot run alone, its predecessors' setup is placed in the setup bucket and excluded from the step. |
+| I3 Source maps | Seeded sample of 30 covered functions (seed fixed before running) mapped back to TypeScript. | Each resolves, by the TypeScript AST of the pinned source, to a function-like declaration at the mapped line with the same name. The share of covered functions with no source mapping is reported per file group. The tolerated unmapped share is an owner decision (U15). |
+| I4 Repeatability | Three full runs with identical commands. | A function is a must-reach candidate only if it is in the step's delta in all three runs. The union-minus-intersection size per step is reported. |
+
+M-b (run selected tests with `-t`, whole-process coverage) is an experiment only. It is **not** presumed to isolate steps, because earlier tests still run and mutate shared state. It may be used only if it independently passes I1 to I4.
+
+**Fallback.** If M-a fails any check and no other mechanism passes, per-step must-reach cannot be claimed. A journey-level fallback is **not** applied automatically. It requires a separate, owner-approved protocol amendment, written and committed before any measurement, which (a) changes the must-reach unit from (journey, step, symbol) to (journey, symbol), (b) re-registers every dependent metric and threshold, and (c) states that results are not comparable to the per-step metrics. No result from journey-level data may be described as per-step verification.
 
 ### 6.4 Must-reach definition, fixed before measuring
 
-For each step: at least 3 functions, in the production scope, executed in the step's coverage, **and** not executed in the baseline setup coverage (server boot with no test body, plus the journey's `beforeAll`), **and** at least two call edges away from the entrypoint in the source (so the entry resolver itself and its direct service are not counted as trivial). If a step has fewer than 3, the step is reported with its actual count and does not count toward the three-journey minimum. Selection among more than 3 candidates uses a seeded draw (U7), recorded before the analyzer runs. Thresholds and distance are the plan's wording plus one proposed filter (distance at least 2); the distance filter is a decision for the owner (U6).
+Must-reach is the plan's definition, unchanged: for each step, at least 3 functions in the production scope that executed in that step's coverage (delta from 6.3, intersected over three runs).
+
+One pre-registered exclusion for symbols that every step executes: a function is excluded if it appears in the boot-only baseline delta or the setup bucket of the journey (server boot, configuration load, database connection setup, logger construction). No other exclusion applies. In particular, **no distance filter** is used: the earlier proposal of a minimum of two hops from the entrypoint was rejected by the owner (U6).
+
+Selection among more than 3 candidates in a step uses a seeded draw with the algorithm and seed in 7.2 (seed 20261210). The hop distance (shortest static call-edge distance from the step entrypoint, from the source, not from ImpactGraph output) of every selected symbol is **recorded and reported separately**; it plays no part in selection or pass/fail.
+
+If a step has fewer than 3 must-reach symbols after exclusions, it is reported with its actual count and does not count toward the three-journey minimum (S2).
 
 ### 6.5 Independence
 
-Coverage is collected and the must-reach lists produced before the analyzer runs on Vendure, and the lists are committed with their SHA-256 (section 11). The lists are produced by a script that does not import ImpactGraph.
+Coverage and must-reach lists are produced before the analyzer runs on Vendure, by scripts that do not import ImpactGraph, and are committed with SHA-256.
 
 ## 7. Labeled changes and expected impact
 
-### 7.1 Composition (from IMPLEMENTATION_PLAN 4.2, unchanged)
+### 7.1 Composition (IMPLEMENTATION_PLAN 4.2, unchanged)
 
 At least 30 changes: 8 leaf utilities, 6 middle-layer services, 4 interface implementations, 4 types or interfaces, 4 cosmetic (comments or blanks only), 4 unrelated to any journey.
 
-### 7.2 Candidate pools (defined by rule, not by hand-picking)
+### 7.2 Candidate pools and the draw
 
-A symbol is a candidate for a category only by a mechanical rule written down before the draw, computed from the pinned source and coverage with no ImpactGraph output:
+A symbol is a candidate for a category by a mechanical rule written before the draw, computed from the pinned source and coverage with no ImpactGraph output:
 
 | Category | Rule (summary) |
 |---|---|
-| Leaf utility | Function or method in scope with zero outgoing calls to other in-scope functions, executed in at least one journey's coverage. |
-| Middle-layer service | Method of a class in `service/services` or `service/helpers`, executed in at least one journey's coverage, with at least one in-scope callee. |
+| Leaf utility | Function or method in scope with zero outgoing calls to other in-scope functions, reached (6.3) in at least one journey. |
+| Middle-layer service | Method of a class in `service/services` or `service/helpers`, reached in at least one journey, with at least one in-scope callee. |
 | Interface implementation | Method of a class that `implements` an interface or extends an abstract class declared in scope (for example a `*Strategy` or `PaymentMethodHandler` implementation). |
-| Type or interface | Exported `interface` or `type` declaration in scope whose members are referenced by at least one executed function. |
-| Cosmetic | A comment or whitespace insertion in a function that is executed in a journey. No behavior change. |
-| Unrelated | Function in scope not executed in any journey's coverage and not on any documented call chain from a journey entrypoint (documented by the labeler with the call-site list). |
+| Type or interface | Exported `interface` or `type` declaration in scope whose members are referenced by at least one reached function. |
+| Cosmetic | A comment or whitespace insertion in a function reached in a journey. No behavior change. |
+| Unrelated | Function in scope not reached in any journey and on no documented call chain from a journey entrypoint (documented by the labeler with the call-site list). |
 
-Draw: seeded pseudo-random with the seed and algorithm committed before the draw (U7). Each category's pool size is recorded. If a pool has fewer than the required number of candidates, the category is reported short; counts are never padded (S7).
+Draw seeds (owner decision U7, new, not reused from P-B): **20261210** for must-reach selection, **20261211** for the labeled-change draw. Algorithm: sort candidates by (file path, symbol qualified name) using ordinal string comparison; generate a stream with the mulberry32 generator seeded with the seed (32-bit unsigned); partial Fisher-Yates shuffle; take the first k. The algorithm text, the seeds, the sorted candidate lists and their SHA-256 are committed **before** the draw. Pool sizes are recorded. A pool smaller than required is reported short, never padded (S7).
 
 ### 7.3 What a change is
 
-A mechanical edit recipe (file, line range, operation, e.g. "insert a comment on line N" or "change the returned literal on line N"), kept as data, not code from Vendure. Behavior-changing edits for impact categories are recipes that the analyzer reads only as "this symbol changed" (a changed-symbol list), as ImpactGraph's `impact` input does; the harness does not need to apply them to a working tree to measure impact. If applying them is needed, it is done on a scratch copy and never committed to Vendure.
+A mechanical edit recipe kept as data: file, line range, operation (for example "insert a comment on line N", "change the returned literal on line N"). No Vendure source text is stored. For impact categories the analyzer reads only a changed-symbol list. Applying a recipe to a working tree, if ever needed, happens on a scratch copy outside this repository and is never committed.
 
-### 7.4 Expected impact: defined independently
+### 7.4 Expected impact: reachability and impact labeled separately
 
-For each change, the labeler states for every (journey, step) pair: `impacted` or `not impacted`, with the rule that decided it:
+> Deviation from the plan text, by owner decision. IMPLEMENTATION_PLAN 4.2 defines a pair as impacted if the changed symbol executes in the step's scenario or the labeler documents a resolved call chain. The owner has ruled that execution alone must not make a pair impacted. This lock therefore uses the stricter definition below. The plan text and DECISIONS.md must be amended by the owner (U16) before the lock is final; this draft does not edit the plan.
 
-1. `impacted-executed`: the changed symbol is in the step's coverage (section 6) (mechanically derived).
-2. `impacted-documented-chain`: not covered by the tests, but the labeler writes the call chain (symbol to symbol, file:line each hop) from the changed symbol to the step's entrypoint. A chain that uses event bus, strategy or handler dispatch must say which dispatch and which concrete target.
-3. `not-impacted`: neither.
+For every (change, journey, step) triple the label file has two independent columns:
 
-The independent labeler (U3) signs the label file. **The author of the analyzer may not label, edit or approve the labels.** I may produce the mechanical parts (rules 1 and 3 from coverage) and the candidate pools; judgment parts (rule 2, and every "unrelated" decision) are the labeler's.
+| Column | Source | Values |
+|---|---|---|
+| `reachable` | Mechanical, from coverage (6.3). Computed by script. | `executed` (changed symbol in the step's delta, all three runs), `not-executed` |
+| `impact` | **Independent labeler only.** | `impacted`, `not-impacted` |
 
-## 8. Review of expected impact before analyzer execution
+Plus for each `impacted`: `impact_basis` (what observable behavior or result changes, in one sentence), `chain` (symbol-to-symbol hops with file:line, from the changed symbol to the step entrypoint; required when `reachable` is `not-executed`, and when any hop is dispatch, naming the dispatch kind and the concrete target), and a `confidence` field the labeler may set to `unsure`.
 
-Order, each step committed with hashes before the next:
+Rules:
 
-1. Coverage lists and candidate pools produced (script, no analyzer).
-2. Draw executed with the pre-committed seed; changed-symbol list and recipes committed.
-3. Labeler fills the label CSV (columns: change id, journey, step, impacted yes/no, rule, chain if rule 2, comment).
-4. A **second** person (or the owner) reviews a seeded sample of 20 labeled pairs plus all rule-2 chains, writes agree/disagree/unsure. Disagreements are resolved by the owner and recorded, not by the author.
-5. Label file frozen and hashed. The analyzer is run only after step 5 (stop condition S8 if the order is broken).
-6. After the run, labels are not edited. A label error found later is reported as a finding with its own classification (labeling error), and the metric is reported both with and without that pair, as the plan's report rules require; thresholds are never reassessed because of it.
+1. Coverage never sets `impact`. An executed symbol is `not-impacted` when the labeler documents why its change cannot alter the observable result (for example a log message), and `impacted` only when the labeler documents the observable effect.
+2. A not-executed symbol may be `impacted` only with a documented resolved chain the tests did not exercise.
+3. A cosmetic change (comment or whitespace) is `not-impacted` for every pair by construction. The labeler confirms the diff is cosmetic.
+4. An `unsure` label is not silently resolved; it goes to the second reviewer and counts as a disagreement in 8.
+
+Reachability-only metrics (G1b-1, and the table of executed-and-not-impacted pairs) are reported separately from user-impact metrics (G1b-2 to G1b-6, G1b-D) and the report never merges them.
+
+## 8. Roles and review of expected impact before analyzer execution
+
+### 8.1 Roles (three distinct functions; names are open, U3)
+
+| Role | Does | Must not |
+|---|---|---|
+| Journey owner (someone who knows Vendure) | Confirms journey names, steps and exact entrypoint symbols; confirms that each symbol is in the TypeScript Program. | Label changes or review labels (unless also not the labeler, see below). |
+| Independent labeler | Fills `impact`, `impact_basis`, `chain` for every drawn change. | Be the analyzer author. Be the second reviewer. |
+| Second reviewer | Reviews a seeded sample of 20 labeled pairs (seed fixed before review) and every `chain` that uses a dispatch hop or `not-executed` reachability. Writes agree, disagree or unsure per pair. | Be the labeler or the analyzer author. |
+
+The analyzer author (including me) may produce the mechanical parts (coverage lists, pools, the `reachable` column) and may not fill, edit or approve any `impact` value or review verdict. The labeler and the second reviewer must be two different people. The owner may serve as second reviewer only if they did not create the labels and understand the application. If no suitable people exist, stop at S3.
+
+### 8.2 Order (each step committed with hashes before the next)
+
+1. Coverage lists and candidate pools produced (script, no analyzer). Journey owner confirms entrypoints.
+2. Seeded draw (7.2); change list and recipes committed.
+3. Labeler fills the label file.
+4. Second reviewer reviews the 20-pair sample and all dispatch or not-executed chains.
+5. Agreement check: **at most 2 disagreements out of 20 (10%)**, where `unsure` counts as a disagreement. More than 2 stops labeling (S10) for owner review. Labels are not silently edited to reach the rate.
+6. Label file frozen and hashed. The analyzer is run only after this step and only after M4 and M5 exist and the owner authorizes (S8, S11).
+7. After the run labels are not edited. A label error found later is reported as a finding classified "labeling error"; metrics are reported with and without the affected pair, and thresholds are never reassessed because of it.
 
 ## 9. Dynamic dispatch: how it is evaluated
 
 ### 9.1 The rule, written before measuring
 
-Where dispatch depends on runtime registration or configuration, the analyzer is correct to report `unknown` or `potential` with a stated reason, and incorrect to report `confirmed` or `strongly_supported` unless a static chain supports it. A dispatch case counts as passed only if the report level is not higher than the evidence allows. Silently guessing a concrete target is a failure, even if the guess is right.
+Where dispatch depends on runtime registration or configuration, the analyzer is correct to report `unknown` or `potential` with a stated reason, and incorrect to report `confirmed` or `strongly_supported` unless a static chain supports each hop. Reporting a concrete target without a static chain is a failure even if the guess is right. `unknown` or `potential` with a clear reason is an acceptable result.
 
-### 9.2 Catalog of dispatch cases in scope (found by reading the pin; counts from `grep`)
+### 9.2 Catalog of dispatch kinds in scope (counts from `grep` at the pin)
 
 | Kind | Where | Expected analyzer behavior |
 |---|---|---|
-| Event bus | `eventBus.publish` called 169 times in 36 files; 17 event subscriptions through `eventBus.ofType`; `OrderService` publishes `OrderEvent` (order.service.ts:512) | No static edge from publisher to subscriber. Reports from a publisher change to a subscriber's effect must be `unknown`, not `strongly_supported`. A path from subscriber code to a step that goes only through event-bus subscribe is also not confirmed. |
-| Payment handler | `handler.createPayment` (payment.service.ts:153) with `PaymentMethodHandler` chosen at runtime | Call on a variable typed as the handler class or interface. Report at most what P-A (interface property) or the call-site class allows; the concrete handler is `unknown`. |
+| Event bus | `eventBus.publish` called 169 times in 36 files; 17 event subscriptions; `OrderService` publishes `OrderEvent` (order.service.ts:512) | No static edge from publisher to subscriber. Publisher change to subscriber effect must be `unknown` or `potential`, never `strongly_supported` or `confirmed`. |
+| Payment handler | `handler.createPayment` (payment.service.ts:153), `PaymentMethodHandler` chosen at runtime | Concrete handler is not statically known; interface-level path allowed only as far as the call-site class allows. |
 | Fulfilment handler | `FulfillmentHandler` chosen by configuration (J3-S2) | Same. |
-| Strategies | `orderItemPriceCalculationStrategy.calculateUnitPrice` (order.service.ts:2686, order-modifier.ts:664, order-testing.service.ts:139), `shippingCalculator.getEligibleShippingMethods`, `activeOrderStrategy`, `orderPlacedStrategy` and the other `*Strategy` fields on config | Targets are config instances. Expected `unknown` for the concrete strategy; the interface-level path may exist. |
-| State machines | `OrderStateMachine`, fulfilment state machine, with `onStateTransitionStart` hooks (order.e2e-spec.ts:472) | Transition table is data. Which state's hook runs is runtime. Expected `unknown` or `potential`. |
-| NestJS DI and decorators | `@Inject`, module providers, resolver registration | Not a call edge. Entry binding by journey declaration only. |
-| GraphQL field resolvers and `...args: any` | `ShopProductsResolver.search(...args: any)` | Likely U; report level must not exceed `potential`. |
+| Strategies | `orderItemPriceCalculationStrategy.calculateUnitPrice` (order.service.ts:2686, order-modifier.ts:664, order-testing.service.ts:139), `shippingCalculator.getEligibleShippingMethods`, `activeOrderStrategy`, `orderPlacedStrategy` and the other `*Strategy` fields of the config | Concrete strategy is a config instance, not static. |
+| State machines | `OrderStateMachine`, fulfilment state machine, `onStateTransitionStart` hooks (order.e2e-spec.ts:472) | Transition table is data; which hook runs is runtime. |
+| DI and decorators | `@Inject`, module providers, resolver registration | Not a call edge. Entry binding only by journey declaration. |
+| `...args: any` | `ShopProductsResolver.search` | Likely U; level must not exceed `potential`. (Not in J1 to J4; kept for completeness since J5 is excluded.) |
 
-### 9.3 Evaluation (all computed from the same labeled changes, no extra labeling)
+The catalog is fixed now. No new dispatch kind may be added after the analyzer has run.
 
-For every labeled impacted pair whose labeled chain (rule 2) or coverage path passes through a dispatch kind above, record the analyzer's reported level and classify:
+### 9.3 G1b-D: dispatch over-confidence, exact definition
 
-- `correctly-unknown`: reported `unknown` or `potential` with reason, and the pair is impacted (acceptable, counts toward G1b-5).
-- `under-reported`: `no-evidence` (counts as a false negative, G1b-2).
-- `over-confident`: `confirmed` or `strongly_supported` through a dispatch edge without a static chain (the failure we care most about).
-- `correct-resolved`: reported at `strongly_supported` or `confirmed` with a static chain that is checked by the reviewer to be real.
+- **Unit**: a unique triple (change, journey, step). Each triple is counted at most once, however many dispatch hops or paths it has, and however many reported paths reach it.
+- **Dispatch-dependent triple**: a triple for which the labeler's chain (7.4) or the analyzer's reported evidence path for that triple contains at least one hop through a dispatch kind of the catalog (9.2). The reviewer decides membership by applying the catalog; membership of a triple determined from the analyzer output is decided by the second reviewer after the run using only the fixed catalog and cannot add kinds.
+- **Denominator**: the number of dispatch-dependent triples that the analyzer reports at any level other than `no-evidence`.
+- **Numerator (over-confident)**: dispatch-dependent triples whose best reported level is `confirmed` or `strongly_supported` and whose path has no reviewer-verified static chain for each dispatch hop.
+- **Pass**: numerator = 0. If the denominator is 0, G1b-D is "not evaluable", not passed.
+- Acceptable outcomes, not counted as failures: best level `unknown` or `potential` with a stated reason; `no-evidence` (counted instead as a false negative under G1b-2 when the pair is labeled impacted).
+- Report-only table per dispatch kind: counts of correct-unknown, under-reported, over-confident, correct-resolved (reviewer verified static chain).
 
-Proposed registered metric, new, not in the plan: **G1b-D (dispatch over-confidence): number of impacted or not-impacted pairs through dispatch reported at `confirmed` or `strongly_supported` without a reviewer-verified static chain; pass is 0.** This is a proposal for the owner (U5), not a threshold I set.
+## 10. Metrics: formulas and denominators (thresholds adopted from the plan, unchanged)
 
-## 10. Fixed metrics and thresholds
+### 10.1 Common definitions
 
-### 10.1 Adopted unchanged from IMPLEMENTATION_PLAN 4.2 (the plan's text is registered; P1 ratification still pending)
+- **Pair**: a unique triple (change, journey, step). The universe `P` is every drawn change crossed with every step of every locked journey, each triple once. Duplicates (for example the same change reaching the same step through two paths) collapse to one pair.
+- **Labeled impacted** `I` = pairs with `impact = impacted`; **labeled not impacted** `N` = pairs with `impact = not-impacted`. `P = I ∪ N`.
+- **Reported level of a pair**: the highest level among all flow paths the analyzer returns for that pair, in the order `confirmed` > `strongly_supported` > `potential` > `unknown`. Existing graph semantics (MVP_SPEC 3.2.1 and 4.2) are used unchanged: `unknown` is a level (a path exists but a hop is unresolved), `no-evidence` is a status meaning no path was found. A pair is **reported** iff its status is not `no-evidence` (any level, including `unknown`). "Reported only as unknown" means its best level is `unknown`.
+- `potential` and `unknown` are never merged with `no-evidence` in any count, and `unknown` is never counted as a correct prediction at `strongly_supported` or above.
 
-| ID | Pass |
-|---|---|
-| G1b-1 strict recall of must-reach symbols at `strongly_supported` or `confirmed` | at least 75% |
-| G1b-2 labeled impacted pairs reported `no-evidence` | at most 5% |
-| G1b-3 precision at `confirmed` | at least 95% |
-| G1b-4 cosmetic 0 reported; unrelated at `confirmed` or `strongly_supported` 0; unrelated at `potential` or `unknown` at most 25% | as listed |
-| G1b-5 impacted pairs reported only as `unknown` | at most 30% |
-| G1b-6 vs baseline B (the same Program, entrypoint file transitively imports changed file): ImpactGraph precision at least baseline precision plus 15 points and recall at least baseline recall minus 2 points | as listed |
+### 10.2 Metrics
 
-These are not mine to change and I did not change them. Two things I flag for the owner and do not resolve:
+| ID | Formula | Denominator | Pass (from plan) |
+|---|---|---|---|
+| G1b-1 (reachability recall) | (must-reach (step, symbol) pairs whose symbol, as the changed symbol, is reported for its step at `strongly_supported` or `confirmed`) / (all selected must-reach (step, symbol) pairs) | selected unique (step, symbol) pairs | at least 75%. Not an impact-accuracy rate. |
+| G1b-2 | `|{p in I : p has status no-evidence}| / |I|` | `|I|` | at most 5% |
+| G1b-3 | `|{p reported at confirmed and p in I}| / |{p reported at confirmed}|` | unique pairs whose reported level is `confirmed` | at least 95%, **evaluable only if** at least 30 unique confirmed pairs, across at least 3 journeys, involving at least 10 distinct changes. Otherwise "not evaluable", never "passed". |
+| G1b-4a | cosmetic changes with at least one pair reported (any level) | the 4 cosmetic changes | 0 |
+| G1b-4b | unrelated changes with at least one pair at `confirmed` or `strongly_supported` | the 4 unrelated changes | 0 |
+| G1b-4c | unrelated changes whose best level across pairs is `potential` or `unknown` | the 4 unrelated changes | at most 25% (that is, at most 1 of 4) |
+| G1b-5 | `|{p in I : best level is unknown}| / |I|` | `|I|` | at most 30% |
+| G1b-6 | See 10.3 | all pairs `P` | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
+| G1b-D | Section 9.3 | dispatch-dependent reported triples | numerator 0; not evaluable if the denominator is 0 |
 
-- G1b-3 has no minimum count of `confirmed` pairs. With few `confirmed` pairs, 95% precision can pass on 19 of 20 or on 1 of 1. A minimum count is a decision (U8).
-- G1b-1, G1b-2, G1b-5 depend on the per-step isolation (section 6.3). If the fallback applies, the unit changes and the owner must amend before the run.
+"Cosmetic changes with any journey impact reported" in the plan is read here as: any level other than `no-evidence`, consistent with the plan's own G1b-6 statement that "reported means any level". The owner ratifies this reading (U13).
 
-### 10.2 Proposed additions, needing approval
+### 10.3 Baseline B
 
-- G1b-D from section 9.3, threshold 0.
-- Report-only (no pass/fail): per-category recall and precision, per dispatch kind table, count of pairs whose evidence includes a `U(reason)` call site, and the distribution of levels. Report-only metrics cannot be used to claim success.
+For each pair, B reports it iff the file declaring the step's entrypoint symbol is the changed file, or transitively imports it, in the same TypeScript Program: static `import` and `export ... from` declarations resolved by the compiler (type-only imports included, since they are import declarations in the Program; dynamic `import()` expressions and `require` are not followed). B has no levels. For both systems, over the same `P`:
 
-### 10.3 What the report must say regardless
+- TP: reported and in `I`. FP: reported and in `N`. FN: in `I` and not reported.
+- precision = TP / (TP + FP); recall = TP / (TP + FN). A system with no reported pair has precision "not defined" and fails G1b-6 for that reason.
 
-It lists every false positive and false negative with its evidence chain and a cause class (extractor defect, true static limit, labeling error). Findings are reported separately from measured results. Passing G1b-1..6 is not a claim that classification quality in G1a improved or that cross-platform behavior is verified (CI on Linux and macOS has not run).
+### 10.4 Reporting rules
+
+The report lists every false positive and false negative with its evidence chain and cause class (extractor defect, true static limit, labeling error). Findings are reported separately from measured results. Thresholds are never changed after any analyzer output has been seen. Passing these metrics is not a claim that G1a classification improvements prove impact accuracy, and it is not a cross-platform claim (CI on Linux and macOS has not run).
 
 ## 11. Reproducibility and artifact locations
 
-All under `bench/g1b-discovery/` (nothing in G1a or P-B directories):
+All under `bench/g1b-discovery/` (nothing in G1a or P-B directories, whose records stay untouched):
 
 | Path | Content |
 |---|---|
-| `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` | This document, then the locked version with its commit hash recorded in DECISIONS.md |
-| `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` | Versions, lockfile hashes, commands, exit codes (3.3) |
-| `bench/g1b-discovery/journeys/*.yml` | Journey declarations (entrypoint symbols, step names) |
-| `bench/g1b-discovery/coverage/` | Raw V8 files (git-ignored if large) and `must-reach-<journey>.json`, `SHA256SUMS` |
-| `bench/g1b-discovery/scripts/` | Coverage collector, must-reach builder, candidate-pool builder, seeded draw. None imports ImpactGraph. |
-| `bench/g1b-discovery/changes/` | Pools, seed, drawn change list, recipes, `SHA256SUMS` committed before labeling |
-| `bench/g1b-discovery/labels/labels.csv` | Labeler output, reviewer column, frozen hash |
-| `bench/g1b-discovery/results/` | Analyzer outputs (created only after step 5 in section 8), with `SHA256SUMS` |
+| `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` | This document (DRAFT) |
+| `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` | Versions, lockfile hashes, commands, exit codes (3.3), written only when the owner authorizes the environment step |
+| `bench/g1b-discovery/journeys/*.yml` | Journey declarations once confirmed by the journey owner |
+| `bench/g1b-discovery/coverage/` | `must-reach-<journey>.json`, per-run set hashes, `SHA256SUMS`. Raw V8 files stay local and git-ignored. |
+| `bench/g1b-discovery/scripts/` | Coverage collector, must-reach builder, pool builder, seeded draw, M-a checks. None imports ImpactGraph. |
+| `bench/g1b-discovery/changes/` | Pools, seeds, algorithm text, drawn list, recipes, `SHA256SUMS` committed before labeling |
+| `bench/g1b-discovery/labels/` | Label CSV with `reachable`, `impact`, `impact_basis`, `chain`, reviewer columns; frozen hash |
+| `bench/g1b-discovery/results/` | Analyzer outputs, created only after the freeze, with `SHA256SUMS` |
 
-Each artifact records: Vendure commit SHA, analyzer commit SHA, Node and bun versions, OS, seeds, command lines, and SHA-256 of every input. Large runs use `--max-old-space-size=12288`. Re-running from the clone, the record and the scripts must reproduce the same hashes for the coverage lists and the draw; analyzer output is compared by `graph.json` hash as in G1a. No result is overwritten; a re-run gets a new directory name.
+**Source excerpts (owner decision U10).** Committed artifacts contain only file paths, symbol names, line numbers, hashes and mechanical recipes. They contain no Vendure source text. Raw excerpts, analyzer evidence excerpts and any report that quotes code are written under a git-ignored local directory (`bench/g1b-discovery/local/`) and are not committed. Before any artifact that contains source excerpts is distributed, a license review against GPLv3 (and the obligations that follow) must be done and recorded. The analyzer's evidence excerpts in `graph.json` for Vendure are therefore treated as local, and the committed record keeps only their hashes.
+
+Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node versions, OS, seeds, command lines and SHA-256 of every input. Large runs use `--max-old-space-size=12288`. Re-running from the clone, the record and the scripts must reproduce the same hashes for coverage lists and the draw. Analyzer output is compared by `graph.json` hash as in G1a. No result is overwritten; a re-run gets a new directory.
 
 ## 12. Stop conditions
 
 | ID | Condition | Action |
 |---|---|---|
-| S1 | Environment verification (3.3) fails and cannot be fixed without changing Vendure source or the pinned commit | Stop. Report. The owner decides the RealWorld dry-run fallback or another application. I do not switch on my own. |
-| S2 | Fewer than 3 journeys have at least 3 steps each with at least 3 must-reach symbols under the rules of 6.4 | Stop. Report actual counts. Do not lower the rules. |
-| S3 | No independent labeler (U3) | Stop before labeling. |
-| S4 | `@vendure/common` or other workspace imports resolve to `any` inside the Program (checked as a count of unresolved imports before measurement) | Stop; this is an environment issue, not a result. |
-| S5 | `packages/core/dist` exists, or the Program includes e2e or spec files | Stop; fix the environment, rerun the check, record. |
-| S6 | Any change to tsconfig, scope, exclusions, must-reach rules or thresholds after the first analyzer run or after seeing any analyzer output | Not allowed. The run is voided and flagged; changes need owner approval and a new directory. |
-| S7 | A category pool is smaller than required | Report the category as short; do not pad or borrow from another category. |
+| S1 | Environment verification (3.3) fails and cannot be fixed without changing Vendure source or the pinned commit | Stop. The owner decides the RealWorld dry-run fallback or another application. I do not switch. |
+| S2 | Fewer than 3 journeys have at least 3 steps each with at least 3 must-reach symbols (6.4) | Stop and report actual counts. Do not lower the rules. Do not add the optional catalog journey after seeing this or any result. |
+| S3 | No independent labeler and no distinct second reviewer (8.1) | Stop before labeling. |
+| S4 | `@vendure/common` or other workspace imports resolve to `any` in the Program | Stop; environment issue, not a result. |
+| S5 | `packages/core/dist` exists, or the Program includes e2e or spec files | Stop; fix the environment, record, recheck. |
+| S6 | Any change to tsconfig, scope, exclusions, must-reach rules, formulas or thresholds after the first analyzer output is seen | Not allowed. The run is voided and flagged. Changes need an owner decision and a new directory. |
+| S7 | A category pool is smaller than required | Report the category as short; do not pad or borrow. |
 | S8 | Analyzer run before labels are frozen and hashed | Void the run. |
-| S9 | The analyzer needs a code change to run on Vendure (crash, out of memory beyond the documented flag) | Stop. Report as a finding. Any fix is a separate owner-approved revision recorded like P-A, and it never changes the G1b scope. |
-| S10 | A reviewer disagreement rate on the 20-pair review sample above a level the owner sets before review (U11) | Stop labeling; owner decides. |
+| S9 | The analyzer needs a code change to run on Vendure | Stop. Report as a finding. A fix is a separate owner-approved revision like P-A and never changes the G1b scope. |
+| S10 | More than 2 disagreements (unsure counts) in the 20-pair sample | Stop labeling; the owner reviews. No silent label edits. |
+| S11 | M4 or M5 not complete, or no explicit owner authorization to run | The analyzer is not run on Vendure. No bench-only driver substitutes for the official pipeline (U12). |
+| S12 | M-a fails any of I1 to I4 and no owner-approved journey-level amendment (6.3) exists | Stop before measurement. |
 
-## 13. Unresolved decisions for the owner
+## 13. Owner decisions applied (revision 2) and what remains open
 
-| ID | Decision | My recommendation (not binding) |
+### 13.1 Applied from the owner review (this draft implements them; it is still not a lock)
+
+| ID | Decision | Where |
 |---|---|---|
-| U1 | Package manager: bun (as the repo expects) or npm workspaces | bun with the frozen lockfile, so dependency versions follow the repo. Needs an owner install. |
-| U2 | Use a full pinned clone in a directory outside this repository for the environment step | Yes. The sparse clone lacks `e2e-common/`, `packages/common`, and `bun.lock`-driven installs. |
-| U3 | Who is the independent labeler and the second reviewer (P3), and who is "someone who knows the application" for journey declarations | The owner cannot be both author of drafts and sole approver; at least one person other than the analyzer author. |
-| U4 | Per-step coverage mechanism (M-a or M-b), and approval of the journey-level fallback (with metric unit change) if neither isolates steps | Try M-a first in the dry run; decide the fallback only after seeing whether it works. |
-| U5 | Add G1b-D (dispatch over-confidence = 0)? | Yes; it measures the "return Unknown, do not guess" requirement directly. |
-| U6 | Add the "at least 2 hops from the entrypoint" filter for must-reach | Yes, otherwise trivial symbols inflate recall. Needs approval because it is not in the plan text. |
-| U7 | Seeds and algorithm for the must-reach and change draws | Owner chooses the seeds (G1a used 20261208 and 20261209 for P-B; they must not be reused). |
-| U8 | Minimum number of `confirmed` pairs for G1b-3 to count | Owner to set before measurement; below it, G1b-3 is reported "not evaluable" rather than passed. |
-| U9 | Include optional J5 (catalog)? | Skip for the first lock unless fewer than 3 of J1 to J4 survive 6.4. |
-| U10 | GPLv3 handling of excerpts in artifacts | Keep as in section 1; owner to confirm. |
-| U11 | Acceptable disagreement level for the label review sample (S10) | Owner to set. |
-| U12 | How to run G1b before M4 and M5 exist: an interim bench driver on the M3 API (bench-only, no analyzer change), or wait for M4 and M5 | Owner decision. The plan says G1b follows M5; this lock does not start M4. |
-| U13 | P1: ratify the G1b thresholds in 10.1 | Required before the first run. |
-| U14 | Confirm step names in section 4 and the exact resolver method names marked UNVERIFIED | Needs the journey owner. |
+| U1 | Bun with the frozen lockfile | 3.2, 3.3 |
+| U2 | Full clone at the exact pinned commit, outside the ImpactGraph repository; no Vendure source in this repository | 1, 3.3 |
+| U3 | Roles: journey owner, independent labeler, second reviewer (different people); analyzer author cannot label or approve | 8.1 |
+| U4 | M-a first with objective checks I1 to I4; journey-level fallback only by separate pre-measurement amendment | 6.3 |
+| U5 | G1b-D added, zero over-confident, exact denominator, one count per unique triple | 9.3, 10.2 |
+| U6 | Two-hop filter removed; original must-reach definition; hop distance reported separately | 6.4 |
+| U7 | Seeds 20261210 (must-reach) and 20261211 (draw), algorithm and hashes recorded before drawing | 7.2 |
+| U8 | G1b-3 evaluable only with at least 30 unique confirmed pairs, 3 journeys and 10 changes; otherwise not evaluable | 10.2 |
+| U9 | J5 excluded from the first lock; not added to rescue S2 | 4, S2 |
+| U10 | No source excerpts committed; local ignored; license review before redistribution | 1, 11 |
+| U11 | At most 2 of 20 disagreements; unsure counts; more stops labeling | 8.2, S10 |
+| U12 | Wait for M4 and M5; no bench-only driver | S11, 3.3 |
+| U13 | Plan thresholds retained; denominators, deduplication and baseline B defined | 10 |
+| U14 | J1 to J4 stay proposed until a Vendure domain expert confirms names and exact symbols; J3 cancel and refund split | 4 |
+
+### 13.2 Still open (needs the owner or other people; nothing here may be decided by me)
+
+| ID | Open item |
+|---|---|
+| U3a | Names of the journey owner, the independent labeler and the second reviewer. |
+| U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
+| U15 | Tolerated unmapped-function share for source-map check I3, and the 30-function sample seed. I propose that every sampled mapped function must resolve; the unmapped share is only reported. |
+| U16 | The owner amends IMPLEMENTATION_PLAN 4.2 and DECISIONS.md for the stricter "impacted" definition (7.4), and records seeds, formulas and the G1b-D addition. I have not edited the plan. |
+| U13a | Ratify the readings in 10.2: "reported" includes `unknown` for G1b-4a and G1b-6; G1b-4c as at most 1 of 4 unrelated changes; baseline B follows static imports only (10.3). |
+| U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
+| U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
+| U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |
 
 ## 14. Not done, on purpose
 
-No analyzer run, no install, build, test or coverage command, no change to analyzer code, G1a or P-B records, and no claim that G1b has passed or failed. This lock becomes effective only when the owner answers U1 to U14, the environment record (3.3) exists, and the lock is committed with its hash.
+No install, build, test, coverage or analyzer command was run. No analyzer code was changed. No G1a or P-B record was touched. No claim is made that G1b is locked, passed or failed, and this document authorizes no execution. It becomes a lock only after the owner approves the final text, the open items in 13.2 are answered, and the commit hash is recorded in DECISIONS.md.
