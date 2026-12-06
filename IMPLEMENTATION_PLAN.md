@@ -33,7 +33,7 @@ Status: revision 3 (owner review applied; section 4.2 amended 2026-12-06, see DE
 | M10 | Release preparation | README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG, issue and PR templates, contributor guide. Nothing is published without owner approval. | Fresh-clone install and quick start verified on three OSes | M |
 
 Order: M0, M1, M2, M3, **G1a**, M4, M5, **G1b**, M6, M7, **G2**, M8, M9, M10. Work on labels
-and ground-truth drivers for G1b may start during M3 to M5, but only by people who do not
+and ground-truth coverage-only helpers (see 4.2) for G1b may start during M3 to M5, but only by people who do not
 see tool output (section 3).
 
 ## 3. Validation protocol (applies to G1a, G1b and G2)
