@@ -1,0 +1,2 @@
+"no","alias_declaration","alias_name","initializer","claimed_final_target","final_kind","call_sites","distinct_callers","mechanical_rule_result","exclusion_reasons","flags","VERDICT (alias-points-at-target | wrong-target | not-an-alias)","reviewer_comment"
+"1","packages/core/src/utils/Utils.ts:186","equalsFn","equals","packages/core/src/utils/Utils.ts:166","FunctionDeclaration","1","1","qualifies","","","",""

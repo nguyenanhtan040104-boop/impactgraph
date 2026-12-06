@@ -164,6 +164,7 @@ Automatic metrics only. G1a needs both repositories to pass, and fp-ts fails G1a
 | Windows, Linux, macOS | Windows only. Linux and macOS pending the owner's push |
 | Interface-property and alias findings | P-A approved and implemented (section 9); P-B on hold, analysis in `bench/ANALYSIS_alias-cases.md`, nothing implemented |
 | P-A revised run (g1a-r2) | Done for both repositories; classification only; see section 9 |
+| P-B | Pre-registered only; read-only audit and simulation done; implementation not approved |
 | M4 | Not started |
 
 ## 8. Known limitations and integrity check
@@ -231,8 +232,8 @@ Verification of the 451 fp-ts and 4 mikro-orm sites (`bench/scripts/compare-runs
 ### 9.6 Documentation consistency
 DECISIONS s, MVP_SPEC 3.5 (`dynamic-callee` row and the unresolved-reasons sentence) and ARCHITECTURE 5.3 now say the same thing: function-valued interface properties that meet the conditions are class H; class, object-literal and type-literal properties stay `dynamic-callee`. Baseline records in sections 2 and 6 were not edited.
 
-### 9.7 P-B (on hold, analysis only)
-See `bench/ANALYSIS_alias-cases.md`: 399 sites, 84 alias declarations, all final targets in-project functions, no methods or classes; a conservative rule is proposed (bind to the alias symbol, not the end of the chain, `strongly_supported`) but nothing is implemented and it needs an owner decision on what class and what ceiling such calls get.
+### 9.7 P-B (pre-registered, implementation NOT approved)
+See `bench/PROPOSAL_P-B.md` (rule, graph semantics, metric reporting that does not change R, G1a-1, G1a-3 or the denominator, regression-test list, pass conditions for a separate run `g1a-r3`) and `bench/ANALYSIS_alias-cases.md`. Read-only evidence on the baseline: all 84 alias declarations audited mechanically (83 qualify, 1 excluded for a cast: `Const.ts:41`, because `unsafeCoerce` is `identity as any`; reviewer sheet `audit-alias-declarations.csv` has blank verdicts; instructions in `bench/REVIEWER_INSTRUCTIONS_P-B.md`). In-memory simulation (not the analyzer): with hypothetical `strongly_supported` call edges to the alias symbol, 335 of 350 (final target, caller) pairs gain a path where the baseline graph has none (5 were already `strongly_supported` and 10 `confirmed`, unchanged), and 337 paths run through the alias symbol; nothing got weaker. That shows the engine can carry the change over alias then caller. It does not show that the real extractor would emit those edges, that the callers are truly affected, or any change in G1a-1 or G1a-3. Scope depends on the owner's reading of Q1: 50 call sites (11 aliases) if only function declarations count, 395 (83 aliases) if `const` bound function expressions count too.
 
 ## 10. Verdict
 None. Still required: independent review of baseline and revised samples (both repositories), three-OS CI, a G1b application, an owner decision on P-B and on whether the 15% bar fits functional code. Evidence required first: independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.

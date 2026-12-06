@@ -1,0 +1,2893 @@
+{
+  "summary": {
+    "target": "fp-ts",
+    "aliasDeclarations": 84,
+    "callSites": 399,
+    "qualifyUnderPreRegisteredRule": 83,
+    "excluded": 1,
+    "qualifyingCallSites": 395,
+    "excludedByReason": {
+      "cast-or-nonnull-in-chain": 1
+    },
+    "flagCounts": {
+      "overload-set-of-N-function-declarations (one symbol)": 4,
+      "alias-has-type-annotation": 75,
+      "final-target-is-const-bound-function-expression-not-a-function-declaration": 72,
+      "import-or-alias-hop": 5
+    },
+    "finalKindCounts": {
+      "FunctionDeclaration+FunctionDeclaration": 3,
+      "VariableDeclaration": 72,
+      "FunctionDeclaration": 8,
+      "FunctionDeclaration+FunctionDeclaration+FunctionDeclaration": 1
+    },
+    "directReferencesEdgeToFinal": 72,
+    "qualifyingAndFinalIsFunctionDeclarationOnly": 11
+  },
+  "rows": [
+    {
+      "alias": "src/Array.ts:1146",
+      "aliasId": "sym:src/Array.ts#elem",
+      "name": "elem",
+      "exported": true,
+      "initializer": "RA.elem",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1056",
+      "finalKind": "FunctionDeclaration+FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#elem"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Array.ts#difference",
+        "sym:src/Array.ts#intersection"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "overload-set-of-2-function-declarations (one symbol)",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:129",
+      "aliasId": "sym:src/Array.ts#append",
+      "name": "append",
+      "exported": true,
+      "initializer": "NEA.append",
+      "chainLength": 2,
+      "receiver": "es-module-namespace > (identifier)",
+      "finalAt": "src/NonEmptyArray.ts:87",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#appendW"
+      ],
+      "callSites": 3,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/Array.ts#comprehension",
+        "sym:src/Array.ts#sequence",
+        "sym:src/Array.ts#traverseWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/Array.ts:1514",
+      "aliasId": "sym:src/Array.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "NEA.of",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/NonEmptyArray.ts:467",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#of"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:1912",
+      "aliasId": "sym:src/Array.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Array.ts:1886",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Array.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:1981",
+      "aliasId": "sym:src/Array.ts#foldMap",
+      "name": "foldMap",
+      "exported": true,
+      "initializer": "RA.foldMap",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1725",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#foldMap"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_foldMap"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:1996",
+      "aliasId": "sym:src/Array.ts#foldMapWithIndex",
+      "name": "foldMapWithIndex",
+      "exported": true,
+      "initializer": "RA.foldMapWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1708",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#foldMapWithIndex"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_foldMapWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2016",
+      "aliasId": "sym:src/Array.ts#reduce",
+      "name": "reduce",
+      "exported": true,
+      "initializer": "RA.reduce",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1718",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#reduce"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_reduce"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2031",
+      "aliasId": "sym:src/Array.ts#reduceWithIndex",
+      "name": "reduceWithIndex",
+      "exported": true,
+      "initializer": "RA.reduceWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1734",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#reduceWithIndex"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Array.ts#_reduceWithIndex",
+        "sym:src/Array.ts#traverseWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2046",
+      "aliasId": "sym:src/Array.ts#reduceRight",
+      "name": "reduceRight",
+      "exported": true,
+      "initializer": "RA.reduceRight",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1748",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#reduceRight"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_reduceRight"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2061",
+      "aliasId": "sym:src/Array.ts#reduceRightWithIndex",
+      "name": "reduceRightWithIndex",
+      "exported": true,
+      "initializer": "RA.reduceRightWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1755",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#reduceRightWithIndex"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#_reduceRightWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2296",
+      "aliasId": "sym:src/Array.ts#getEq",
+      "name": "getEq",
+      "exported": true,
+      "initializer": "RA.getEq",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyArray.ts:1910",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#getEq"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Tree.ts#getEq"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:2797",
+      "aliasId": "sym:src/Array.ts#unsafeInsertAt",
+      "name": "unsafeInsertAt",
+      "exported": true,
+      "initializer": "NEA.unsafeInsertAt",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/NonEmptyArray.ts:100",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#unsafeInsertAt"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Array.ts#insertAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:483",
+      "aliasId": "sym:src/Array.ts#isOutOfBound",
+      "name": "isOutOfBound",
+      "exported": true,
+      "initializer": "NEA.isOutOfBound",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/NonEmptyArray.ts:69",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#isOutOfBound"
+      ],
+      "callSites": 4,
+      "distinctCallers": 4,
+      "callers": [
+        "sym:src/Array.ts#deleteAt",
+        "sym:src/Array.ts#modifyAt",
+        "sym:src/Array.ts#takeLeft",
+        "sym:src/Array.ts#takeRight"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Array.ts:86",
+      "aliasId": "sym:src/Array.ts#isNonEmpty",
+      "name": "isNonEmpty",
+      "exported": true,
+      "initializer": "NEA.isNonEmpty",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/NonEmptyArray.ts:64",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#isNonEmpty"
+      ],
+      "callSites": 18,
+      "distinctCallers": 16,
+      "callers": [
+        "sym:src/Array.ts#chop",
+        "sym:src/Array.ts#chunksOf",
+        "sym:src/Array.ts#comprehension",
+        "sym:src/Array.ts#init",
+        "sym:src/Array.ts#intersperse",
+        "sym:src/Array.ts#matchLeftW",
+        "sym:src/Array.ts#matchRightW",
+        "sym:src/Array.ts#matchW",
+        "sym:src/Array.ts#prependAll",
+        "sym:src/Array.ts#rotate",
+        "sym:src/Array.ts#sortBy",
+        "sym:src/Array.ts#splitAt",
+        "sym:src/Array.ts#tail",
+        "sym:src/Array.ts#union",
+        "sym:src/Array.ts#uniq",
+        "sym:src/Array.ts#unsafeUpdateAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Const.ts:41",
+      "aliasId": "sym:src/Const.ts#make",
+      "name": "make",
+      "exported": true,
+      "initializer": "unsafeCoerce",
+      "chainLength": 2,
+      "receiver": "(identifier) > (identifier)",
+      "finalAt": "src/function.ts:143",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/function.ts#identity"
+      ],
+      "callSites": 4,
+      "distinctCallers": 4,
+      "callers": [
+        "sym:src/Const.ts#bimap",
+        "sym:src/Const.ts#getApplicative",
+        "sym:src/Const.ts#getApply",
+        "sym:src/Const.ts#mapLeft"
+      ],
+      "qualifies": false,
+      "exclusionReasons": [
+        "cast-or-nonnull-in-chain"
+      ],
+      "flags": [
+        "alias-has-type-annotation",
+        "import-or-alias-hop:ImportSpecifier"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/Either.ts:1032",
+      "aliasId": "sym:src/Either.ts#match",
+      "name": "match",
+      "exported": true,
+      "initializer": "matchW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Either.ts:985",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Either.ts#matchW"
+      ],
+      "callSites": 6,
+      "distinctCallers": 6,
+      "callers": [
+        "sym:src/EitherT.ts#altValidation",
+        "sym:src/EitherT.ts#getOrElse",
+        "sym:src/EitherT.ts#match",
+        "sym:src/EitherT.ts#matchE",
+        "sym:src/EitherT.ts#orLeft",
+        "sym:src/StateReaderTaskEither.ts#fromEither"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:1040",
+      "aliasId": "sym:src/Either.ts#fold",
+      "name": "fold",
+      "exported": true,
+      "initializer": "match",
+      "chainLength": 2,
+      "receiver": "(identifier) > (identifier)",
+      "finalAt": "src/Either.ts:985",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Either.ts#matchW"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Reader.ts#left",
+        "sym:src/Reader.ts#right"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/Either.ts:147",
+      "aliasId": "sym:src/Either.ts#left",
+      "name": "left",
+      "exported": true,
+      "initializer": "_.left",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:37",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#left"
+      ],
+      "callSites": 14,
+      "distinctCallers": 13,
+      "callers": [
+        "sym:src/Either.ts#_chainRec",
+        "sym:src/Either.ts#bimap",
+        "sym:src/Either.ts#fromNullable",
+        "sym:src/Either.ts#getAltValidation",
+        "sym:src/Either.ts#getApplicativeValidation",
+        "sym:src/Either.ts#getCompactable",
+        "sym:src/Either.ts#getFilterable",
+        "sym:src/Either.ts#mapLeft",
+        "sym:src/Either.ts#sequence",
+        "sym:src/Either.ts#swap",
+        "sym:src/Either.ts#traverse",
+        "sym:src/Either.ts#tryCatch",
+        "sym:src/EitherT.ts#tapError"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:156",
+      "aliasId": "sym:src/Either.ts#right",
+      "name": "right",
+      "exported": true,
+      "initializer": "_.right",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:40",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#right"
+      ],
+      "callSites": 22,
+      "distinctCallers": 14,
+      "callers": [
+        "sym:src/Either.ts#_chainRec",
+        "sym:src/Either.ts#apW",
+        "sym:src/Either.ts#bimap",
+        "sym:src/Either.ts#extend",
+        "sym:src/Either.ts#fromNullable",
+        "sym:src/Either.ts#getApplicativeValidation",
+        "sym:src/Either.ts#getCompactable",
+        "sym:src/Either.ts#getFilterable",
+        "sym:src/Either.ts#getSemigroup",
+        "sym:src/Either.ts#map",
+        "sym:src/Either.ts#swap",
+        "sym:src/Either.ts#traverseReadonlyNonEmptyArrayWithIndex",
+        "sym:src/Either.ts#tryCatch",
+        "sym:src/EitherT.ts#orLeft"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:505",
+      "aliasId": "sym:src/Either.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "right",
+      "chainLength": 2,
+      "receiver": "(identifier) > es-module-namespace",
+      "finalAt": "src/internal.ts:40",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#right"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Either.ts#ApT",
+        "sym:src/Either.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/Either.ts:530",
+      "aliasId": "sym:src/Either.ts#ap",
+      "name": "ap",
+      "exported": true,
+      "initializer": "apW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Either.ts:523",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Either.ts#apW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Either.ts#_ap"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:824",
+      "aliasId": "sym:src/Either.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Either.ts:771",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Either.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Either.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:967",
+      "aliasId": "sym:src/Either.ts#isLeft",
+      "name": "isLeft",
+      "exported": true,
+      "initializer": "_.isLeft",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:31",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#isLeft"
+      ],
+      "callSites": 44,
+      "distinctCallers": 31,
+      "callers": [
+        "sym:src/Either.ts#_chainRec",
+        "sym:src/Either.ts#altW",
+        "sym:src/Either.ts#apW",
+        "sym:src/Either.ts#bimap",
+        "sym:src/Either.ts#elem",
+        "sym:src/Either.ts#exists",
+        "sym:src/Either.ts#extend",
+        "sym:src/Either.ts#flatMap",
+        "sym:src/Either.ts#foldMap",
+        "sym:src/Either.ts#getAltValidation",
+        "sym:src/Either.ts#getApplicativeValidation",
+        "sym:src/Either.ts#getCompactable",
+        "sym:src/Either.ts#getEq",
+        "sym:src/Either.ts#getFilterable",
+        "sym:src/Either.ts#getOrElseW",
+        "sym:src/Either.ts#getSemigroup",
+        "sym:src/Either.ts#getShow",
+        "sym:src/Either.ts#map",
+        "sym:src/Either.ts#mapLeft",
+        "sym:src/Either.ts#matchW",
+        "sym:src/Either.ts#orElseW",
+        "sym:src/Either.ts#reduce",
+        "sym:src/Either.ts#reduceRight",
+        "sym:src/Either.ts#sequence",
+        "sym:src/Either.ts#swap",
+        "sym:src/Either.ts#traverse",
+        "sym:src/Either.ts#traverseReadonlyNonEmptyArrayWithIndex",
+        "sym:src/EitherT.ts#alt",
+        "sym:src/EitherT.ts#flatMap",
+        "sym:src/EitherT.ts#orElse",
+        "sym:src/EitherT.ts#tapError"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:975",
+      "aliasId": "sym:src/Either.ts#isRight",
+      "name": "isRight",
+      "exported": true,
+      "initializer": "_.isRight",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:34",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#isRight"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Either.ts#getAltValidation",
+        "sym:src/Either.ts#getEq"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Either.ts:996",
+      "aliasId": "sym:src/Either.ts#foldW",
+      "name": "foldW",
+      "exported": true,
+      "initializer": "matchW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Either.ts:985",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Either.ts#matchW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Either.ts#toUnion"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/IO.ts:72",
+      "aliasId": "sym:src/IO.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "constant",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/function.ts:155",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/function.ts#constant"
+      ],
+      "callSites": 3,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/IO.ts#ApT",
+        "sym:src/IO.ts#Do",
+        "sym:src/IOEither.ts#bracketW"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation",
+        "import-or-alias-hop:ImportSpecifier"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Identity.ts:160",
+      "aliasId": "sym:src/Identity.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Identity.ts:151",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Identity.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Identity.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Identity.ts:72",
+      "aliasId": "sym:src/Identity.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "id",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/function.ts:143",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/function.ts#identity"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Identity.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation",
+        "import-or-alias-hop:ImportSpecifier"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Map.ts:259",
+      "aliasId": "sym:src/Map.ts#lookup",
+      "name": "lookup",
+      "exported": true,
+      "initializer": "RM.lookup",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyMap.ts:325",
+      "finalKind": "FunctionDeclaration+FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyMap.ts#lookup"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Map.ts#pop"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "overload-set-of-2-function-declarations (one symbol)",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Map.ts:50",
+      "aliasId": "sym:src/Map.ts#isEmpty",
+      "name": "isEmpty",
+      "exported": true,
+      "initializer": "RM.isEmpty",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyMap.ts:75",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyMap.ts#isEmpty"
+      ],
+      "callSites": 8,
+      "distinctCallers": 4,
+      "callers": [
+        "sym:src/Map.ts#difference",
+        "sym:src/Map.ts#getMonoid",
+        "sym:src/Map.ts#intersection",
+        "sym:src/Map.ts#union"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:1144",
+      "aliasId": "sym:src/NonEmptyArray.ts#head",
+      "name": "head",
+      "exported": true,
+      "initializer": "RNEA.head",
+      "chainLength": 3,
+      "receiver": "es-module-namespace > (identifier) > es-module-namespace",
+      "finalAt": "src/internal.ts:53",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#head"
+      ],
+      "callSites": 11,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Array.ts#comprehension",
+        "sym:src/Array.ts#matchLeftW",
+        "sym:src/NonEmptyArray.ts#chainWithIndex",
+        "sym:src/NonEmptyArray.ts#intersperse",
+        "sym:src/NonEmptyArray.ts#mapWithIndex",
+        "sym:src/NonEmptyArray.ts#matchLeft",
+        "sym:src/NonEmptyArray.ts#modifyHead",
+        "sym:src/NonEmptyArray.ts#splitAt",
+        "sym:src/NonEmptyArray.ts#traverseWithIndex",
+        "sym:src/NonEmptyArray.ts#uniq",
+        "sym:src/NonEmptyArray.ts#unprepend"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:1154",
+      "aliasId": "sym:src/NonEmptyArray.ts#last",
+      "name": "last",
+      "exported": true,
+      "initializer": "RNEA.last",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:1214",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#last"
+      ],
+      "callSites": 5,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/Array.ts#matchRightW",
+        "sym:src/NonEmptyArray.ts#matchRight",
+        "sym:src/NonEmptyArray.ts#modifyLast",
+        "sym:src/NonEmptyArray.ts#reverse",
+        "sym:src/NonEmptyArray.ts#unappend"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:234",
+      "aliasId": "sym:src/NonEmptyArray.ts#fromReadonlyNonEmptyArray",
+      "name": "fromReadonlyNonEmptyArray",
+      "exported": true,
+      "initializer": "_.fromReadonlyNonEmptyArray",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:80",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#fromReadonlyNonEmptyArray"
+      ],
+      "callSites": 3,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#chainWithIndex",
+        "sym:src/NonEmptyArray.ts#unsafeInsertAt",
+        "sym:src/NonEmptyArray.ts#unsafeUpdateAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:461",
+      "aliasId": "sym:src/NonEmptyArray.ts#copy",
+      "name": "copy",
+      "exported": true,
+      "initializer": "fromReadonlyNonEmptyArray",
+      "chainLength": 2,
+      "receiver": "(identifier) > es-module-namespace",
+      "finalAt": "src/internal.ts:80",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#fromReadonlyNonEmptyArray"
+      ],
+      "callSites": 4,
+      "distinctCallers": 4,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#intersperse",
+        "sym:src/NonEmptyArray.ts#rotate",
+        "sym:src/NonEmptyArray.ts#splitAt",
+        "sym:src/NonEmptyArray.ts#uniq"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:554",
+      "aliasId": "sym:src/NonEmptyArray.ts#foldMapWithIndex",
+      "name": "foldMapWithIndex",
+      "exported": true,
+      "initializer": "RNEA.foldMapWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:846",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#foldMapWithIndex"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_foldMapWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:561",
+      "aliasId": "sym:src/NonEmptyArray.ts#foldMap",
+      "name": "foldMap",
+      "exported": true,
+      "initializer": "RNEA.foldMap",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:818",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#foldMap"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_foldMap"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:705",
+      "aliasId": "sym:src/NonEmptyArray.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/NonEmptyArray.ts:679",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:796",
+      "aliasId": "sym:src/NonEmptyArray.ts#reduce",
+      "name": "reduce",
+      "exported": true,
+      "initializer": "RNEA.reduce",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:809",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#reduce"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_reduce"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:802",
+      "aliasId": "sym:src/NonEmptyArray.ts#reduceWithIndex",
+      "name": "reduceWithIndex",
+      "exported": true,
+      "initializer": "RNEA.reduceWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:835",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#reduceWithIndex"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_reduceWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:809",
+      "aliasId": "sym:src/NonEmptyArray.ts#reduceRight",
+      "name": "reduceRight",
+      "exported": true,
+      "initializer": "RNEA.reduceRight",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:828",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#reduceRight"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_reduceRight"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:815",
+      "aliasId": "sym:src/NonEmptyArray.ts#reduceRightWithIndex",
+      "name": "reduceRightWithIndex",
+      "exported": true,
+      "initializer": "RNEA.reduceRightWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:856",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#reduceRightWithIndex"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#_reduceRightWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:82",
+      "aliasId": "sym:src/NonEmptyArray.ts#prepend",
+      "name": "prepend",
+      "exported": true,
+      "initializer": "prependW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/NonEmptyArray.ts:74",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#prependW"
+      ],
+      "callSites": 4,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#cons",
+        "sym:src/NonEmptyArray.ts#intersperse",
+        "sym:src/NonEmptyArray.ts#splitAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/NonEmptyArray.ts:95",
+      "aliasId": "sym:src/NonEmptyArray.ts#append",
+      "name": "append",
+      "exported": true,
+      "initializer": "appendW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/NonEmptyArray.ts:87",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/NonEmptyArray.ts#appendW"
+      ],
+      "callSites": 3,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/NonEmptyArray.ts#modifyLast",
+        "sym:src/NonEmptyArray.ts#snoc",
+        "sym:src/NonEmptyArray.ts#traverseWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Option.ts:151",
+      "aliasId": "sym:src/Option.ts#some",
+      "name": "some",
+      "exported": true,
+      "initializer": "_.some",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:24",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#some"
+      ],
+      "callSites": 10,
+      "distinctCallers": 10,
+      "callers": [
+        "sym:src/Option.ts#ap",
+        "sym:src/Option.ts#extend",
+        "sym:src/Option.ts#fromNullable",
+        "sym:src/Option.ts#fromPredicate",
+        "sym:src/Option.ts#getLeft",
+        "sym:src/Option.ts#getMonoid",
+        "sym:src/Option.ts#getRight",
+        "sym:src/Option.ts#map",
+        "sym:src/Option.ts#traverseReadonlyNonEmptyArrayWithIndex",
+        "sym:src/Option.ts#tryCatch"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Option.ts:371",
+      "aliasId": "sym:src/Option.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "some",
+      "chainLength": 2,
+      "receiver": "(identifier) > es-module-namespace",
+      "finalAt": "src/internal.ts:24",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#some"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Option.ts#ApT",
+        "sym:src/Option.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/Option.ts:789",
+      "aliasId": "sym:src/Option.ts#isSome",
+      "name": "isSome",
+      "exported": true,
+      "initializer": "_.isSome",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:18",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#isSome"
+      ],
+      "callSites": 4,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Option.ts#getOrd",
+        "sym:src/Option.ts#getRefinement"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Option.ts:853",
+      "aliasId": "sym:src/Option.ts#match",
+      "name": "match",
+      "exported": true,
+      "initializer": "matchW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Option.ts:813",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Option.ts#matchW"
+      ],
+      "callSites": 7,
+      "distinctCallers": 7,
+      "callers": [
+        "sym:src/Option.ts#toNullable",
+        "sym:src/Option.ts#toUndefined",
+        "sym:src/OptionT.ts#alt",
+        "sym:src/OptionT.ts#flatMap",
+        "sym:src/OptionT.ts#getOrElse",
+        "sym:src/OptionT.ts#match",
+        "sym:src/OptionT.ts#matchE"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Reader.ts:179",
+      "aliasId": "sym:src/Reader.ts#ap",
+      "name": "ap",
+      "exported": true,
+      "initializer": "apW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/Reader.ts:172",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Reader.ts#apW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Reader.ts#_ap"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Reader.ts:185",
+      "aliasId": "sym:src/Reader.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "constant",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/function.ts:155",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/function.ts#constant"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Reader.ts#ApT",
+        "sym:src/Reader.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation",
+        "import-or-alias-hop:ImportSpecifier"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReaderTaskEither.ts:96",
+      "aliasId": "sym:src/ReaderTaskEither.ts#fromTaskEither",
+      "name": "fromTaskEither",
+      "exported": true,
+      "initializer": "R.of",
+      "chainLength": 2,
+      "receiver": "es-module-namespace > (identifier)",
+      "finalAt": "src/function.ts:155",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/function.ts#constant"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/StateReaderTaskEither.ts#fromTaskEither"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation",
+        "import-or-alias-hop:ImportSpecifier"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:113",
+      "aliasId": "sym:src/ReadonlyArray.ts#append",
+      "name": "append",
+      "exported": true,
+      "initializer": "RNEA.append",
+      "chainLength": 2,
+      "receiver": "es-module-namespace > (identifier)",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:92",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#appendW"
+      ],
+      "callSites": 3,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#comprehension",
+        "sym:src/ReadonlyArray.ts#sequence",
+        "sym:src/ReadonlyArray.ts#traverseWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:1425",
+      "aliasId": "sym:src/ReadonlyArray.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "RNEA.of",
+      "chainLength": 2,
+      "receiver": "es-module-namespace > es-module-namespace",
+      "finalAt": "src/internal.ts:47",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#singleton"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:1478",
+      "aliasId": "sym:src/ReadonlyArray.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/ReadonlyArray.ts:1452",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:199",
+      "aliasId": "sym:src/ReadonlyArray.ts#match",
+      "name": "match",
+      "exported": true,
+      "initializer": "matchW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/ReadonlyArray.ts:190",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyArray.ts#matchW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#intercalate"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:356",
+      "aliasId": "sym:src/ReadonlyArray.ts#isOutOfBound",
+      "name": "isOutOfBound",
+      "exported": true,
+      "initializer": "RNEA.isOutOfBound",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:74",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#isOutOfBound"
+      ],
+      "callSites": 5,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#deleteAt",
+        "sym:src/ReadonlyArray.ts#lookup",
+        "sym:src/ReadonlyArray.ts#modifyAt",
+        "sym:src/ReadonlyArray.ts#takeLeft",
+        "sym:src/ReadonlyArray.ts#takeRight"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyArray.ts:76",
+      "aliasId": "sym:src/ReadonlyArray.ts#isNonEmpty",
+      "name": "isNonEmpty",
+      "exported": true,
+      "initializer": "RNEA.isNonEmpty",
+      "chainLength": 2,
+      "receiver": "es-module-namespace > es-module-namespace",
+      "finalAt": "src/internal.ts:50",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#isNonEmpty"
+      ],
+      "callSites": 20,
+      "distinctCallers": 18,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#chop",
+        "sym:src/ReadonlyArray.ts#chunksOf",
+        "sym:src/ReadonlyArray.ts#comprehension",
+        "sym:src/ReadonlyArray.ts#head",
+        "sym:src/ReadonlyArray.ts#init",
+        "sym:src/ReadonlyArray.ts#intersperse",
+        "sym:src/ReadonlyArray.ts#last",
+        "sym:src/ReadonlyArray.ts#matchLeftW",
+        "sym:src/ReadonlyArray.ts#matchRightW",
+        "sym:src/ReadonlyArray.ts#matchW",
+        "sym:src/ReadonlyArray.ts#prependAll",
+        "sym:src/ReadonlyArray.ts#rotate",
+        "sym:src/ReadonlyArray.ts#sortBy",
+        "sym:src/ReadonlyArray.ts#splitAt",
+        "sym:src/ReadonlyArray.ts#tail",
+        "sym:src/ReadonlyArray.ts#union",
+        "sym:src/ReadonlyArray.ts#uniq",
+        "sym:src/ReadonlyArray.ts#unsafeUpdateAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:100",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#append",
+      "name": "append",
+      "exported": true,
+      "initializer": "appendW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:92",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#appendW"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/ReadonlyNonEmptyArray.ts#modifyLast",
+        "sym:src/ReadonlyNonEmptyArray.ts#traverseWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:1204",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#head",
+      "name": "head",
+      "exported": true,
+      "initializer": "extract",
+      "chainLength": 2,
+      "receiver": "(identifier) > es-module-namespace",
+      "finalAt": "src/internal.ts:53",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#head"
+      ],
+      "callSites": 12,
+      "distinctCallers": 12,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#comprehension",
+        "sym:src/ReadonlyArray.ts#head",
+        "sym:src/ReadonlyArray.ts#matchLeftW",
+        "sym:src/ReadonlyNonEmptyArray.ts#chainWithIndex",
+        "sym:src/ReadonlyNonEmptyArray.ts#intersperse",
+        "sym:src/ReadonlyNonEmptyArray.ts#mapWithIndex",
+        "sym:src/ReadonlyNonEmptyArray.ts#matchLeft",
+        "sym:src/ReadonlyNonEmptyArray.ts#modifyHead",
+        "sym:src/ReadonlyNonEmptyArray.ts#splitAt",
+        "sym:src/ReadonlyNonEmptyArray.ts#traverseWithIndex",
+        "sym:src/ReadonlyNonEmptyArray.ts#uniq",
+        "sym:src/ReadonlyNonEmptyArray.ts#unprepend"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": false,
+        "edgeConfidence": null,
+        "edgeReason": null
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:1209",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#tail",
+      "name": "tail",
+      "exported": true,
+      "initializer": "_.tail",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:56",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#tail"
+      ],
+      "callSites": 10,
+      "distinctCallers": 9,
+      "callers": [
+        "sym:src/ReadonlyArray.ts#comprehension",
+        "sym:src/ReadonlyArray.ts#matchLeftW",
+        "sym:src/ReadonlyArray.ts#tail",
+        "sym:src/ReadonlyNonEmptyArray.ts#extend",
+        "sym:src/ReadonlyNonEmptyArray.ts#intersperse",
+        "sym:src/ReadonlyNonEmptyArray.ts#matchLeft",
+        "sym:src/ReadonlyNonEmptyArray.ts#modifyHead",
+        "sym:src/ReadonlyNonEmptyArray.ts#uniq",
+        "sym:src/ReadonlyNonEmptyArray.ts#unprepend"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:666",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "_.singleton",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:47",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#singleton"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/ReadonlyNonEmptyArray.ts#Do"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:69",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#isNonEmpty",
+      "name": "isNonEmpty",
+      "exported": true,
+      "initializer": "_.isNonEmpty",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/internal.ts:50",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/internal.ts#isNonEmpty"
+      ],
+      "callSites": 8,
+      "distinctCallers": 8,
+      "callers": [
+        "sym:src/ReadonlyNonEmptyArray.ts#chop",
+        "sym:src/ReadonlyNonEmptyArray.ts#extend",
+        "sym:src/ReadonlyNonEmptyArray.ts#fromReadonlyArray",
+        "sym:src/ReadonlyNonEmptyArray.ts#groupSort",
+        "sym:src/ReadonlyNonEmptyArray.ts#intersperse",
+        "sym:src/ReadonlyNonEmptyArray.ts#sortBy",
+        "sym:src/ReadonlyNonEmptyArray.ts#unsafeInsertAt",
+        "sym:src/string.ts#split"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:714",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#alt",
+      "name": "alt",
+      "exported": true,
+      "initializer": "altW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:688",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#altW"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/ReadonlyNonEmptyArray.ts#_alt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/ReadonlyNonEmptyArray.ts:87",
+      "aliasId": "sym:src/ReadonlyNonEmptyArray.ts#prepend",
+      "name": "prepend",
+      "exported": true,
+      "initializer": "prependW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/ReadonlyNonEmptyArray.ts:79",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyNonEmptyArray.ts#prependW"
+      ],
+      "callSites": 4,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/ReadonlyNonEmptyArray.ts#cons",
+        "sym:src/ReadonlyNonEmptyArray.ts#intersperse",
+        "sym:src/ReadonlyNonEmptyArray.ts#splitAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1009",
+      "aliasId": "sym:src/Record.ts#_reduce",
+      "name": "_reduce",
+      "exported": false,
+      "initializer": "RR._reduce",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1337",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_reduce"
+      ],
+      "callSites": 11,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Record.ts#Foldable",
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#Traversable",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#Witherable",
+        "sym:src/Record.ts#getFoldable",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversable",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#getWitherable",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1010",
+      "aliasId": "sym:src/Record.ts#_foldMap",
+      "name": "_foldMap",
+      "exported": false,
+      "initializer": "RR._foldMap",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1342",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_foldMap"
+      ],
+      "callSites": 11,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Record.ts#Foldable",
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#Traversable",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#Witherable",
+        "sym:src/Record.ts#getFoldable",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversable",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#getWitherable",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1011",
+      "aliasId": "sym:src/Record.ts#_reduceRight",
+      "name": "_reduceRight",
+      "exported": false,
+      "initializer": "RR._reduceRight",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1348",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_reduceRight"
+      ],
+      "callSites": 11,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Record.ts#Foldable",
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#Traversable",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#Witherable",
+        "sym:src/Record.ts#getFoldable",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversable",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#getWitherable",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1016",
+      "aliasId": "sym:src/Record.ts#_reduceWithIndex",
+      "name": "_reduceWithIndex",
+      "exported": false,
+      "initializer": "RR._reduceWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1370",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_reduceWithIndex"
+      ],
+      "callSites": 5,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1017",
+      "aliasId": "sym:src/Record.ts#_foldMapWithIndex",
+      "name": "_foldMapWithIndex",
+      "exported": false,
+      "initializer": "RR._foldMapWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1375",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_foldMapWithIndex"
+      ],
+      "callSites": 5,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1018",
+      "aliasId": "sym:src/Record.ts#_reduceRightWithIndex",
+      "name": "_reduceRightWithIndex",
+      "exported": false,
+      "initializer": "RR._reduceRightWithIndex",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1384",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_reduceRightWithIndex"
+      ],
+      "callSites": 5,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/Record.ts#FoldableWithIndex",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#getFoldableWithIndex",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1023",
+      "aliasId": "sym:src/Record.ts#_traverse",
+      "name": "_traverse",
+      "exported": false,
+      "initializer": "RR._traverse",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1416",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_traverse"
+      ],
+      "callSites": 6,
+      "distinctCallers": 6,
+      "callers": [
+        "sym:src/Record.ts#Traversable",
+        "sym:src/Record.ts#TraversableWithIndex",
+        "sym:src/Record.ts#Witherable",
+        "sym:src/Record.ts#getTraversable",
+        "sym:src/Record.ts#getTraversableWithIndex",
+        "sym:src/Record.ts#record"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:1024",
+      "aliasId": "sym:src/Record.ts#_sequence",
+      "name": "_sequence",
+      "exported": false,
+      "initializer": "RR._sequence",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:1428",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#_sequence"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Record.ts#getTraversable",
+        "sym:src/Record.ts#getTraversableWithIndex"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:218",
+      "aliasId": "sym:src/Record.ts#has",
+      "name": "has",
+      "exported": true,
+      "initializer": "RR.has",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:257",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#has"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Record.ts#modifyAt"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:364",
+      "aliasId": "sym:src/Record.ts#lookup",
+      "name": "lookup",
+      "exported": true,
+      "initializer": "RR.lookup",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:439",
+      "finalKind": "FunctionDeclaration+FunctionDeclaration+FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#lookup"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Record.ts#pop"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "overload-set-of-3-function-declarations (one symbol)",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Record.ts:74",
+      "aliasId": "sym:src/Record.ts#isEmpty",
+      "name": "isEmpty",
+      "exported": true,
+      "initializer": "RR.isEmpty",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyRecord.ts:111",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyRecord.ts#isEmpty"
+      ],
+      "callSites": 6,
+      "distinctCallers": 3,
+      "callers": [
+        "sym:src/Record.ts#difference",
+        "sym:src/Record.ts#intersection",
+        "sym:src/Record.ts#union"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Semigroup.ts:122",
+      "aliasId": "sym:src/Semigroup.ts#reverse",
+      "name": "reverse",
+      "exported": true,
+      "initializer": "M.reverse",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/Magma.ts:41",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Magma.ts#reverse"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Monoid.ts#reverse"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Semigroup.ts:252",
+      "aliasId": "sym:src/Semigroup.ts#concatAll",
+      "name": "concatAll",
+      "exported": true,
+      "initializer": "M.concatAll",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/Magma.ts:91",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/Magma.ts#concatAll"
+      ],
+      "callSites": 2,
+      "distinctCallers": 2,
+      "callers": [
+        "sym:src/Monoid.ts#concatAll",
+        "sym:src/Semigroup.ts#fold"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Set.ts:461",
+      "aliasId": "sym:src/Set.ts#elem",
+      "name": "elem",
+      "exported": true,
+      "initializer": "RS.elem",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlySet.ts:483",
+      "finalKind": "FunctionDeclaration+FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlySet.ts#elem"
+      ],
+      "callSites": 13,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Set.ts#chain",
+        "sym:src/Set.ts#difference",
+        "sym:src/Set.ts#filterMap",
+        "sym:src/Set.ts#fromArray",
+        "sym:src/Set.ts#insert",
+        "sym:src/Set.ts#intersection",
+        "sym:src/Set.ts#map",
+        "sym:src/Set.ts#partitionMap",
+        "sym:src/Set.ts#separate",
+        "sym:src/Set.ts#toggle",
+        "sym:src/Set.ts#union"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "overload-set-of-2-function-declarations (one symbol)",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/These.ts:164",
+      "aliasId": "sym:src/These.ts#match",
+      "name": "match",
+      "exported": true,
+      "initializer": "matchW",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/These.ts:139",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/These.ts#matchW"
+      ],
+      "callSites": 6,
+      "distinctCallers": 5,
+      "callers": [
+        "sym:src/These.ts#getShow",
+        "sym:src/These.ts#swap",
+        "sym:src/TheseT.ts#chain",
+        "sym:src/TheseT.ts#match",
+        "sym:src/TheseT.ts#matchE"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/These.ts:552",
+      "aliasId": "sym:src/These.ts#of",
+      "name": "of",
+      "exported": true,
+      "initializer": "right",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "src/These.ts:119",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/These.ts#right"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/These.ts#ApT"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Tuple.ts:217",
+      "aliasId": "sym:src/Tuple.ts#foldMap",
+      "name": "foldMap",
+      "exported": true,
+      "initializer": "RT.foldMap",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyTuple.ts:236",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyTuple.ts#foldMap"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Tuple.ts#_foldMap"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Tuple.ts:223",
+      "aliasId": "sym:src/Tuple.ts#reduce",
+      "name": "reduce",
+      "exported": true,
+      "initializer": "RT.reduce",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyTuple.ts:229",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyTuple.ts#reduce"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Tuple.ts#_reduce"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Tuple.ts:229",
+      "aliasId": "sym:src/Tuple.ts#reduceRight",
+      "name": "reduceRight",
+      "exported": true,
+      "initializer": "RT.reduceRight",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyTuple.ts:244",
+      "finalKind": "VariableDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyTuple.ts#reduceRight"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:src/Tuple.ts#_reduceRight"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "final-target-is-const-bound-function-expression-not-a-function-declaration",
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Tuple.ts:30",
+      "aliasId": "sym:src/Tuple.ts#fst",
+      "name": "fst",
+      "exported": true,
+      "initializer": "RT.fst",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyTuple.ts:29",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyTuple.ts#fst"
+      ],
+      "callSites": 12,
+      "distinctCallers": 10,
+      "callers": [
+        "sym:src/Tuple.ts#bimap",
+        "sym:src/Tuple.ts#compose",
+        "sym:src/Tuple.ts#getApply",
+        "sym:src/Tuple.ts#getChain",
+        "sym:src/Tuple.ts#getChainRec",
+        "sym:src/Tuple.ts#mapFst",
+        "sym:src/Tuple.ts#mapSnd",
+        "sym:src/Tuple.ts#sequence",
+        "sym:src/Tuple.ts#swap",
+        "sym:src/Tuple.ts#traverse"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    },
+    {
+      "alias": "src/Tuple.ts:35",
+      "aliasId": "sym:src/Tuple.ts#snd",
+      "name": "snd",
+      "exported": true,
+      "initializer": "RT.snd",
+      "chainLength": 1,
+      "receiver": "es-module-namespace",
+      "finalAt": "src/ReadonlyTuple.ts:36",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:src/ReadonlyTuple.ts#snd"
+      ],
+      "callSites": 13,
+      "distinctCallers": 11,
+      "callers": [
+        "sym:src/Tuple.ts#bimap",
+        "sym:src/Tuple.ts#compose",
+        "sym:src/Tuple.ts#extend",
+        "sym:src/Tuple.ts#getApply",
+        "sym:src/Tuple.ts#getChain",
+        "sym:src/Tuple.ts#getChainRec",
+        "sym:src/Tuple.ts#mapFst",
+        "sym:src/Tuple.ts#mapSnd",
+        "sym:src/Tuple.ts#sequence",
+        "sym:src/Tuple.ts#swap",
+        "sym:src/Tuple.ts#traverse"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [
+        "alias-has-type-annotation"
+      ],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    }
+  ]
+}

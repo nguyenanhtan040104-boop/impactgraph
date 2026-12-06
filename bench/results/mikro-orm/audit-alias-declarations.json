@@ -1,0 +1,47 @@
+{
+  "summary": {
+    "target": "mikro-orm",
+    "aliasDeclarations": 1,
+    "callSites": 1,
+    "qualifyUnderPreRegisteredRule": 1,
+    "excluded": 0,
+    "qualifyingCallSites": 1,
+    "excludedByReason": {},
+    "flagCounts": {},
+    "finalKindCounts": {
+      "FunctionDeclaration": 1
+    },
+    "directReferencesEdgeToFinal": 1,
+    "qualifyingAndFinalIsFunctionDeclarationOnly": 1
+  },
+  "rows": [
+    {
+      "alias": "packages/core/src/utils/Utils.ts:186",
+      "aliasId": "sym:packages/core/src/utils/Utils.ts#equalsFn",
+      "name": "equalsFn",
+      "exported": false,
+      "initializer": "equals",
+      "chainLength": 1,
+      "receiver": "(identifier)",
+      "finalAt": "packages/core/src/utils/Utils.ts:166",
+      "finalKind": "FunctionDeclaration",
+      "finalIds": [
+        "sym:packages/core/src/utils/Utils.ts#equals"
+      ],
+      "callSites": 1,
+      "distinctCallers": 1,
+      "callers": [
+        "sym:packages/core/src/utils/Utils.ts#Utils.equals"
+      ],
+      "qualifies": true,
+      "exclusionReasons": [],
+      "flags": [],
+      "baselineGraph": {
+        "aliasNodeExists": true,
+        "directReferencesEdgeToFinal": true,
+        "edgeConfidence": "strongly_supported",
+        "edgeReason": "value-reference"
+      }
+    }
+  ]
+}
