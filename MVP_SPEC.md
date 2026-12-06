@@ -4,6 +4,8 @@ Status: revision 2. Phase 1 specification with the owner's review applied (see
 DECISIONS.md). Nothing here is implemented. Schema version `0.1`; all schemas are draft
 until Phase 2 ships and are expected to change.
 
+Revision 2.2: `analysis.maxDepth` semantics (4.2.1), stable edge ids (3.2.2), AC-26 and AC-27 added. AC-25 remains mandatory on the real engine.
+
 Revision 2.1: the search algorithm in 4.2 was corrected (the first version of revision 2 chose wrong distances in some graphs) and AC-25 added.
 
 Changes from revision 1: explicit impact-flow direction per edge type (section 3.2.1),
@@ -83,7 +85,7 @@ MVP does not help produce an output like this, it is out of scope.
 | Journey | `journey:<name>` |
 | Step | `step:<journey>/<step>` |
 
-Only top-level declarations and class, interface and enum members are symbols. Named or
+Only top-level declarations and class, interface and enum members are symbols. A constructor is a member named `constructor`; a `new C()` edge targets the constructor symbol if one is declared, else the class symbol. Named or
 anonymous inner functions and callbacks are attributed to their nearest enclosing symbol,
 or to the module for top-level code. `range` is 1-based, start inclusive, end exclusive.
 
@@ -91,7 +93,7 @@ or to the module for top-level code. `range` is 1-based, start inclusive, end ex
 
 ```json
 {
-  "id": "e:calls:sym:src/pricing/pricing-service.ts#PricingService.calculate>sym:src/util/money.ts#roundCurrency@21:14",
+  "id": "e:calls:sym:src/pricing/pricing-service.ts#PricingService.calculate>sym:src/util/money.ts#roundCurrency@src/pricing/pricing-service.ts:21:14",
   "type": "calls",
   "from": "sym:src/pricing/pricing-service.ts#PricingService.calculate",
   "to": "sym:src/util/money.ts#roundCurrency",
@@ -103,8 +105,7 @@ or to the module for top-level code. `range` is 1-based, start inclusive, end ex
 ```
 
 The stored direction of an edge always means "`from` depends on `to`" (or "`from` is
-declared in / implements / enters `to`" where noted). Edge id = `e:<type>:<from>><to>@<line>:<col>`
-of the first evidence location; multiple call sites between the same pair give multiple edges.
+declared in / implements / enters `to`" where noted). Edge id: see 3.2.2.
 
 | Type | Stored as | Meaning | Edge confidence |
 |---|---|---|---|
@@ -163,6 +164,38 @@ changed:  StripeGateway.charge
 
 path level = weakest hop = unknown      distance = 2
 ```
+
+#### 3.2.2 Stable edge ids
+
+An edge id must not depend on file system traversal, AST visiting order, extraction order,
+or the order of anything else. It is
+
+```
+e:<type>:<from>><to>@<file>:<line>:<col>
+```
+
+where `<file>:<line>:<col>` is the edge's **primary location**, a pure function of the source
+text and the semantic result, defined per type:
+
+| Type | Primary location |
+|---|---|
+| `calls`, `references`, `references_type` | the callee or referenced identifier (for `a.b.c()`, the `c` token), in the source file of the `from` symbol |
+| `extends` | the base name in the heritage clause |
+| `implements_member` | the member name in the implementing or overriding declaration |
+| `imports` | the module specifier of the import declaration |
+| `declares` | the declaration name |
+| `tests` | the callee identifier in the test body, or the import specifier for import-only |
+| `entrypoint` | the `entrypoint` value in the journey file |
+| `step_of` | the step `name` value in the journey file |
+
+`line` and `col` are 1-based; `col` counts UTF-16 code units; line breaks are counted after
+CRLF normalization. Edges are collected into a map keyed by id. Two extractions of the same
+relationship produce the same id and are merged (evidence unioned). Evidence inside an edge
+is sorted by (file, line, col, kind), and edges, nodes and unresolved sites are sorted by id
+in UTF-16 code unit order. A flow edge id is `<edge id>#against` or `<edge id>#along`, and
+all search tie-breaks use these ids. Two relationships can share an id only if they have the
+same type, endpoints and primary location, in which case they are the same relationship.
+AC-27 verifies this with shuffled extraction.
 
 ### 3.3 Evidence
 
@@ -314,8 +347,26 @@ weaker sub-path; this was found by brute-force checking, see DECISIONS.md):
    and path from the search with `t = L*(n)`. Tie-break: adjacency sorted by flow-edge id,
    FIFO queue, first discovery wins (canonical and deterministic, not claimed to be the
    lexicographic minimum).
-4. Stop expanding at `analysis.maxDepth`; if any expansion was cut, the result carries
-   `truncated: true`.
+4. Neither phase is bounded by `analysis.maxDepth`. Labels are globally optimal (4.2.1).
+
+#### 4.2.1 `analysis.maxDepth` semantics (policy B)
+
+`maxDepth` is a **reporting limit**. It never changes which path is best. Both phases run
+without a depth bound (they are linear in graph size), so every label is globally optimal.
+
+For a result (a step, or a test) whose best path has distance `D`:
+
+| Case | Reported |
+|---|---|
+| `D <= maxDepth` | Level, distance and the full path (`flow`), as usual. |
+| `D > maxDepth` | Level `L*` and distance `D` are still reported. `truncated: true`, `flow: null`, `flowOmittedReason: "distance-exceeds-maxDepth"`. The text and HTML output say, in words, that an impact path of `D` steps exists beyond the limit and how to see it. The result is **never** shown as `no-evidence`. |
+| `D > maxDepth` and a weaker path of length at most `maxDepth` exists | In addition, `bestWithinLimit` carries the strongest-level path within the limit, with its full `flow`. It is derived from the phase 2 searches: the strongest threshold `t` whose distance is at most `maxDepth`. |
+
+Counting rules: `stepSummary`, test ranking and `--fail-on` use the global level `L*`, not the
+within-limit level, so a truncated confirmed impact still counts as confirmed and can fail
+a build. `impactgraph explain` re-derives paths from `graph.json` and ignores `maxDepth`, so
+the full chain is always available on request. The default `maxDepth` (placeholder 12) is a
+display default and is set from the first benchmark.
 
 The result per (changed symbol, step) is the best path. Behavior in the cases a reviewer
 should check:
@@ -439,7 +490,7 @@ tsconfig: tsconfig.json     # exactly one tsconfig per analysis
 tests:
   include: ["**/*.test.ts", "**/*.spec.ts", "**/__tests__/**/*.ts"]
 analysis:
-  maxDepth: 12              # placeholder; real default set after the first benchmark
+  maxDepth: 12              # reporting limit only (4.2.1); placeholder, set after the first benchmark
 ```
 
 ## 7. CLI
@@ -484,8 +535,10 @@ Message form: `error[J007] .impactgraph/journeys/checkout.yml:9: entrypoint "Pay
   "journeyImpacts": [
     { "journey": "checkout", "step": "calculate_total", "criticality": "high",
       "changedSymbol": "sym:...#roundCurrency", "level": "confirmed",
-      "bestPath": { "level": "confirmed", "distance": 1, "flow": [ { "edge": "e:calls:...", "direction": "against", "hop": "confirmed" } ] },
+      "distance": 1,
+      "bestPath": { "level": "confirmed", "distance": 1, "flow": [ { "edge": "e:calls:...#against", "hop": "confirmed" } ] },
       "truncated": false,
+      "bestWithinLimit": null,
       "completeness": { "unresolvedDownstream": 0, "reasons": {} } }
   ],
   "tests": [ { "id": "test:...", "rank": 1,
@@ -555,7 +608,9 @@ directly), `receipt.test.ts` (calls `ReportService.render`), `cart.test.ts`,
 | AC-22 | Snapshot identity matrix: clean; unstaged edit; staged edit; edit staged then changed again on disk; untracked `.ts` file; untracked file ignored by `.gitignore`; CRLF versus LF copy of the same tree; `--head HEAD` on a dirty tree; `--head <other sha>`. | Clean gives `kind: commit`, and `--head WORKTREE` on a clean tree also gives `commit`. Unstaged and staged edits give `worktree-dirty` with the right counts and the same `inputDigest` when disk content is equal. Staged-then-changed adds `index-differs-from-disk`. Untracked `.ts` is included and changes the digest; the ignored file does not. CRLF and LF give the same digest. `--head HEAD` on dirty and `--head <other sha>` exit 3. A dirty report is never labeled `commit`, and its text and HTML show the banner. |
 | AC-23 | One minimal fixture per edge type in `fixtures/flow`. | Table-driven test asserts the flow direction of 3.2.1 for each type: `calls`, `references`, `references_type`, `extends` against; `implements_member` along (and not against); `imports` against with the potential cap; `entrypoint` against; `tests` against. A deliberately wrong direction in the engine makes the matching case fail. |
 | AC-24 | Two changed symbols in one commit: `roundCurrency` (reaches `checkout`, high) and `formatReceipt` (reaches `reports`, low), tests `pricing.test.ts` and `receipt.test.ts` at equal level and distance. Variants: (a) `roundCurrency` reaches the journey only through an unknown hop; (b) `reports` has no `criticality`. | Base case: `pricing.test.ts` ranks first because of criticality, and its `journeyLinks` list the full chain with the criticality source line. (a): the unknown link is displayed but not used, ranking falls to the next key, and the report says so. (b): criticality shows `unspecified`, ranking below `low`. A test with no journey link shows `none` and no invented criticality. |
-| AC-25 | Algorithm properties on the flow graph. (a) Diamond: a confirmed path and an unknown path reach the same step. (b) Bottleneck distance: node P reachable at confirmed distance 3 and at strongly_supported distance 1, then a strongly_supported hop to X. (c) Cycle: mutual recursion between two symbols on the path. (d) Brute-force cross-check: random small graphs (at least 5,000, fixed seed) comparing the engine's (level, distance) per node with exhaustive simple-path enumeration. | (a) step is `confirmed`; the unknown path is not reported. (b) X has level strongly_supported and distance 2, not 4. (c) terminates, same result under any edge order. (d) zero mismatches. Also: a path through `implements_member` is never reported stronger than unknown. |
+| AC-25 | Algorithm properties on the flow graph. (a) Diamond: a confirmed path and an unknown path reach the same step. (b) Bottleneck distance: node P reachable at confirmed distance 3 and at strongly_supported distance 1, then a strongly_supported hop to X. (c) Cycle: mutual recursion between two symbols on the path. (d) Brute-force cross-check: random small graphs (at least 5,000, fixed seed) comparing the engine's (level, distance) per node with exhaustive simple-path enumeration. | (a) step is `confirmed`; the unknown path is not reported. (b) X has level strongly_supported and distance 2, not 4. (c) terminates, same result under any edge order. (d) zero mismatches. Also: a path through `implements_member` is never reported stronger than unknown. **Mandatory on the real engine for the life of the project; the prototype result (20,000 random graphs) is evidence about the algorithm only.** |
+| AC-26 | `maxDepth` policy. Fixture `fixtures/depth`: changed symbol `c`; step `S` is reached by a confirmed chain of 5 calls and also by a strongly_supported path of 2 steps; run with `maxDepth: 3`. Variant: a second step reachable only by a 5-step confirmed chain. Variant: `maxDepth: 12`. | With `maxDepth: 3`: level `confirmed`, distance 5, `truncated: true`, `flow: null` with the omitted reason, and `bestWithinLimit` is the strongly_supported 2-step path with its full flow; text and HTML state in words that a longer impact path exists; `stepSummary` counts it as confirmed and `--fail-on confirmed` exits 1; `explain` prints the full 5-step path. Second step: still `confirmed`, truncated, **never** `no-evidence`. With `maxDepth: 12`: full path, `truncated: false`. |
+| AC-27 | Stable ids under shuffled extraction. Run extraction on `fixtures/shop` and every `fixtures/flow/*` project with at least 20 seeds that randomize file order, the order in which AST children are visited, edge insertion order and adjacency order (a test-only seam, not a user option). | `graph.json` and `report.json` are byte-identical for every seed; every edge id equals the id recomputed from its type, endpoints and primary location; two extractions of one relationship produce one edge with merged evidence. |
 
 Definition of done for the MVP is the nine-step workflow of the original brief, demonstrated
 by `examples/shop` and automated as one test that runs those CLI commands in a temporary

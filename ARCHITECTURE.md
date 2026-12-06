@@ -221,7 +221,7 @@ traversed. Nothing flows from a declaration to its implementations or between si
    Cycles are safe, there is no path enumeration, and the result is deterministic.
 3. The result per (changed symbol, journey step) is the best path. Reaching a step
    entrypoint symbol continues across the `entrypoint` flow edge to the step node.
-4. `analysis.maxDepth` bounds expansion; any cut sets `truncated: true`, never silently.
+4. `analysis.maxDepth` is a reporting limit only (MVP_SPEC 4.2.1): labels are globally optimal; a best path longer than the limit is reported with its level and distance, `truncated: true` and no listed path, and is never shown as `no-evidence`.
 5. Module-level changes also flow against `imports` edges, capped at Potential.
 6. Tests are reached by the same search through `tests` edges. For tests whose file mocks
    modules, the search is re-run for that test with hops into mocked symbols capped.

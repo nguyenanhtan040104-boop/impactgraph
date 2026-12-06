@@ -44,7 +44,11 @@ my problem", not a large codebase. The target output is MVP_SPEC section 1.1.
 | f | Interface changes do not propagate to implementations; object-literal implementations are not linked | Declared as static limitations instead of left implicit |
 | g | G1 originally sat before journeys existed, so it could not measure journey correctness | Split into G1a (after M3, edges only) and G1b (after M5, journeys and impact) |
 | i | **Error in my own revision-2 algorithm.** The single widest-path search ordered by (level, distance) can return a longer distance than necessary, because a weak hop later on a path makes the level of earlier nodes irrelevant. A brute-force check on 20,000 random small graphs found 61 mismatches in distance (levels were right). Replaced by two phases: best level, then shortest distance per level threshold. The same check finds 0 mismatches. | MVP_SPEC 4.2, ARCHITECTURE 5.5, AC-25 |
+| j | `maxDepth` semantics were unspecified and could hide a stronger path beyond the limit | Policy B: reporting limit only, labels globally optimal, truncation always reported with level and distance, never shown as no-evidence; `bestWithinLimit` shows the strongest path inside the limit; `--fail-on` and summaries use the global level. Verified in the prototype against brute force (0 mismatches). AC-26. | MVP_SPEC 4.2.1 |
+| k | Edge ids were not fully specified, so tie-breaks could depend on extraction order | Id = type, endpoints and a per-type primary source location; edges collected in a map, merged and sorted. Prototype: 5,000 random graphs x 4 shuffles, 0 mismatches including chosen paths. AC-27 repeats this on the real extractor with shuffled files, AST order and edge order. | MVP_SPEC 3.2.2, AC-27 |
 | h | Byte determinism could fail across Windows and Linux checkouts (CRLF) | Hashes and excerpts normalize line endings; tested in AC-12 and AC-22 |
+
+Note: prototype results (`tools/search_check_prototype.py`) are evidence about the algorithm only. AC-25, AC-26 and AC-27 are mandatory on the real engine and must not be dropped.
 
 ## 4. Unresolved risks (honest list)
 
