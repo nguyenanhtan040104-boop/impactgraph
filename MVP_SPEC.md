@@ -130,7 +130,7 @@ one directed *flow edge* with a *hop level*.
 | Edge type | Flow | From changed node to affected node | Hop level |
 |---|---|---|---|
 | `calls` | against | callee to caller | the edge's own level |
-| `references` | against | referenced symbol to user | strongly_supported |
+| `references` | against | referenced symbol to user | the edge's level: strongly_supported, or unknown (`ambiguous-target`) when a union resolves to several declarations |
 | `references_type` | against | type to user | strongly_supported |
 | `extends` | against | base to derived | strongly_supported |
 | **`implements_member`** | **along** | **implementing member to declared member** | **unknown** |
@@ -328,7 +328,7 @@ The id is `u:<reason>:<file>@<line>:<col>`; the location is the callee identifie
 |---|---|
 | `computed-member-call` | `obj[expr](...)` where `expr` is not a string literal. |
 | `any-typed-call` | Callee, or the receiver of a member call, has type `any` or `unknown`. |
-| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property that is not `readonly` and has no function initializer: the target is a runtime value. Calls of `const` functions and `readonly` function properties are ordinary `calls`. |
+| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property or interface property signature without a function initializer: the target is a runtime value. Calls of `const` functions and of properties initialized with a function are ordinary `calls`. |
 | `dynamic-import` | `import(expr)` or `require(expr)` with a non-literal argument. |
 | `eval-like` | `eval(...)`, `new Function(...)`, `Function(...)`. |
 | `unresolved-symbol` | The checker returns no symbol for an identifier callee, or for a member call whose receiver is not `any`. |

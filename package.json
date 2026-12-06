@@ -21,7 +21,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && npm run check:fixtures && node --test \"dist/test/**/*.test.js\"",
-    "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json"
+    "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json && tsc --noEmit -p fixtures/depth/tsconfig.json"
   },
   "dependencies": {
     "typescript": "~6.0.3"

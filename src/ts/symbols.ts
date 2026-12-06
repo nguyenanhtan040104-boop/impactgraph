@@ -32,12 +32,18 @@ export interface FileIndex {
   symbols: SymbolRecord[];
   /** Number of newline-terminated lines, as git counts them. */
   lineCount: number;
+  /** Declaration node to symbol id, for edge extraction. Not serialized. */
+  declNodes: Map<ts.Node, string>;
+  /** Symbol id to its declaration nodes. Not serialized. */
+  declsById: Map<string, ts.Node[]>;
 }
 
 export interface ProjectIndex {
   files: FileIndex[];
   byFile: Map<string, FileIndex>;
   byId: Map<string, SymbolRecord>;
+  /** Declaration node to symbol id over the whole project. */
+  declToId: Map<ts.Node, string>;
 }
 
 interface Raw {
@@ -47,6 +53,8 @@ interface Raw {
   end: number;
   parentQname?: string;
   shapeMember?: boolean;
+  /** Declaration nodes that make up this symbol (overload signatures, accessor pairs, merged members). */
+  decls: ts.Node[];
   order: number;
 }
 
@@ -75,18 +83,18 @@ function collect(sf: ts.SourceFile): Raw[] {
 
   /** Group declarations that share a key (overloads, accessor pairs) into one symbol spanning all of them. */
   const grouped = (nodes: ts.Node[], key: (n: ts.Node) => string | undefined,
-    emit: (name: string, first: ts.Node, start: number, end: number) => void): void => {
-    const groups = new Map<string, { first: ts.Node; start: number; end: number }>();
+    emit: (name: string, first: ts.Node, start: number, end: number, nodes: ts.Node[]) => void): void => {
+    const groups = new Map<string, { first: ts.Node; start: number; end: number; nodes: ts.Node[] }>();
     const keys: string[] = [];
     for (const n of nodes) {
       const k = key(n);
       if (k === undefined) continue;
       const s = n.getStart(sf), e = n.getEnd();
       const g = groups.get(k);
-      if (!g) { groups.set(k, { first: n, start: s, end: e }); keys.push(k); }
-      else { g.start = Math.min(g.start, s); g.end = Math.max(g.end, e); }
+      if (!g) { groups.set(k, { first: n, start: s, end: e, nodes: [n] }); keys.push(k); }
+      else { g.start = Math.min(g.start, s); g.end = Math.max(g.end, e); g.nodes.push(n); }
     }
-    for (const k of keys) { const g = groups.get(k)!; emit(k, g.first, g.start, g.end); }
+    for (const k of keys) { const g = groups.get(k)!; emit(k, g.first, g.start, g.end, g.nodes); }
   };
 
   const classMembers = (cls: ts.ClassDeclaration, qname: string): void => {
@@ -101,10 +109,10 @@ function collect(sf: ts.SourceFile): Raw[] {
         const n = nameText(sf, m.name); return n === undefined ? undefined : isStatic(m) + "p:" + n;
       }
       return undefined;
-    }, (k, first, start, end) => {
+    }, (k, first, start, end, nodes) => {
       const nm = ts.isConstructorDeclaration(first) ? "constructor" : nameText(sf, (first as ts.ClassElement).name)!;
       const kind: SymbolKind = ts.isPropertyDeclaration(first) ? "variable" : "method";
-      push({ qname: `${qname}.${nm}`, kind, start, end, parentQname: qname });
+      push({ qname: `${qname}.${nm}`, kind, start, end, parentQname: qname, decls: nodes });
       void k;
     });
   };
@@ -113,8 +121,8 @@ function collect(sf: ts.SourceFile): Raw[] {
     grouped([...decl.members], (m) => {
       if (ts.isMethodSignature(m) || ts.isPropertySignature(m)) { const n = nameText(sf, m.name); return n; }
       return undefined;
-    }, (k, _first, start, end) => {
-      push({ qname: `${qname}.${k}`, kind: ts.isMethodSignature(_first) ? "method" : "variable", start, end, parentQname: qname, shapeMember: true });
+    }, (k, _first, start, end, nodes) => {
+      push({ qname: `${qname}.${k}`, kind: ts.isMethodSignature(_first) ? "method" : "variable", start, end, parentQname: qname, shapeMember: true, decls: nodes });
     });
   };
 
@@ -122,7 +130,7 @@ function collect(sf: ts.SourceFile): Raw[] {
     for (const m of decl.members) {
       const n = nameText(sf, m.name);
       if (n === undefined) continue;
-      push({ qname: `${qname}.${n}`, kind: "variable", start: m.getStart(sf), end: m.getEnd(), parentQname: qname, shapeMember: true });
+      push({ qname: `${qname}.${n}`, kind: "variable", start: m.getStart(sf), end: m.getEnd(), parentQname: qname, shapeMember: true, decls: [m] });
     }
   };
 
@@ -130,14 +138,14 @@ function collect(sf: ts.SourceFile): Raw[] {
   const fns = sf.statements.filter(ts.isFunctionDeclaration);
   const fnKey = (n: ts.Node): string | undefined =>
     ts.isFunctionDeclaration(n) ? (nameText(sf, n.name) ?? (hasModifier(n, ts.SyntaxKind.DefaultKeyword) ? "default" : undefined)) : undefined;
-  const fnGroups = new Map<string, { start: number; end: number; first: number }>();
+  const fnGroups = new Map<string, { start: number; end: number; first: number; nodes: ts.Node[] }>();
   for (const f of fns) {
     const k = fnKey(f);
     if (k === undefined) continue;
     const s = f.getStart(sf), e = f.getEnd();
     const g = fnGroups.get(k);
-    if (!g) fnGroups.set(k, { start: s, end: e, first: s });
-    else { g.start = Math.min(g.start, s); g.end = Math.max(g.end, e); }
+    if (!g) fnGroups.set(k, { start: s, end: e, first: s, nodes: [f] });
+    else { g.start = Math.min(g.start, s); g.end = Math.max(g.end, e); g.nodes.push(f); }
   }
   const fnDone = new Set<string>();
 
@@ -147,21 +155,21 @@ function collect(sf: ts.SourceFile): Raw[] {
       if (k === undefined || fnDone.has(k)) continue;
       fnDone.add(k);
       const g = fnGroups.get(k)!;
-      push({ qname: k, kind: "function", start: g.start, end: g.end });
+      push({ qname: k, kind: "function", start: g.start, end: g.end, decls: g.nodes });
     } else if (ts.isClassDeclaration(st)) {
       const q = nameText(sf, st.name) ?? (hasModifier(st, ts.SyntaxKind.DefaultKeyword) ? "default" : undefined);
       if (q === undefined) continue;
-      push({ qname: q, kind: "class", start: st.getStart(sf), end: st.getEnd() });
+      push({ qname: q, kind: "class", start: st.getStart(sf), end: st.getEnd(), decls: [st] });
       classMembers(st, q);
     } else if (ts.isInterfaceDeclaration(st)) {
       const q = st.name.text;
-      push({ qname: q, kind: "interface", start: st.getStart(sf), end: st.getEnd() });
+      push({ qname: q, kind: "interface", start: st.getStart(sf), end: st.getEnd(), decls: [st] });
       interfaceMembers(st, q);
     } else if (ts.isTypeAliasDeclaration(st)) {
-      push({ qname: st.name.text, kind: "type", start: st.getStart(sf), end: st.getEnd() });
+      push({ qname: st.name.text, kind: "type", start: st.getStart(sf), end: st.getEnd(), decls: [st] });
     } else if (ts.isEnumDeclaration(st)) {
       const q = st.name.text;
-      push({ qname: q, kind: "enum", start: st.getStart(sf), end: st.getEnd() });
+      push({ qname: q, kind: "enum", start: st.getStart(sf), end: st.getEnd(), decls: [st] });
       enumMembers(st, q);
     } else if (ts.isVariableStatement(st)) {
       const decls = st.declarationList.declarations.filter((d) => ts.isIdentifier(d.name));
@@ -170,11 +178,11 @@ function collect(sf: ts.SourceFile): Raw[] {
         const q = (d.name as ts.Identifier).text;
         push({
           qname: q, kind: isFunctionLike(d.initializer) ? "function" : "variable",
-          start: single ? st.getStart(sf) : d.getStart(sf), end: single ? st.getEnd() : d.getEnd(),
+          start: single ? st.getStart(sf) : d.getStart(sf), end: single ? st.getEnd() : d.getEnd(), decls: [d],
         });
       }
     } else if (ts.isExportAssignment(st) && !st.isExportEquals) {
-      push({ qname: "default", kind: "variable", start: st.getStart(sf), end: st.getEnd() });
+      push({ qname: "default", kind: "variable", start: st.getStart(sf), end: st.getEnd(), decls: [st] });
     }
     // Everything else (imports, expressions, namespaces) belongs to the module node.
   }
@@ -198,11 +206,15 @@ export function indexFile(pf: ProjectFile): FileIndex {
 
   const seen = new Map<string, number>();
   const idOfQname = new Map<string, string>();
+  const declNodes = new Map<ts.Node, string>();
+  const declsById = new Map<string, ts.Node[]>();
   const symbols: SymbolRecord[] = raws.map((r) => {
     const n = (seen.get(r.qname) ?? 0) + 1;
     seen.set(r.qname, n);
     const id = `sym:${pf.path}#${r.qname}${n > 1 ? `~${n}` : ""}`;
     idOfQname.set(r.qname, id);
+    for (const d of r.decls) declNodes.set(d, id);
+    declsById.set(id, r.decls);
     const rec: SymbolRecord = {
       id, kind: r.kind, name: r.qname, file: pf.path, role: pf.role,
       range: { start: pos(sf, r.start), end: pos(sf, r.end) },
@@ -218,16 +230,18 @@ export function indexFile(pf: ProjectFile): FileIndex {
     id: `file:${pf.path}`, kind: "module", name: pf.path, file: pf.path, role: pf.role,
     range: { start: { line: 1, col: 1 }, end: pos(sf, sf.end) },
   };
-  return { path: pf.path, role: pf.role, module, symbols, lineCount };
+  return { path: pf.path, role: pf.role, module, symbols, lineCount, declNodes, declsById };
 }
 
 export function buildIndex(project: LoadedProject): ProjectIndex {
   const files = project.files.map(indexFile);
   const byFile = new Map(files.map((f) => [f.path, f]));
   const byId = new Map<string, SymbolRecord>();
+  const declToId = new Map<ts.Node, string>();
   for (const f of files) {
+    for (const [n, id] of f.declNodes) declToId.set(n, id);
     byId.set(f.module.id, f.module);
     for (const s of f.symbols) byId.set(s.id, s);
   }
-  return { files, byFile, byId };
+  return { files, byFile, byId, declToId };
 }
