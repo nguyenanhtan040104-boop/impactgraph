@@ -19,7 +19,7 @@ Status: revision 2 (owner review applied; see DECISIONS.md). Nothing here is imp
 |---|---|---|
 | Language | TypeScript (strict), ES modules, compiled with `tsc` | The tool analyzes TypeScript and its contributors know it. |
 | Runtime | Node.js 22 or newer (owner decision) | Matches the development environment; stated in README, `engines` and CI. |
-| TS analysis | The `typescript` package, Compiler API (`ts.createProgram`, `TypeChecker`) | Owner decision; Apache-2.0 verified. Gives real symbol resolution. |
+| TS analysis | The `typescript` package pinned to the 6.0 line (`~6.0.3`), classic Compiler API (`ts.createProgram`, `TypeChecker`) | Owner decision; Apache-2.0 verified. **`typescript@latest` is 7.0.2, a native port whose package exposes only an `unstable` API and no classic `createProgram`; the 6.0 line is the last with the classic JS API (checked 2026-12-06 on the npm registry).** Moving to 7.x is a future task, see DECISIONS. |
 | YAML | One small YAML parser | License must be verified in M0 before adoption (pending item P4). JSON journeys need no parser. |
 | CLI parsing | Node built-in `util.parseArgs` | No dependency. |
 | Git access | Spawn the `git` executable, parse its output | No library; `git` is already required. |
@@ -241,7 +241,7 @@ deleted and renamed symbols are not traced.
 
 ## 6. Determinism rules
 
-- Node ids and edge ids are derived from content (see MVP_SPEC.md section 3), never counters.
+- Node ids and edge ids are derived from content (MVP_SPEC 3.1 and 3.2.2: type, endpoints and a primary source location), never counters or visiting order. Edges are collected into a map by id, merged, then sorted.
 - All collections are sorted by id before serialization (UTF-16 code unit order, locale
   independent).
 - Paths are repo-relative, POSIX separators, on every OS.

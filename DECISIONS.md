@@ -70,7 +70,8 @@ Note: prototype results (`tools/search_check_prototype.py`) are evidence about t
    proxy only.
 8. **Competitor coverage is shallow.** I read READMEs and documentation, not source, and did
    not examine Launchable, Sourcegraph, CodeQL or Codecov.
-9. **No performance data.** Budgets will be set from the first benchmark.
+9. **TypeScript 7 compatibility.** The analyzer depends on the classic Compiler API, available in `typescript@~6.0`. `typescript@latest` is now 7.x, whose package exposes only an `unstable` API (registry metadata read 2026-12-06, not tried). Analyzed projects may use syntax newer than 6.0 understands. A port to the 7.x API is not in the MVP.
+10. **No performance data.** Budgets will be set from the first benchmark.
 
 ## 5. Pending owner actions
 

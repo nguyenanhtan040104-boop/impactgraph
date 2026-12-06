@@ -1,0 +1,32 @@
+{
+  "name": "impactgraph",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Explainable impact of code changes on declared user journeys (TypeScript).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "impactgraph": "dist/src/cli/main.js"
+  },
+  "main": "dist/src/index.js",
+  "files": [
+    "dist/src",
+    "schemas",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json"
+  },
+  "dependencies": {
+    "typescript": "~6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7"
+  }
+}
