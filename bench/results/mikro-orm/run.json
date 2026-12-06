@@ -1,0 +1,38 @@
+{
+  "target": "mikro-orm",
+  "repo": "https://github.com/mikro-orm/mikro-orm",
+  "commit": "1c398124bf2211d2ad3e22a69c040f4081cba9a5",
+  "license": "MIT",
+  "tsconfig": "tsconfig.json",
+  "install": "corepack yarn install --immutable --mode=skip-build",
+  "sourceScope": [
+    "packages/*/src/**"
+  ],
+  "scopeNote": "Root tsconfig.json (extends tsconfig.build.json, no include list, so the program is every .ts file under the root except node_modules and dist). Rates count call sites only in non-declaration files under packages/*/src/ (all 21 packages). tests/, docs/ and vitest.config.ts are in the program but outside the rates. The repository itself builds with TypeScript 7.0.2; this tool analyzes with 6.0.3 (recorded risk).",
+  "tool": {
+    "name": "impactgraph",
+    "commit": "7338c24516d05c08337e03e8c09d1269e06e4cb8",
+    "typescript": "6.0.3"
+  },
+  "node": "v22.20.0",
+  "platform": "win32",
+  "lockfile": {
+    "file": "yarn.lock",
+    "sha256": "53343bc0ade3edec77e0cbfc443af9b8a0d91f19462a6327bf9fe71832a122f4"
+  },
+  "graphSha256": "8706f288a995adbe7f27f9203287a2395a69b7a76e2fdc5eff4f230162e07440",
+  "samples": {
+    "precision": {
+      "size": 100,
+      "poolSize": 30898,
+      "seed": 20261206
+    },
+    "classification": {
+      "size": 50,
+      "poolSize": 1191,
+      "seed": 20261207
+    }
+  },
+  "extractMs": 145503,
+  "command": "node bench/scripts/g1a.mjs mikro-orm"
+}

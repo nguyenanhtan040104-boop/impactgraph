@@ -1,6 +1,6 @@
 # G1a targets (status: APPROVED by the owner on 2026-12-06 with a scope lock; locked configuration in `bench/g1a.config.json`)
 
-Nothing below has been cloned, built or run. This file exists only so that the targets are fixed
+Written before any run (since then both baselines ran; see G1_VALIDATION.md). This file exists so that the targets were fixed
 before any measurement (IMPLEMENTATION_PLAN 4.1, DECISIONS P2). Metadata was read on 2026-12-06
 from the GitHub API (repository metadata and file tree only, no source downloaded). Counts are a
 path heuristic (`*.ts`/`*.tsx` excluding `.d.ts`; "test" = path contains `.test.`, `.spec.`,
@@ -57,7 +57,7 @@ installed without running any package script (`npm ci --ignore-scripts`; `corepa
 | Commit | c0a6472121c67a2b083e62fcff13e7d022e39d8f | 1c398124bf2211d2ad3e22a69c040f4081cba9a5 |
 | License | MIT (LICENSE file, Giulio Canti) | MIT (GitHub API; LICENSE file present) |
 | TypeScript share, tracked files (ts / (ts + js)) | 270 / 270 = 100% | 2142 / 2183 = 98.1% |
-| Non-test source files in scope | 123 (`src/`) | about 344 (`packages/*/src/`, derived below) |
+| Non-test source files in scope | 123 (`src/`) | 344 (`packages/*/src/`, counted by the harness) |
 | In the 50 to 500 range | yes | yes |
 | Has a test suite | yes (`test/`, 81 files in the program) | yes (`tests/` and per-package tests) |
 | tsconfig | `tsconfig.json`, one, unmodified | root `tsconfig.json`, one, unmodified |

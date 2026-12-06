@@ -1,0 +1,83 @@
+{
+  "programFiles": 2140,
+  "inScopeFiles": 344,
+  "callSitesInScope": {
+    "R": 10479,
+    "H": 596,
+    "A": 7,
+    "U": 588,
+    "E": 8520,
+    "I": 366,
+    "N": 11670,
+    "uByReason": {
+      "any-typed-call": 184,
+      "computed-member-call": 27,
+      "dynamic-callee": 365,
+      "dynamic-import": 6,
+      "eval-like": 1,
+      "unresolved-symbol": 5
+    }
+  },
+  "callSitesOutOfScope": 149659,
+  "rates": {
+    "G1a-1_uniqueResolution": {
+      "value": 0.8979,
+      "threshold": ">= 0.7",
+      "pass": true
+    },
+    "G1a-2_unresolvedSymbol": {
+      "value": 0.0004,
+      "threshold": "<= 0.05",
+      "pass": true
+    },
+    "G1a-3_unresolvedPlusAmbiguous": {
+      "value": 0.051,
+      "threshold": "<= 0.15",
+      "pass": true
+    },
+    "G1a-4_precision": {
+      "value": null,
+      "threshold": ">= 98 correct of 100 and 0 fabricated",
+      "pass": null,
+      "status": "pending independent review"
+    },
+    "G1a-5_classification": {
+      "value": null,
+      "threshold": ">= 0.9",
+      "pass": null,
+      "status": "pending independent review"
+    },
+    "info_HRate": {
+      "value": 0.0511,
+      "alert": false
+    }
+  },
+  "graphNodes": 26686,
+  "graphEdgesByTypeAndConfidence": {
+    "calls/confirmed": 84927,
+    "calls/unknown": 588,
+    "declares/confirmed": 24546,
+    "extends/strongly_supported": 870,
+    "implements_member/unknown": 1466,
+    "imports/potential": 5699,
+    "references/strongly_supported": 110607,
+    "references/unknown": 346,
+    "references_type/strongly_supported": 20512
+  },
+  "graphEdgesInScope": {
+    "calls/confirmed": 11075,
+    "calls/unknown": 28,
+    "declares/confirmed": 6936,
+    "extends/strongly_supported": 204,
+    "implements_member/unknown": 975,
+    "imports/potential": 1059,
+    "references/strongly_supported": 19624,
+    "references/unknown": 171,
+    "references_type/strongly_supported": 11567
+  },
+  "unresolvedSitesInScope": 588,
+  "semanticDiagnosticsInScopeFiles": {
+    "total": 0,
+    "byCode": {}
+  }
+}
