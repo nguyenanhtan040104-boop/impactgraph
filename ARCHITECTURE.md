@@ -171,7 +171,7 @@ Reason codes in the MVP:
 | `computed-member-call` | `obj[expr](...)` where `expr` is not a string literal. |
 | `any-typed-call` | Callee or receiver has type `any` or `unknown`. |
 | `dynamic-import` | `import(expr)` or `require(expr)` with a non-literal argument. |
-| `dynamic-callee` | The callee is a parameter, a mutable variable, a destructured binding or a function-typed property without a function initializer. |
+| `dynamic-callee` | The callee is a parameter, a mutable variable, a destructured binding or a function-typed property of a class, object literal or type literal without a function initializer. A function-valued property declared directly in an interface (one declaration, not optional, callable) is a declared member, class H, like a method signature. |
 | `eval-like` | `eval`, `new Function`. |
 | `unresolved-symbol` | The checker returns no symbol (missing types, broken imports). |
 

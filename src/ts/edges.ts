@@ -183,12 +183,24 @@ class Extractor {
     return !!d.parent && ts.isObjectLiteralExpression(d.parent);
   }
 
+  /**
+   * A function-valued property declared directly in an interface is a declared member exactly like a method signature
+   * (class H): the declaration is known, the implementation that runs is not. Only when the symbol has exactly one
+   * declaration, the property is not optional, and the checker gives its type a call signature. Properties of classes,
+   * object literals and type literals are not covered (DECISIONS item s).
+   */
+  private isCallableInterfaceProperty(d: ts.Node, sym: ts.Symbol): boolean {
+    if (!ts.isPropertySignature(d) || !ts.isInterfaceDeclaration(d.parent) || d.questionToken !== undefined) return false;
+    if (sym.declarations?.length !== 1) return false;
+    return this.checker.getTypeAtLocation(d).getCallSignatures().length > 0;
+  }
+
   private targets(sym: ts.Symbol, mode: "call" | "new" | "ref" | "type"): Targets {
     const out: Targets = { ids: new Map(), external: false, dynamic: false };
     for (const d of sym.declarations ?? []) {
       const id = this.index.declToId.get(d);
       if (id !== undefined) {
-        if ((mode === "call" || mode === "new") && !staticallyBound(d)) { out.dynamic = true; continue; }
+        if ((mode === "call" || mode === "new") && !staticallyBound(d) && !(mode === "call" && this.isCallableInterfaceProperty(d, sym))) { out.dynamic = true; continue; }
         let target = id;
         if (mode === "new" && ts.isClassDeclaration(d)) {
           const ctor = d.members.find(ts.isConstructorDeclaration);
