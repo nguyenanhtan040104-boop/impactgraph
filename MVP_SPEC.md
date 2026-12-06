@@ -328,10 +328,10 @@ The id is `u:<reason>:<file>@<line>:<col>`; the location is the callee identifie
 |---|---|
 | `computed-member-call` | `obj[expr](...)` where `expr` is not a string literal. |
 | `any-typed-call` | Callee, or the receiver of a member call, has type `any` or `unknown`. |
-| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property or interface property signature, unless the property is `readonly` and initialized with a function: a mutable property can be reassigned, so its target is a runtime value. Calls of `const` functions and of `readonly` function-initialized properties are ordinary `calls`. |
+| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property or interface property signature, unless the property is `readonly`, initialized with a function, and never assigned through `this.<name> =` in its own class (TypeScript allows constructor assignment of a readonly property). This is a static assumption, not a runtime guarantee: assignments from other classes, `any`, JavaScript or reflection are not detected, which is why the report always carries the limitation `readonly-function-property-assumed-fixed`. A mutable property can be reassigned, so its target is a runtime value. Calls of `const` functions and of `readonly` function-initialized properties are ordinary `calls`. |
 | `dynamic-import` | `import(expr)` or `require(expr)` with a non-literal argument. |
 
-A literal `require("./x")` is resolved like a static import (an `imports` edge when it resolves to a project file; no edge or site when it resolves outside the project). If it does not resolve, it is an `unresolved-symbol` site located at the path literal, so it is never dropped silently.
+`require` counts as the CommonJS loader only when its identifier has no symbol or every declaration is ambient (`declare function require`, or a declaration file). A function, variable or parameter named `require` with a real body or value shadows it and is an ordinary call. A literal `require("./x")` is resolved like a static import (an `imports` edge when it resolves to a project file; no edge or site when it resolves outside the project). If it does not resolve, it is an `unresolved-symbol` site located at the path literal, so it is never dropped silently.
 | `eval-like` | `eval(...)`, `new Function(...)`, `Function(...)`. |
 | `unresolved-symbol` | The checker returns no symbol for an identifier callee, or for a member call whose receiver is not `any`. |
 
@@ -555,7 +555,7 @@ should check:
   `summary.unresolvedSites` is the size of the union over all steps and is **never** a sum of
   per-step or per-journey counts.
 - **Depth.** The traversal is not limited by `maxDepth`. The only bound is the safety limit
-  `analysis.completenessMaxSymbols` (default 10000). If it stops the traversal,
+  `analysis.completenessMaxSymbols` (default 10000; it must be a positive safe integer, anything else is a usage error). If it stops the traversal,
   `truncated: true` and both numbers are **lower bounds**; text and HTML print them as "at
   least". The count and `truncated` are always reported together.
 - **A low count is not high coverage.** There is no percentage, score or "complete" label. The
@@ -741,7 +741,7 @@ Message form: `error[J007] .impactgraph/journeys/checkout.yml:9: entrypoint "Pay
                                    "impactLevel": "confirmed", "impactEdges": [ "e:calls:..." ] } ] } ],
   "limitations": [ "deleted-and-renamed-symbols-not-traced", "coverage-not-provided", "history-not-used",
                    "interface-change-not-propagated-to-implementations",
-                   "object-literal-implementations-not-linked", "object-literal-method-attribution", "single-tsconfig" ],
+                   "object-literal-implementations-not-linked", "object-literal-method-attribution", "readonly-function-property-assumed-fixed", "single-tsconfig" ],
   "graph": "graph.json"
 }
 ```

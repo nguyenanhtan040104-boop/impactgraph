@@ -1,3 +1,4 @@
+import { AnalysisError } from "../errors.js";
 import { cmp, type Graph } from "../graph/model.js";
 
 export const DEFAULT_COMPLETENESS_LIMIT = 10000;
@@ -29,6 +30,10 @@ export const COMPLETENESS_NOTE =
  * Not limited by depth. `limit` is a safety bound on the number of symbols.
  */
 export function completenessOf(graph: Graph, entrypoint: string, limit = DEFAULT_COMPLETENESS_LIMIT): CompletenessDetail {
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    throw new AnalysisError("USAGE", `completeness limit must be a positive safe integer, got ${String(limit)}`,
+      "set analysis.completenessMaxSymbols to an integer between 1 and 9007199254740991");
+  }
   const fwd = new Map<string, string[]>();
   const add = (a: string, b: string): void => { const l = fwd.get(a); if (l) l.push(b); else fwd.set(a, [b]); };
   for (const e of graph.edges) {

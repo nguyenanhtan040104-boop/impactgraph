@@ -57,8 +57,33 @@ function staticallyBound(d: ts.Declaration): boolean {
     return isConst && isFnLike(d.initializer);
   }
   // A mutable property can be reassigned, so its target is a runtime value. Only `readonly` with a function initializer is bound.
-  if (ts.isPropertyDeclaration(d)) return hasModifier(d, ts.SyntaxKind.ReadonlyKeyword) && isFnLike(d.initializer);
+  if (ts.isPropertyDeclaration(d)) {
+    return hasModifier(d, ts.SyntaxKind.ReadonlyKeyword) && isFnLike(d.initializer) && !reassignedInClass(d);
+  }
   return false;
+}
+
+/**
+ * TypeScript lets a constructor assign a `readonly` property even when it has an initializer. If the property's own class
+ * assigns `this.<name> = ...` anywhere, its target is not fixed. This is a static check of one class only: assignments
+ * from other classes, `any`, JavaScript or reflection are not detected (limitation `readonly-function-property-assumed-fixed`).
+ */
+function reassignedInClass(d: ts.PropertyDeclaration): boolean {
+  const cls = d.parent;
+  if (!ts.isClassLike(cls) || !(ts.isIdentifier(d.name) || ts.isStringLiteralLike(d.name))) return false;
+  const name = d.name.text;
+  let found = false;
+  const visit = (n: ts.Node): void => {
+    if (found) return;
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment
+      && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      const l = n.left;
+      if (ts.isPropertyAccessExpression(l) && l.expression.kind === ts.SyntaxKind.ThisKeyword && l.name.text === name) { found = true; return; }
+    }
+    ts.forEachChild(n, visit);
+  };
+  for (const m of cls.members) if (m !== d) visit(m);
+  return found;
 }
 
 function isDeclaredMember(d: ts.Declaration): boolean {
@@ -257,6 +282,17 @@ class Extractor {
     this.onModuleSpecifier(spec);
   }
 
+  /**
+   * A genuine CommonJS `require`: the identifier has no symbol, or every declaration is ambient (`declare function require`,
+   * or a declaration file such as @types/node). A function, variable or parameter named `require` that has a real body or
+   * value shadows it and is an ordinary call.
+   */
+  private isGlobalRequire(id: ts.Identifier): boolean {
+    const sym = this.checker.getSymbolAtLocation(id);
+    const decls = sym?.declarations ?? [];
+    return decls.length === 0 || decls.every((d) => d.getSourceFile().isDeclarationFile || (ts.getCombinedModifierFlags(d) & ts.ModifierFlags.Ambient) !== 0);
+  }
+
   /** `require("./x")`: resolved with the compiler's module resolution; a failure is an explicit unresolved site. */
   private onRequire(spec: ts.StringLiteralLike, enclosing: string, call: ts.Node): void {
     const sf = this.pf.sourceFile;
@@ -398,7 +434,7 @@ class Extractor {
       else this.site("dynamic-import", enclosing, callee, node);
       return;
     }
-    if (ts.isIdentifier(callee) && callee.text === "require" && !isNew) {
+    if (ts.isIdentifier(callee) && callee.text === "require" && !isNew && this.isGlobalRequire(callee)) {
       const arg = node.arguments?.[0];
       this.consumed.add(callee);
       if (!arg || !ts.isStringLiteralLike(arg)) this.site("dynamic-import", enclosing, callee, node);

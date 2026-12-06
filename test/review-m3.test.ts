@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bindJourneys, buildFlow, completenessOf, stepImpacts } from "../src/index.js";
+import { AnalysisError, bindJourneys, buildFlow, completenessOf, stepImpacts } from "../src/index.js";
 import { analyze, journey, materialize } from "./helpers/analyze.js";
 
 const S = (file: string, name: string): string => `sym:src/${file}#${name}`;
@@ -87,4 +87,50 @@ test("a call to an object-literal method is an owner-symbol attribution, labelle
   }
   const refs = graph.edges.filter((e) => e.type === "references" && e.to === S("a.ts", "registry"));
   assert.ok(refs.length >= 1);
+});
+
+// ---- round 2: shadowed require, readonly reassignment, limit validation --------------------------------
+test("require: only the global or ambient loader is a module loader; shadowing declarations are ordinary calls", (t) => {
+  const shadow = analyze(materialize(t, {
+    "src/m.ts": "export function f(): void {}\n",
+    "src/fn.ts": 'import { f } from "./m.js";\nfunction require(v: string): string {\n  return v;\n}\nexport function entry(): string {\n  f();\n  return require("./m.js");\n}\n',
+    "src/param.ts": 'export function entry(require: (v: string) => string): string {\n  return require("./m.js");\n}\n',
+    "src/local.ts": 'export function entry(): string {\n  const require = (v: string): string => v;\n  return require("./m.js");\n}\n',
+  })).graph;
+  assert.deepEqual(shadow.edges.filter((e) => e.type === "imports").map((e) => e.from), ["file:src/fn.ts"], "only the static import in fn.ts; no edge from the shadowed require calls");
+  const calls = shadow.edges.filter((e) => e.type === "calls" && e.from === S("fn.ts", "entry")).map((e) => e.to);
+  assert.deepEqual(calls.sort(), [S("fn.ts", "require"), S("m.ts", "f")], "a local function named require is an ordinary call");
+  assert.deepEqual(shadow.unresolved.map((u) => [u.enclosing, u.reason]), [[S("param.ts", "entry"), "dynamic-callee"]],
+    "a parameter named require is a dynamic callee; a const arrow named require is a local call");
+  const real = analyze(materialize(t, {
+    "src/m.ts": "export function f(): void {}\n",
+    "src/a.ts": REQ + 'export function entry(): void {\n  require("./m.js");\n}\n',
+  })).graph;
+  assert.deepEqual(real.edges.filter((e) => e.type === "imports").map((e) => [e.from, e.to]), [["file:src/a.ts", "file:src/m.ts"]]);
+  const undeclared = analyze(materialize(t, {
+    "src/m.ts": "export function f(): void {}\n",
+    "src/a.ts": 'export function entry(): void {\n  require("./m.js");\n}\n',
+  }), { allowErrors: true }).graph;
+  assert.deepEqual(undeclared.edges.filter((e) => e.type === "imports").map((e) => e.to), ["file:src/m.ts"], "global require without a declaration still counts");
+});
+
+test("a readonly function property that its own class assigns in the constructor is not a call target", (t) => {
+  const { graph } = analyze(materialize(t, {
+    "src/a.ts": [
+      "export class Svc {", "  readonly fixed = (): number => 1;", "  readonly swapped = (): number => 2;",
+      "  constructor() {", "    this.swapped = (): number => 3;", "  }",
+      "  run(): number {", "    return this.fixed() + this.swapped();", "  }", "}", "",
+    ].join("\n"),
+  }));
+  assert.deepEqual(graph.edges.filter((e) => e.type === "calls").map((e) => e.to), [S("a.ts", "Svc.fixed")]);
+  assert.deepEqual(graph.unresolved.map((u) => u.reason), ["dynamic-callee"]);
+});
+
+test("completenessOf rejects a limit that is not a positive safe integer", (t) => {
+  const { graph } = analyze(materialize(t, { "src/a.ts": "export function f(): void {}\n" }));
+  for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 60, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => completenessOf(graph, S("a.ts", "f"), bad), (e: unknown) => e instanceof AnalysisError && e.code === "USAGE", String(bad));
+  }
+  assert.equal(completenessOf(graph, S("a.ts", "f"), 1).reachableSymbols, 1);
+  assert.equal(completenessOf(graph, S("a.ts", "f"), Number.MAX_SAFE_INTEGER).truncated, false);
 });
