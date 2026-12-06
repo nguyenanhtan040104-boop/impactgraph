@@ -129,6 +129,8 @@ only" comes from the TypeScript scanner run over the whole file, so lines inside
 comments are classified correctly. Reformatting code tokens is not cosmetic (conservative).
 Cosmetic changes are reported and do not propagate.
 
+**Shape members.** Interface and enum members have no behavior of their own, so a change to a member marks the member and its parent declaration as changed (adding a field to an interface changes the interface). Class members do not mark the class; a line inside a class but outside every member (a blank line between methods, a comment above a member, a deleted whole member) marks the class itself.
+
 **Unmapped.** Changed files outside the Program (`package.json`, lockfiles, `tsconfig*.json`,
 other JSON, SQL, env files, submodules) go to `unmappedChanges` with a reason. Changes to
 `tsconfig*.json`, `package.json` or a lockfile add the limitation `build-config-changed`.

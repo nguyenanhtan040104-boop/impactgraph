@@ -3,7 +3,7 @@ import type { StatusEntry } from "./status.js";
 
 export type UnmappedReason =
   | "not-typescript-source" | "declaration-file" | "build-config" | "lockfile"
-  | "submodule" | "binary" | "impactgraph-input" | "non-source-file";
+  | "submodule" | "binary" | "impactgraph-input" | "non-source-file" | "not-in-program";
 
 export interface UnmappedChange { file: string; reason: UnmappedReason }
 
