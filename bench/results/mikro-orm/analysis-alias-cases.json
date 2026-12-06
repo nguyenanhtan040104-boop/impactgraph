@@ -1,0 +1,58 @@
+{
+  "target": "mikro-orm",
+  "deadSites": 365,
+  "aliasCases": 1,
+  "distinctAliasDeclarations": 1,
+  "distinctFinalTargets": 1,
+  "baselineGraphLinkage": {
+    "aliasDeclarations": 1,
+    "aliasIndexed": 1,
+    "referencesEdgeToFinalTarget": 1,
+    "reachableOnlyThroughLongerChain": 0,
+    "noReferencesEdge": 0
+  },
+  "byFinalKinds": {
+    "FunctionDeclaration": 1
+  },
+  "byChainLength": {
+    "1": 1
+  },
+  "byCalleeShape": {
+    "identifier": 1
+  },
+  "byFinalLocation": {
+    "in-project": 1
+  },
+  "byCrossFile": {
+    "same-file": 1
+  },
+  "byAnnotatedAlias": {
+    "no annotation": 1
+  },
+  "byCast": {
+    "no cast": 1
+  },
+  "byImportOrReexport": {
+    "direct": 1
+  },
+  "byInitializerReceiver": {
+    "(identifier)": 1
+  },
+  "finalIsMethod": 0,
+  "finalIsClass": 0,
+  "finalIsOverloadSet": 0,
+  "examples": {
+    "methodFinal": [],
+    "classFinal": [],
+    "overload": [],
+    "annotated": [],
+    "crossFile": [],
+    "sameFile": [
+      "packages/core/src/utils/Utils.ts:282 :: equalsFn = equals  ->  packages/core/src/utils/Utils.ts:166 (FunctionDeclaration)"
+    ],
+    "multiLink": [],
+    "external": [],
+    "cast": [],
+    "reexport": []
+  }
+}

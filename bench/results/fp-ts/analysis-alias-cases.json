@@ -1,0 +1,101 @@
+{
+  "target": "fp-ts",
+  "deadSites": 2280,
+  "aliasCases": 399,
+  "distinctAliasDeclarations": 84,
+  "distinctFinalTargets": 71,
+  "baselineGraphLinkage": {
+    "aliasDeclarations": 84,
+    "aliasIndexed": 84,
+    "referencesEdgeToFinalTarget": 72,
+    "reachableOnlyThroughLongerChain": 12,
+    "noReferencesEdge": 0
+  },
+  "byFinalKinds": {
+    "VariableDeclaration": 345,
+    "FunctionDeclaration": 37,
+    "FunctionDeclaration x2": 16,
+    "FunctionDeclaration x3": 1
+  },
+  "byChainLength": {
+    "1": 334,
+    "2": 54,
+    "3": 11
+  },
+  "byCalleeShape": {
+    "identifier": 362,
+    "member": 37
+  },
+  "byFinalLocation": {
+    "in-project": 399
+  },
+  "byCrossFile": {
+    "cross-file": 354,
+    "same-file": 45
+  },
+  "byAnnotatedAlias": {
+    "alias has a type annotation": 342,
+    "no annotation": 57
+  },
+  "byCast": {
+    "no cast": 395,
+    "cast (as/satisfies/!) in chain": 4
+  },
+  "byImportOrReexport": {
+    "direct": 388,
+    "chain goes through an import/re-export specifier": 11
+  },
+  "byInitializerReceiver": {
+    "namespace-import(module)": 285,
+    "(identifier)": 49,
+    "namespace-import(module) > namespace-import(module)": 21,
+    "(identifier) > namespace-import(module)": 20,
+    "namespace-import(module) > (identifier) > namespace-import(module)": 11,
+    "namespace-import(module) > (identifier)": 7,
+    "(identifier) > (identifier)": 6
+  },
+  "finalIsMethod": 0,
+  "finalIsClass": 0,
+  "finalIsOverloadSet": 17,
+  "examples": {
+    "methodFinal": [],
+    "classFinal": [],
+    "overload": [
+      "src/Array.ts:1390 :: elem: <A>(E: Eq<A>) => { (a: A): (as: Array<A>) => boolean (a: A, as: Array<A>): boolean } = RA.elem  ->  src/ReadonlyArray.ts:1056 (FunctionDeclaration+FunctionDeclaration)",
+      "src/Array.ts:1419 :: elem: <A>(E: Eq<A>) => { (a: A): (as: Array<A>) => boolean (a: A, as: Array<A>): boolean } = RA.elem  ->  src/ReadonlyArray.ts:1056 (FunctionDeclaration+FunctionDeclaration)",
+      "src/Map.ts:208 :: lookup: <K>(E: Eq<K>) => { (k: K): <A>(m: Map<K, A>) => Option<A> <A>(k: K, m: Map<K, A>): Option<A> } = RM.lo  ->  src/ReadonlyMap.ts:325 (FunctionDeclaration+FunctionDeclaration)"
+    ],
+    "annotated": [
+      "src/Array.ts:264 :: isNonEmpty: <A>(as: Array<A>) => as is NonEmptyArray<A> = NEA.isNonEmpty  ->  src/NonEmptyArray.ts:64 (VariableDeclaration)",
+      "src/Array.ts:306 :: isNonEmpty: <A>(as: Array<A>) => as is NonEmptyArray<A> = NEA.isNonEmpty  ->  src/NonEmptyArray.ts:64 (VariableDeclaration)",
+      "src/Array.ts:306 :: head: <A>(nea: NonEmptyArray<A>) => A = RNEA.head  ->  src/internal.ts:53 (VariableDeclaration)"
+    ],
+    "crossFile": [
+      "src/Array.ts:264 :: isNonEmpty: <A>(as: Array<A>) => as is NonEmptyArray<A> = NEA.isNonEmpty  ->  src/NonEmptyArray.ts:64 (VariableDeclaration)",
+      "src/Array.ts:306 :: isNonEmpty: <A>(as: Array<A>) => as is NonEmptyArray<A> = NEA.isNonEmpty  ->  src/NonEmptyArray.ts:64 (VariableDeclaration)",
+      "src/Array.ts:306 :: head: <A>(nea: NonEmptyArray<A>) => A = RNEA.head  ->  src/internal.ts:53 (VariableDeclaration)"
+    ],
+    "sameFile": [
+      "src/Array.ts:1453 :: alt: <A>(that: LazyArg<Array<A>>) => (fa: Array<A>) => Array<A> = altW  ->  src/Array.ts:1886 (VariableDeclaration)",
+      "src/Either.ts:171 :: ap: <E, A>(fa: Either<E, A>) => <B>(fab: Either<E, (a: A) => B>) => Either<E, B> = apW  ->  src/Either.ts:523 (VariableDeclaration)",
+      "src/Either.ts:190 :: alt: <E, A>(that: LazyArg<Either<E, A>>) => (fa: Either<E, A>) => Either<E, A> = altW  ->  src/Either.ts:771 (VariableDeclaration)"
+    ],
+    "multiLink": [
+      "src/Array.ts:306 :: head: <A>(nea: NonEmptyArray<A>) => A = RNEA.head  ->  src/internal.ts:53 (VariableDeclaration)",
+      "src/Array.ts:1319 :: head: <A>(nea: NonEmptyArray<A>) => A = RNEA.head  ->  src/internal.ts:53 (VariableDeclaration)",
+      "src/Array.ts:1319 :: append: <A>(end: A) => (init: Array<A>) => NEA.NonEmptyArray<A> = NEA.append  ->  src/NonEmptyArray.ts:87 (VariableDeclaration)"
+    ],
+    "external": [],
+    "cast": [
+      "src/Const.ts:116 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)",
+      "src/Const.ts:131 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)",
+      "src/Const.ts:164 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)",
+      "src/Const.ts:172 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)"
+    ],
+    "reexport": [
+      "src/Const.ts:116 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)",
+      "src/Const.ts:131 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)",
+      "src/Const.ts:164 :: make: <E, A = never>(e: E) => Const<E, A> = unsafeCoerce  ->  src/function.ts:143 (FunctionDeclaration)"
+    ]
+  }
+}

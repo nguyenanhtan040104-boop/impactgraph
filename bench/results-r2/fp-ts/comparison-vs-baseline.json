@@ -1,0 +1,58 @@
+{
+  "target": "fp-ts",
+  "baseDir": "<repo>\\bench\\results\\fp-ts",
+  "revDir": "<repo>\\bench\\results-r2\\fp-ts",
+  "siteMissingInRevised": 0,
+  "siteChangesAllFiles": {
+    "U/dynamic-callee -> H": 1247
+  },
+  "siteChangesInScope": {
+    "U/dynamic-callee -> H": 451
+  },
+  "movedToHInScope": 451,
+  "movedVerification": {
+    "ok: interface property, declaration type node FunctionType": 433,
+    "ok: interface property, declaration type node TypeReference": 12,
+    "ok: interface property, declaration type node TypeLiteral": 6
+  },
+  "movedBadSites": [],
+  "movedExamples": {
+    "ok: interface property, declaration type node FunctionType": [
+      "src/Alt.ts:104 -> src/Alt.ts:26 readonly alt: <A>(fa: HKT<F, A>, that: LazyArg<HKT<F, A>>) => HKT<F, A>",
+      "src/Alternative.ts:102 -> src/Zero.ts:17 readonly zero: <A>() => HKT<F, A>",
+      "src/Alternative.ts:132 -> src/Alt.ts:26 readonly alt: <A>(fa: HKT<F, A>, that: LazyArg<HKT<F, A>>) => HKT<F, A>"
+    ],
+    "ok: interface property, declaration type node TypeReference": [
+      "src/Filterable.ts:325 -> src/Filterable.ts:91 readonly filter: Filter<F>",
+      "src/Traversable.ts:415 -> src/Traversable.ts:73 readonly traverse: Traverse<T>",
+      "src/Traversable.ts:416 -> src/Traversable.ts:73 readonly traverse: Traverse<T>"
+    ],
+    "ok: interface property, declaration type node TypeLiteral": [
+      "src/internal.ts:203 -> src/internal.ts:166 readonly flatMap: { <A, R2, O2, E2, B>(f: (a: A) => Kind<F, R2, O2, E2, B>): <R1, O1, E1>(",
+      "src/internal.ts:229 -> src/internal.ts:166 readonly flatMap: { <A, R2, O2, E2, B>(f: (a: A) => Kind<F, R2, O2, E2, B>): <R1, O1, E1>(",
+      "src/internal.ts:244 -> src/internal.ts:166 readonly flatMap: { <A, R2, O2, E2, B>(f: (a: A) => Kind<F, R2, O2, E2, B>): <R1, O1, E1>("
+    ]
+  },
+  "graph": {
+    "edgesBase": 53309,
+    "edgesRevised": 54556,
+    "added": 1247,
+    "removed": 0,
+    "changed": 0,
+    "addedByType": {
+      "calls/confirmed/resolved-single-declaration": 1247
+    },
+    "removedByType": {},
+    "nodesAdded": 0,
+    "unresolvedBase": 11465,
+    "unresolvedRevised": 10218
+  },
+  "linkage": {
+    "newCallEdges": 1247,
+    "distinctNewCallTargets": 138,
+    "distinctCallers": 351,
+    "newTargetsWithAnyImplementsMemberEdge": 0,
+    "newTargetsWithNone": 138,
+    "note": "implements_member edges exist only where a class declares `implements`/extends the interface; object-literal and structural implementers are not linked"
+  }
+}

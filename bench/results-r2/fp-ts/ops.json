@@ -1,0 +1,13 @@
+{
+  "target": "fp-ts",
+  "exitCode": 0,
+  "wallSeconds": 12.5,
+  "peakRssMiB": 1183,
+  "node": "v22.20.0",
+  "execArgv": [
+    "--max-old-space-size=12288",
+    "--import",
+    "./bench/scripts/rss-report.mjs"
+  ],
+  "command": "node --max-old-space-size=12288 --import ./bench/scripts/rss-report.mjs <repo>\\bench\\scripts\\g1a.mjs fp-ts --out bench/results-r2"
+}

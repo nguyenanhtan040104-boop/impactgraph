@@ -1,0 +1,76 @@
+{
+  "programFiles": 267,
+  "inScopeFiles": 123,
+  "callSitesInScope": {
+    "R": 2759,
+    "H": 451,
+    "A": 0,
+    "U": 1838,
+    "E": 650,
+    "I": 15,
+    "N": 5048,
+    "uByReason": {
+      "any-typed-call": 7,
+      "computed-member-call": 2,
+      "dynamic-callee": 1829
+    }
+  },
+  "callSitesOutOfScope": 23330,
+  "rates": {
+    "G1a-1_uniqueResolution": {
+      "value": 0.5466,
+      "threshold": ">= 0.7",
+      "pass": false
+    },
+    "G1a-2_unresolvedSymbol": {
+      "value": 0,
+      "threshold": "<= 0.05",
+      "pass": true
+    },
+    "G1a-3_unresolvedPlusAmbiguous": {
+      "value": 0.3641,
+      "threshold": "<= 0.15",
+      "pass": false
+    },
+    "G1a-4_precision": {
+      "value": null,
+      "threshold": ">= 98 correct of 100 and 0 fabricated",
+      "pass": null,
+      "status": "pending independent review"
+    },
+    "G1a-5_classification": {
+      "value": null,
+      "threshold": ">= 0.9",
+      "pass": null,
+      "status": "pending independent review"
+    },
+    "info_HRate": {
+      "value": 0.0893,
+      "alert": false
+    }
+  },
+  "graphNodes": 6143,
+  "graphEdgesByTypeAndConfidence": {
+    "calls/confirmed": 13632,
+    "declares/confirmed": 5876,
+    "extends/strongly_supported": 396,
+    "imports/potential": 2065,
+    "references/strongly_supported": 8035,
+    "references/unknown": 1183,
+    "references_type/strongly_supported": 23369
+  },
+  "graphEdgesInScope": {
+    "calls/confirmed": 3210,
+    "declares/confirmed": 5354,
+    "extends/strongly_supported": 394,
+    "imports/potential": 1248,
+    "references/strongly_supported": 4097,
+    "references/unknown": 1086,
+    "references_type/strongly_supported": 22621
+  },
+  "unresolvedSitesInScope": 1755,
+  "semanticDiagnosticsInScopeFiles": {
+    "total": 0,
+    "byCode": {}
+  }
+}

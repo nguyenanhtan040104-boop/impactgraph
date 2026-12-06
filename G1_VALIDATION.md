@@ -162,7 +162,8 @@ Automatic metrics only. G1a needs both repositories to pass, and fp-ts fails G1a
 | Independent review of G1a-4 and G1a-5 (both repos) | **Not done; needs a non-author reviewer** (`bench/REVIEWER_INSTRUCTIONS.md`). Author labels are not allowed |
 | G1b (journeys, 30 labeled changes, V8 coverage) | Deferred until an application repo is chosen |
 | Windows, Linux, macOS | Windows only. Linux and macOS pending the owner's push |
-| Interface-property and alias findings | Investigated; change proposal in `bench/PROPOSAL_dynamic-callee.md`; awaiting owner approval; nothing implemented |
+| Interface-property and alias findings | P-A approved and implemented (section 9); P-B on hold, analysis in `bench/ANALYSIS_alias-cases.md`, nothing implemented |
+| P-A revised run (g1a-r2) | Done for both repositories; classification only; see section 9 |
 | M4 | Not started |
 
 ## 8. Known limitations and integrity check
@@ -170,5 +171,68 @@ Module-level changes are noisy at potential; a member call on a receiver from a 
 
 Integrity check (second round): all baseline files for fp-ts and mikro-orm match their recorded SHA-256. One bookkeeping discrepancy: the `diagnosis-dynamic-callee.json` line in `bench/results/fp-ts/SHA256SUMS` was written with a path relative to the repository root instead of to the results folder, so `sha256sum -c` run inside the folder cannot open it (the hash itself is correct when checked from the root). `SHA256SUMS` was left as committed; correct-path hashes of both diagnosis files are in `SHA256SUMS.diagnosis`.
 
-## 9. Verdict
-None. Evidence required first: independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.
+## 9. Revised run g1a-r2 (P-A, owner-approved): original and revised, side by side
+
+Labelled revised, post-hoc and exploratory. It does not replace the baselines. Same pinned commits, tsconfig, scope, thresholds, seeds and harness (`g1a.mjs` and `g1a.config.json` hashes unchanged). Only the analyzer changed: commit `86c9ab551f94efbacc0135b587d79dbbf97ffca1` (baseline analyzer `97a1aef` for fp-ts, `7338c24` for mikro-orm; source identical between them). Raw outputs in `bench/results-r2/<repo>/` (`graph.json` is git-ignored; its hash is in `run.json` and `SHA256SUMS`). Command: `node --max-old-space-size=12288 --import ./bench/scripts/rss-report.mjs bench/scripts/g1a.mjs <repo> --out bench/results-r2`.
+
+### 9.1 Rule (DECISIONS s; tests `test/g1a-interface-property.test.ts`)
+A call is class H through a property when: the callee symbol has exactly one declaration; it is a `PropertySignature` directly in an `interface`; it is not optional; and the type at the declaration has a call signature. Same edge as a method signature (`calls`, confirmed, `resolved-single-declaration`, note "declared member of an interface or abstract class"). Not covered, still `dynamic-callee`: object-literal members, type-literal members, class properties (abstract included), optional properties, merged or union members with more than one declaration, and data fields whose declared type is a type parameter.
+
+### 9.2 Metrics
+
+| fp-ts | Baseline `97a1aef` | Revised `86c9ab5` | Change |
+|---|---|---|---|
+| N | 5,048 | 5,048 | none |
+| R | 2,759 | 2,759 | 0 |
+| H | 0 | 451 | +451 |
+| A | 0 | 0 | 0 |
+| U | 2,289 | 1,838 | -451 (all `dynamic-callee`: 2,280 to 1,829) |
+| G1a-1 R/N | 54.66% FAIL | 54.66% FAIL | none |
+| G1a-2 | 0% pass | 0% pass | none |
+| G1a-3 (A+U)/N | 45.34% FAIL | 36.41% FAIL | -8.93 points |
+| H rate | 0% | 8.93% | no alert |
+| graph.json sha256 | `9839fa36…bdc` | `7c02f9fd92338002ab63c4e431a32ef8e7a5388d0ad606766e439515e94c902b` | |
+
+| mikro-orm | Baseline `7338c24` | Revised `86c9ab5` | Change |
+|---|---|---|---|
+| N | 11,670 | 11,670 | none |
+| R | 10,479 | 10,479 | 0 |
+| H | 596 | 600 | +4 |
+| A | 7 | 7 | 0 |
+| U | 588 | 584 | -4 (`dynamic-callee` 365 to 361) |
+| G1a-1 | 89.79% pass | 89.79% pass | none |
+| G1a-2 | 0.04% pass | 0.04% pass | none |
+| G1a-3 | 5.10% pass | 5.06% pass | -0.04 points |
+| H rate | 5.11% | 5.14% | no alert |
+| graph.json sha256 | `8706f288…440` | `1a859e430866a2d3c3cb8866adea594a5d99eee4a405742c5b0fd426d17fc42a` | |
+| extract time, wall time, peak memory | 145.5 s, not measured | 143.9 s, 257 s, 3,045 MiB (heap 12,288 MB); fp-ts revised: 12.5 s wall, 1,183 MiB | |
+
+G1a-4 and G1a-5 remain pending independent review for the baseline samples and for the revised samples (the revised run redraws samples with the same seeds from a slightly different pool: fp-ts precision pool 7,942 to 8,393, mikro-orm 30,898 to 30,902; classification pools unchanged in size). The two sample sets are separate files and must not be mixed; the baseline sets are the ones reviewers should receive first.
+
+Explanation of every change: all 455 changed in-scope sites are `U/dynamic-callee` to `H` and nothing else (no site changed in any other direction, 0 sites missing). R did not move because H is not counted as R and no R site was reclassified. G1a-3 fell only because those sites left U and became H, which is outside A+U. Out of scope (tests, dtslint, perf, scripts) the same rule moved another 796 fp-ts sites and 7 mikro-orm sites to H.
+
+### 9.3 Why 451 of the 458 estimated sites converted, and checks on correctness
+My earlier estimate of 458 counted every interface function-typed property by pattern. The rule converts 451. The other 7 are call sites such as `fab.right(fa.right)` (`src/Either.ts:415`, `:525`, `src/Option.ts:386`, `src/These.ts:257`), where the declaration is a data field typed by a type parameter (`readonly right: A`, `Right<A>`, `Option.ts:124` `readonly value: A`). The type is callable only after instantiation; it is a stored value, not a method contract, so it stays `dynamic-callee`.
+
+Verification of the 451 fp-ts and 4 mikro-orm sites (`bench/scripts/compare-runs.mjs`, output `comparison-vs-baseline.json`): each was re-checked against the compiler. fp-ts: 451 of 451 callee declarations are a single property signature in an interface, not optional, type callable at the declaration, none a bare type parameter (declaration type nodes: function type 433, type reference such as `Filter<F>` 12, type literal with call signatures 6). mikro-orm: 4 of 4 (`packages/core/src/typings.ts:1497` `entity: () => EntityName<Owner>`). No ordinary data field was classified as H in these two repositories. This is a check of the changed sites only; it does not prove the rule is right for repositories not examined.
+
+### 9.4 What this does and does not show
+- It shows that the classification rule was applied to the sites it was written for, and that nothing else changed (graph: 1,247 `calls` edges added in fp-ts, 11 in mikro-orm, 0 removed, 0 changed, no node change).
+- It does not show better impact analysis. The new H edges are caller to interface property only. The 138 fp-ts properties (2 in mikro-orm) that gained incoming call edges have **no `implements_member` edge** to any implementation, because the implementers are object literals and structural values, which the analyzer does not link. A change to an implementer therefore still does not reach these callers (asserted in the last regression test). The edge is also labelled `confirmed` with the note that the implementation is undetermined, exactly like a method signature; a reader must not take that as knowing what runs.
+- It does not change the verdict on fp-ts: G1a-1 and G1a-3 still fail. It does not touch precision (G1a-4); precision of the new edges is exactly what the independent reviewer must judge.
+- mikro-orm gains almost nothing (4 sites), consistent with a class-based codebase that already used method signatures.
+
+### 9.5 Regression validation
+- Before P-A: 114 tests passed (M3 baseline). With P-A and 7 new tests: 121 of 121 pass (`npm test`, re-run after the final commit).
+- Revert check: the original `src/ts/edges.ts` was restored from git, rebuilt, and the new test file run: 4 of 7 new tests failed (the positive H cases and the impact test), 3 passed. The 3 that pass are the negative tests (rule not generalized, multiple declarations, any-typed and unresolved receivers); they pass without P-A by design, they guard against over-reach.
+- Restore check: the P-A version was copied back, rebuilt, and all 7 pass. Working tree equals commit `86c9ab5` for `src` (`git diff 86c9ab5 -- src` is empty).
+- Windows only.
+
+### 9.6 Documentation consistency
+DECISIONS s, MVP_SPEC 3.5 (`dynamic-callee` row and the unresolved-reasons sentence) and ARCHITECTURE 5.3 now say the same thing: function-valued interface properties that meet the conditions are class H; class, object-literal and type-literal properties stay `dynamic-callee`. Baseline records in sections 2 and 6 were not edited.
+
+### 9.7 P-B (on hold, analysis only)
+See `bench/ANALYSIS_alias-cases.md`: 399 sites, 84 alias declarations, all final targets in-project functions, no methods or classes; a conservative rule is proposed (bind to the alias symbol, not the end of the chain, `strongly_supported`) but nothing is implemented and it needs an owner decision on what class and what ceiling such calls get.
+
+## 10. Verdict
+None. Still required: independent review of baseline and revised samples (both repositories), three-OS CI, a G1b application, an owner decision on P-B and on whether the 15% bar fits functional code. Evidence required first: independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.

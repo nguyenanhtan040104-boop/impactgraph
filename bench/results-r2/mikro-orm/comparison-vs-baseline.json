@@ -1,0 +1,46 @@
+{
+  "target": "mikro-orm",
+  "baseDir": "<repo>\\bench\\results\\mikro-orm",
+  "revDir": "<repo>\\bench\\results-r2\\mikro-orm",
+  "siteMissingInRevised": 0,
+  "siteChangesAllFiles": {
+    "U/dynamic-callee -> H": 11
+  },
+  "siteChangesInScope": {
+    "U/dynamic-callee -> H": 4
+  },
+  "movedToHInScope": 4,
+  "movedVerification": {
+    "ok: interface property, declaration type node FunctionType": 4
+  },
+  "movedBadSites": [],
+  "movedExamples": {
+    "ok: interface property, declaration type node FunctionType": [
+      "packages/core/src/metadata/MetadataDiscovery.ts:320 -> packages/core/src/typings.ts:1497 entity: () => EntityName<Owner>;",
+      "packages/core/src/metadata/MetadataProvider.ts:27 -> packages/core/src/typings.ts:1497 entity: () => EntityName<Owner>;",
+      "packages/decorators/src/legacy/ReflectMetadataProvider.ts:23 -> packages/core/src/typings.ts:1497 entity: () => EntityName<Owner>;"
+    ]
+  },
+  "graph": {
+    "edgesBase": 249561,
+    "edgesRevised": 249572,
+    "added": 11,
+    "removed": 0,
+    "changed": 0,
+    "addedByType": {
+      "calls/confirmed/resolved-single-declaration": 11
+    },
+    "removedByType": {},
+    "nodesAdded": 0,
+    "unresolvedBase": 66411,
+    "unresolvedRevised": 66400
+  },
+  "linkage": {
+    "newCallEdges": 11,
+    "distinctNewCallTargets": 2,
+    "distinctCallers": 7,
+    "newTargetsWithAnyImplementsMemberEdge": 0,
+    "newTargetsWithNone": 2,
+    "note": "implements_member edges exist only where a class declares `implements`/extends the interface; object-literal and structural implementers are not linked"
+  }
+}

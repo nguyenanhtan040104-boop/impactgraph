@@ -1,0 +1,38 @@
+{
+  "target": "fp-ts",
+  "repo": "https://github.com/gcanti/fp-ts",
+  "commit": "c0a6472121c67a2b083e62fcff13e7d022e39d8f",
+  "license": "MIT",
+  "tsconfig": "tsconfig.json",
+  "install": "npm ci --ignore-scripts",
+  "sourceScope": [
+    "src/**"
+  ],
+  "scopeNote": "Call sites counted only in non-test, non-declaration files under src/. The program also contains test/, dtslint/, perf/ and scripts/ (the tsconfig include list); they stay in the graph but are outside the rates.",
+  "tool": {
+    "name": "impactgraph",
+    "commit": "86c9ab551f94efbacc0135b587d79dbbf97ffca1",
+    "typescript": "6.0.3"
+  },
+  "node": "v22.20.0",
+  "platform": "win32",
+  "lockfile": {
+    "file": "package-lock.json",
+    "sha256": "8d71954fa82bd3f98f105867da9c6d592254d4198ce9c7f569e7a871df8ca459"
+  },
+  "graphSha256": "7c02f9fd92338002ab63c4e431a32ef8e7a5388d0ad606766e439515e94c902b",
+  "samples": {
+    "precision": {
+      "size": 100,
+      "poolSize": 8393,
+      "seed": 20261206
+    },
+    "classification": {
+      "size": 50,
+      "poolSize": 2289,
+      "seed": 20261207
+    }
+  },
+  "extractMs": 6086,
+  "command": "node bench/scripts/g1a.mjs fp-ts"
+}

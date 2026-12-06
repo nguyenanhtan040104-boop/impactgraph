@@ -15,7 +15,7 @@ const cfg = JSON.parse(readFileSync(join(repoRoot, "bench/g1a.config.json"), "ut
 const name = process.argv[2];
 const target = cfg.targets.find((t) => t.name === name);
 const root = join(repoRoot, target.path);
-const outDir = join(repoRoot, "bench/results", name);
+const outDir = join(repoRoot, process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : "bench/results", name);
 const sites = readFileSync(join(outDir, "callsites.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
   .filter((r) => r.inScope && r.class === "U" && r.reason === "dynamic-callee");
 
