@@ -1,6 +1,6 @@
 # G1 validation report
 
-**Status: IN PROGRESS. G1a baseline for fp-ts is measured and FAILS two of three automatic metrics. mikro-orm baseline is running. Independent review has not happened.**
+**Status: IN PROGRESS. Both baselines measured. fp-ts FAILS G1a-1 and G1a-3; mikro-orm passes the three automatic metrics. Independent review has not happened.**
 **Recommendation: none. No GO, CONDITIONAL GO or NO-GO is issued until both baselines, the independent reviews and the three-OS CI exist.**
 
 Implementation under test: M3 at commit `4d73095`. Harness and scope lock committed at `97a1aef` (before any run).
@@ -105,7 +105,32 @@ Not established: how many of the 2,280 are fixable, and whether fixing would pas
 | Operational change | heap raised to 12,288 MB (`--max-old-space-size=12288`). No change to scope, tsconfig, analyzer logic or thresholds; scope not narrowed to avoid the failure |
 | Attempt 2 command | `node --max-old-space-size=12288 --import ./bench/scripts/rss-report.mjs bench/scripts/g1a.mjs mikro-orm` |
 | Node | v22.20.0 |
-| Outcome | **RUNNING at the time of writing; results, wall time and peak memory to be added when it finishes** |
+| Outcome | Completed, exit 0 |
+| Extract time | 145,503 ms (about 2.4 min, from `run.json`) |
+| Peak memory | **not measured**: the preload `bench/scripts/rss-report.mjs` has a bug (it read `process.argv[3]` instead of `[2]`, wrote to a missing directory and swallowed the error), so no `ops.json` exists. Known only: the default 2 GB heap ran out of memory and 12,288 MB sufficed. Not repeated to measure it |
+| Analyzer | `run.json` records commit `7338c24` (the report commit); `git diff 97a1aef 7338c24 -- src test package.json` is empty, so analyzer code is identical to the fp-ts run |
+| Config hash | `bench/g1a.config.json` sha256 `ad551e49821920b888d0402b0a2ae977fe16f0a3817460a1deed43a7338a82b1` (unchanged); `yarn.lock` sha256 `53343bc0ade3edec77e0cbfc443af9b8a0d91f19462a6327bf9fe71832a122f4` |
+| graph.json sha256 | `8706f288a995adbe7f27f9203287a2395a69b7a76e2fdc5eff4f230162e07440` |
+
+Scope as measured: 2,140 files in the program, 344 in scope (`packages/*/src/**`), 149,659 call sites outside scope, 0 semantic diagnostics in scope files. N = 11,670 (E 8,520 and I 366 excluded).
+
+| Class | Count |
+|---|---|
+| R | 10,479 |
+| H | 596 |
+| A | 7 |
+| U | 588 (any-typed-call 184, dynamic-callee 365, computed-member-call 27, dynamic-import 6, unresolved-symbol 5, eval-like 1) |
+
+| Metric | Value | Threshold | Status |
+|---|---|---|---|
+| G1a-1 R/N | 89.79% | at least 70% | pass |
+| G1a-2 unresolved-symbol/N | 0.04% | at most 5% | pass |
+| G1a-3 (A+U)/N | 5.10% | at most 15% | pass |
+| G1a-4 precision | not reviewed | | pending independent review |
+| G1a-5 classification | not reviewed | | pending independent review |
+| info H rate | 5.11% | alert above 30% | no alert |
+
+Automatic metrics only. G1a needs both repositories to pass, and fp-ts fails G1a-1 and G1a-3. The 365 mikro-orm `dynamic-callee` sites were not diagnosed.
 
 ## 5. Steps and status
 
@@ -115,7 +140,7 @@ Not established: how many of the 2,280 are fixable, and whether fixing would pas
 | Eligibility on pinned checkouts | Done; both meet the criteria (`bench/targets.md`) |
 | Harness | Built and committed before the first run |
 | fp-ts baseline | Done; G1a-1 and G1a-3 fail |
-| mikro-orm baseline | Running with the raised heap |
+| mikro-orm baseline | Done; automatic metrics pass, peak memory not measured |
 | Independent review of G1a-4 and G1a-5 (both repos) | **Not done; needs a non-author reviewer** (`bench/REVIEWER_INSTRUCTIONS.md`). Author labels are not allowed |
 | G1b (journeys, 30 labeled changes, V8 coverage) | Deferred until an application repo is chosen |
 | Windows, Linux, macOS | Windows only. Linux and macOS pending the owner's push |
@@ -125,4 +150,4 @@ Not established: how many of the 2,280 are fixable, and whether fixing would pas
 Module-level changes are noisy at potential; a member call on a receiver from a broken import is labeled `any-typed-call`; object-literal and structural implementations, decorator DI and callbacks invoked elsewhere are not linked; owner-symbol attribution is not method-level; the readonly function-property check covers one class only. A low unresolved count is not coverage. G1a gives no evidence about journey-level impact accuracy (that is G1b).
 
 ## 7. Verdict
-None. Evidence required first: mikro-orm baseline, independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.
+None. Evidence required first: independent review of both samples, three-OS CI, and an owner decision on the findings in section 3.
