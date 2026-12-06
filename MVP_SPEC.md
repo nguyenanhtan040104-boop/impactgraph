@@ -146,6 +146,10 @@ sibling implementations. Consequences, all covered by tests (AC-05, AC-23):
 - A changed implementation reaches the callers of the declared member, with level unknown.
 - A changed interface or abstract declaration reaches its callers (by `calls`, confirmed)
   but not its implementations (limitation `interface-change-not-propagated-to-implementations`).
+  Whenever a changed symbol is an interface or abstract member, the report adds a
+  **contextual warning** naming it and its known implementations (from `implements_member`
+  edges), and the text and HTML output print it next to the results, so the report cannot be
+  read as covering polymorphic impact.
 - A changed implementation does not reach tests that only call a sibling implementation.
 
 Worked example (AC-05). `StripeGateway.charge` implements `PaymentGateway.charge`;
@@ -530,7 +534,7 @@ directly), `receipt.test.ts` (calls `ReportService.render`), `cart.test.ts`,
 | AC-03 | Edit the body of `PaymentService.charge`. | `checkout/process_payment` is `confirmed`, distance 0. Other steps `no-evidence`. |
 | AC-04 | Edit `roundCurrency`. | `calculate_total` is `confirmed`, distance 1; the edge evidence points to the exact call-site line. |
 | AC-05 | Edit `StripeGateway.charge`. | `process_payment` is `unknown`; best path is exactly `implements_member` (along, unknown), `calls` (against, confirmed), `entrypoint`; distance 2; reason `dynamic-dispatch`. **Never** `confirmed`. |
-| AC-05b | Same edit, then check siblings and tests. | `fake-gateway.test.ts` is **not** recommended (no flow between siblings). Editing the `PaymentGateway.charge` declaration instead reaches `PaymentService.charge` as `confirmed` and does **not** reach `StripeGateway` or `FakeGateway`; limitation `interface-change-not-propagated-to-implementations` is present. |
+| AC-05b | Same edit, then check siblings and tests. | `fake-gateway.test.ts` is **not** recommended (no flow between siblings). Editing the `PaymentGateway.charge` declaration instead reaches `PaymentService.charge` as `confirmed` and does **not** reach `StripeGateway` or `FakeGateway`; limitation `interface-change-not-propagated-to-implementations` is present, and a contextual warning lists `StripeGateway` and `FakeGateway` as implementations that were not analyzed for this change. |
 | AC-06 | Edit the function registered through `registry.get("mailer")`. | No impact claimed on `confirm_order`; it shows `no-evidence` with completeness listing `di-resolution` and `computed-member-call` sites. |
 | AC-07 | Edit the function passed to `onConfirm(handler)`. | The registering symbol is reached `strongly_supported`, reason `value-reference`. |
 | AC-08 | Add a required field to `CartItem`. | Symbols with `CartItem` in their signatures are reached `strongly_supported`, reason `type-reference`. |
