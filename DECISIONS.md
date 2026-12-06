@@ -1,0 +1,92 @@
+# DECISIONS
+
+Status: revision 2. Records owner decisions, resolved review items and open risks.
+
+## 1. Owner decisions (final)
+
+| Decision | Value | Notes |
+|---|---|---|
+| Option | **A**: journey-centric MVP, with gates G1a, G1b and G2 mandatory | Concept unchanged; no scope expansion; no UI now |
+| License | Apache-2.0 | Patent grant; compatible with the TypeScript dependency (Apache-2.0) |
+| Name | ImpactGraph | Kept for the MVP; no rename effort now |
+| Test runner | `node:test` | No test dependency |
+| Minimum Node.js | 22 | Stated in README, `engines` and CI |
+| Monorepo | One tsconfig per analysis | No automatic multi-project graph merging |
+
+The three questions the MVP must answer, and where each is tested:
+
+1. Is the code analysis accurate enough? G1a (resolution, unresolved by reason, edge precision).
+2. Are journeys connected to code by evidence? AC-14 (every edge has evidence), G1b-1 to G1b-5.
+3. Does a developer get more than from the Git diff? G1b-6 (baseline) and G2-2.
+
+Guiding constraint from the owner: a small feature that makes a developer say "this solves
+my problem", not a large codebase. The target output is MVP_SPEC section 1.1.
+
+## 2. Review items resolved in revision 2
+
+| # | Owner finding | Resolution | Where |
+|---|---|---|---|
+| 1 | Reverse traversal cannot reach interface callers from an implementation (AC-05 impossible) | Impact flow is defined per edge type. `implements_member` is traversed **along** its stored direction (implementation to declared member, hop level unknown), then `calls` against. Nothing flows from declaration to implementations or between siblings. Search is a deterministic widest-path search, not path enumeration. Table-driven AC-23 tests every direction; AC-05 and AC-05b test the worked example and the negative cases. | MVP_SPEC 3.2.1, 4.2, AC-05, AC-05b, AC-23; ARCHITECTURE 5.5 |
+| 2 | G1 had no pre-set threshold | G1a and G1b define metrics, classes, sampling and numeric thresholds before any run, with pre-registration and a threshold change policy. | IMPLEMENTATION_PLAN 3 to 5 |
+| 3 | Compiler-API success does not prove product value | G1b ground-truth experiment on a real application with runtime-coverage ground truth, labeled changes, FP and FN, and a file-level import baseline. | IMPLEMENTATION_PLAN 4.2 |
+| 4 | `--head` working tree vs deterministic identity | Snapshot identity: files on disk, `kind` of `commit` or `worktree-dirty`, dirty counts, `inputDigest` over analyzed content with CRLF normalization, merge-base recorded, `--head` other than the checked-out commit rejected, dirty tree with `--head HEAD` rejected. | MVP_SPEC 3.7, AC-12, AC-22 |
+| 5 | Test ranking vs journey relationship unclear | Chain Test, changed symbol, Step, Journey, each link evidenced. Unknown links are shown but not used. Criticality is only a declared value reached through a journey link (`unspecified` when not declared; no default of medium). `exercisesStep` added as an explicit, evidenced key. | MVP_SPEC 5, AC-24 |
+
+## 3. Additional corrections found while revising
+
+| # | Issue | Correction |
+|---|---|---|
+| a | A test whose path passes through any mocked module, not only the first edge, was not capped | Mock cap applies to the whole test path, computed per test (4.1, 5.1); AC-10b |
+| b | Cosmetic detection ignored removed comment lines and pure-deletion hunks | Removed lines are judged on the base file with the scanner; pure deletions attach to the enclosing symbol; reformatting is not cosmetic (conservative) |
+| c | Changes to non-TypeScript files (config, lockfile, SQL, JSON) could be dropped silently | `unmappedChanges` and `build-config-changed` (AC-21) |
+| d | Overloads were given `~n` ids, splitting one symbol | Overloads collapse into the implementation symbol |
+| e | Re-export and import specifiers could create bogus `references` edges | Specifiers are not references; aliases are followed to the original declaration |
+| f | Interface changes do not propagate to implementations; object-literal implementations are not linked | Declared as static limitations instead of left implicit |
+| g | G1 originally sat before journeys existed, so it could not measure journey correctness | Split into G1a (after M3, edges only) and G1b (after M5, journeys and impact) |
+| h | Byte determinism could fail across Windows and Linux checkouts (CRLF) | Hashes and excerpts normalize line endings; tested in AC-12 and AC-22 |
+
+## 4. Unresolved risks (honest list)
+
+1. **Differentiation is narrow.** The idea is a contract and trust model, not a technology
+   advantage. Two zero-star prototypes already mention journeys and a mature tool could add
+   them. Re-check at every gate.
+2. **Hand-declared journeys may be too costly.** Untested until G2-1.
+3. **Real code may be too dynamic.** Untested until G1a and G1b.
+4. **Thresholds are judgments.** They were chosen without data and are pending owner
+   ratification (P1). They may be wrong in either direction; the change policy exists so
+   that fixing them is honest.
+5. **Author bias.** I wrote the fixtures and the spec. Independent labelers and reviewers
+   are required (IMPLEMENTATION_PLAN 3) and not yet assigned (P3).
+6. **Ground truth from runtime coverage is incomplete.** It records one scenario's executed
+   path, so it can under-count true impact (inflating apparent false positives) and cannot
+   show impact through paths the scenario never runs. The labeler may add documented
+   static chains; this is a known soft spot of G1b.
+7. **`node_modules` types are not hashed.** `dependencyFingerprint` (lockfile hash) is a
+   proxy only.
+8. **Competitor coverage is shallow.** I read READMEs and documentation, not source, and did
+   not examine Launchable, Sourcegraph, CodeQL or Codecov.
+9. **No performance data.** Budgets will be set from the first benchmark.
+
+## 5. Pending owner actions
+
+| ID | Action | Needed by |
+|---|---|---|
+| P1 | Ratify or amend thresholds in IMPLEMENTATION_PLAN 4.1 to 4.3 | Before the first G1a run |
+| P2 | Approve the two G1a repositories and the G1b application (candidates and data will be presented first) | Before the first G1a run |
+| P3 | Name independent labelers and reviewers | Before G1a sampling |
+| P4 | YAML parser license check (I will do this in M0) | M0 |
+| P5 | Recruit three participants | Before G2 |
+
+## 6. Pre-registration log
+
+| Date | Item | Commit or hash | Notes |
+|---|---|---|---|
+| (empty) | Thresholds ratified | | filled when the owner approves |
+| (empty) | G1a targets and seed | | |
+| (empty) | G1b labels | | |
+
+## 7. Threshold change log
+
+| Date | Metric | Old | New | Reason | Results already seen | Approved by |
+|---|---|---|---|---|---|---|
+| (none) | | | | | | |

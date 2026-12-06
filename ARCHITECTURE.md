@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-Status: Phase 1 design for review. Nothing here is implemented.
+Status: revision 2 (owner review applied; see DECISIONS.md). Nothing here is implemented.
 
 ## 1. Principles
 
@@ -18,19 +18,19 @@ Status: Phase 1 design for review. Nothing here is implemented.
 | Choice | Decision | Reason |
 |---|---|---|
 | Language | TypeScript (strict), ES modules, compiled with `tsc` | The tool analyzes TypeScript and its contributors know it. |
-| Runtime | Node.js 20 or newer | Active LTS lines; avoid forcing a newer minimum than needed. To be confirmed in M0. |
+| Runtime | Node.js 22 or newer (owner decision) | Matches the development environment; stated in README, `engines` and CI. |
 | TS analysis | The `typescript` package, Compiler API (`ts.createProgram`, `TypeChecker`) | Owner decision; Apache-2.0 verified. Gives real symbol resolution. |
-| YAML | One small YAML parser | License must be verified in M0 before adoption. JSON journeys need no parser. |
+| YAML | One small YAML parser | License must be verified in M0 before adoption (pending item P4). JSON journeys need no parser. |
 | CLI parsing | Node built-in `util.parseArgs` | No dependency. |
 | Git access | Spawn the `git` executable, parse its output | No library; `git` is already required. |
 | HTML | Static template strings with strict escaping, inline CSS, no JavaScript framework | Self-contained single file; interactive graph is out of scope. |
-| Tests | `node:test` (proposal, open question) | Zero dev dependencies. |
+| Tests | `node:test` (owner decision) | Zero test dependencies. |
 
 ## 3. Module layout (single package)
 
 ```
 src/
-  git/          diff parsing, ref resolution, file content at a revision
+  git/          ref and merge-base resolution, status and snapshot identity, diff parsing
   ts/           TypeScript adapter: program loading, symbol index, edge extraction,
                 unresolved-site detection
   tests/        test file and test case detection, test to symbol edges
@@ -84,7 +84,8 @@ coverage provider (for example reading LCOV) would implement `EvidenceProvider`;
  CLI args
    |
    v
- [git]      resolve base/head -> changed files + hunks (new and old line ranges)
+ [git]      resolve base + merge-base, compute snapshot identity (clean or dirty),
+            changed files + hunks (old and new line ranges), untracked files
    |
  [ts]       load Program from tsconfig at head -> SymbolIndex, Edges, UnresolvedSites
  [tests]    detect test files/cases, add test nodes and test->symbol edges
@@ -102,18 +103,39 @@ coverage provider (for example reading LCOV) would implement `EvidenceProvider`;
  [report]   Report object -> graph.json, report.json, report.html, text summary
 ```
 
-### 5.1 Change to symbol mapping
+### 5.1 Snapshot and change to symbol mapping
 
-- `git diff --no-color --unified=0 <base> <head>` plus `--name-status -M` for renames.
-  Each hunk yields an old range and a new range.
-- A head symbol is *changed* if a new-range line lies inside its declaration span
-  (including body, excluding leading comments).
-- A change is **cosmetic** if every changed line inside the symbol is blank or comment-only,
-  decided with the TypeScript scanner on the head text. Cosmetic changes are reported but
-  do not propagate.
-- Lines outside any declaration (imports, top-level statements, constants) belong to the
-  module node `file:<path>`.
-- Deleted and renamed symbols are listed under `limitations` (head-only analysis).
+**Snapshot.** The TypeScript Program reads sources and `node_modules` from disk, so the tool
+analyzes the files on disk and says so (MVP_SPEC 3.7). `--head` is `WORKTREE` (default) or a
+ref resolving to the checked-out HEAD; a clean tree gives `kind: commit`, a dirty tree gives
+`kind: worktree-dirty` with counts and a visible banner. `--head` naming any other commit
+exits 3 (check it out first). A dirty tree with `--head HEAD` exits 3. `inputDigest` hashes
+the analyzed content after CRLF to LF normalization, so the same snapshot hashes the same
+on every OS.
+
+**Diff.** `mergeBaseSha = git merge-base <base> HEAD`. `git diff --no-color --unified=0 -M
+<mergeBaseSha>` compares the disk to the merge base for tracked files (staged and unstaged
+together). Untracked, non-ignored files from `git ls-files --others --exclude-standard`
+become whole-file additions. Each hunk has an old and a new range.
+
+**Mapping.** A head symbol is *changed* if a new-range line lies inside its declaration span
+(body included, leading comments excluded). A pure-deletion hunk (new length 0) attaches to
+the symbol containing the line after the deletion point, or the module. Lines outside any
+declaration belong to the module node `file:<path>`.
+
+**Cosmetic.** A changed symbol is cosmetic only if every added line is blank or comment-only
+in the head file and every removed line is blank or comment-only in the base file. "Comment
+only" comes from the TypeScript scanner run over the whole file, so lines inside block
+comments are classified correctly. Reformatting code tokens is not cosmetic (conservative).
+Cosmetic changes are reported and do not propagate.
+
+**Unmapped.** Changed files outside the Program (`package.json`, lockfiles, `tsconfig*.json`,
+other JSON, SQL, env files, submodules) go to `unmappedChanges` with a reason. Changes to
+`tsconfig*.json`, `package.json` or a lockfile add the limitation `build-config-changed`.
+Nothing is dropped silently.
+
+**Deleted and renamed symbols** are not traced (head-only analysis); they are listed under
+`limitations`.
 
 ### 5.2 Edge extraction (TypeScript adapter)
 
@@ -126,11 +148,11 @@ declarations.
 | `f(...)`, `obj.m(...)`, `new C(...)` resolving to exactly one declaration | `calls` | Confirmed. |
 | Identifier referring to a function/class/variable used as a value (callback, assigned, returned, put in object) | `references` | Strongly Supported. |
 | Type annotation, generic argument, `extends`/`implements` clause naming a declared type | `references_type` | Strongly Supported. `extends` of a class also gives `extends`. |
-| Class/object member implementing an interface member or overriding a base member | `implements_member` | Unknown in propagation direction (see 5.3). |
+| Class/object member implementing an interface member or overriding a base member | `implements_member` | Traversed along its stored direction with hop level Unknown (see 5.3 and 5.5). |
 | `import { x } from "./m"` | `imports` (file to file) | Used for module-level change propagation and test detection. |
 | Declaration contained in a file | `declares` (file to symbol) | Structural; Confirmed. |
 
-An enclosing symbol is the nearest enclosing function, method, class or module scope; the
+Import and re-export specifiers are not references; aliases are followed with `getAliasedSymbol` to the original declaration. Overload signatures collapse into the implementation symbol. An enclosing symbol is the nearest enclosing top-level declaration or member (anonymous functions and inner functions are attributed to it), or the module scope; the
 edge goes from that enclosing symbol to the callee or referenced symbol.
 
 ### 5.3 Unresolved sites (the Unknown mechanism)
@@ -172,29 +194,49 @@ token lookup is `di-resolution`.
 - Relations (`tests` edges): from the test node to symbols called inside its callback body
   (Confirmed when resolved), and to symbols of modules the file imports (Potential, when
   no resolved call exists).
-- Mocks: `jest.mock(...)`, `vi.mock(...)`, `mock.module(...)` of a module that sits on the
-  path downgrade the test edge to Potential with reason `mocked-module`, because the real
-  code may not run in that test.
+- Mocks: `jest.mock(...)`, `vi.mock(...)`, `mock.module(...)` with a path resolving to a
+  project file mark that module as mocked **for that test file**. Any test path that passes
+  through a symbol of a mocked module, or whose changed symbol lives in one, is capped at
+  Potential with reason `mocked-module`, because the real code may not run in that test.
+  The cap is per test and is applied by re-running the search for tests that have mocks.
 
 ### 5.5 Impact propagation
 
-For each changed (non-cosmetic) symbol `c`:
+**Direction is defined per edge type, never inferred.** The graph stores dependencies
+("from depends on to"). MVP_SPEC 3.2.1 gives the flow table. In short: `calls`, `references`,
+`references_type`, `extends`, `imports` (module-level changes only), `entrypoint` and `tests`
+are traversed **against** the stored direction; `implements_member` is traversed **along** it
+(implementation to declared member) with hop level Unknown; `declares` and `step_of` are not
+traversed. Nothing flows from a declaration to its implementations or between siblings.
 
-1. Reverse breadth-first search over `calls`, `references`, `references_type`, `extends`
-   and `implements_member` edges (callee to caller direction), recording every simple
-   path and its length.
-2. Module-level changes also follow reversed `imports` edges, and every edge from such a
-   propagation is capped at **Potential** (module initialization effects are not call
-   relationships).
-3. A path that reaches a journey step entrypoint `e` is recorded as a candidate
-   `(c, e, path)`.
-4. Search depth is bounded by a configurable limit (default to be chosen after benchmark;
-   paths cut by the bound are reported as `truncated`, never silently dropped).
-5. For each journey step, the analyzer also counts unresolved sites whose enclosing symbol
-   is forward-reachable from the step entrypoint (bounded depth). This is reported as the
-   step's *completeness* and is never turned into an impact claim.
+**Algorithm (per changed, non-cosmetic symbol).**
 
-See MVP_SPEC.md section 4 for the exact confidence rules.
+1. Build the flow graph: each stored edge yields one directed flow edge with a hop level.
+2. Run a widest-path search: label the changed symbol (confirmed, distance 0); repeatedly
+   finalize the best unfinalized node ordered by (stronger level, smaller distance, smaller
+   node id); relax outgoing flow edges with candidate level = weaker of node level and hop
+   level, distance + 1; ties broken by the lexicographic sequence of flow-edge ids.
+   Extension never improves a label, so the ordering is monotone, cycles are safe, and the
+   result is deterministic. There is no path enumeration.
+3. The result per (changed symbol, journey step) is the best path. Reaching a step
+   entrypoint symbol continues across the `entrypoint` flow edge to the step node.
+4. `analysis.maxDepth` bounds expansion; any cut sets `truncated: true`, never silently.
+5. Module-level changes also flow against `imports` edges, capped at Potential.
+6. Tests are reached by the same search through `tests` edges. For tests whose file mocks
+   modules, the search is re-run for that test with hops into mocked symbols capped.
+7. `exercisesStep(T, S)` runs the search from S's entrypoint and checks that T is reached
+   at confirmed or strongly_supported.
+8. For each step the analyzer counts unresolved sites forward-reachable from its entrypoint
+   (bounded depth). This is the step's *completeness*; it is reported, never turned into an
+   impact claim.
+
+**Test and journey linking** follows MVP_SPEC 5: Test, changed symbol, Step, Journey, each
+link evidenced; only links at confirmed, strongly_supported or potential count for ranking;
+journey criticality is a declared value reached only through such a link.
+
+**Known gaps (declared as limitations):** interface or abstract declaration changes do not
+propagate to implementations; object-literal implementations of interfaces are not linked;
+deleted and renamed symbols are not traced.
 
 ## 6. Determinism rules
 
@@ -202,10 +244,14 @@ See MVP_SPEC.md section 4 for the exact confidence rules.
 - All collections are sorted by id before serialization (UTF-16 code unit order, locale
   independent).
 - Paths are repo-relative, POSIX separators, on every OS.
-- No timestamps, hostnames, absolute paths or usernames in outputs. Tool and schema versions
-  and the resolved commit SHAs are included.
+- No timestamps, hostnames, absolute paths or usernames in outputs. Tool, schema and
+  TypeScript versions, the resolved commit SHAs and the snapshot `inputDigest` are included.
+- Line endings are normalized to LF before hashing and before taking excerpts, so Windows
+  and Linux checkouts of the same content agree.
+- The precise claim: same `inputDigest`, `dependencyFingerprint`, `mergeBaseSha`, arguments,
+  tool version and TypeScript version give byte-identical `graph.json` and `report.json`.
 - JSON is written with two-space indent and a trailing newline, keys in a fixed order.
-- A test (AC-12) runs the analysis twice, and on both Linux and Windows CI, comparing bytes.
+- Tests AC-12 and AC-22 run the analysis twice and across Linux, macOS and Windows CI, comparing bytes.
 
 ## 7. Error handling
 
