@@ -56,7 +56,8 @@ function staticallyBound(d: ts.Declaration): boolean {
     const isConst = ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Const) !== 0;
     return isConst && isFnLike(d.initializer);
   }
-  if (ts.isPropertyDeclaration(d)) return isFnLike(d.initializer);
+  // A mutable property can be reassigned, so its target is a runtime value. Only `readonly` with a function initializer is bound.
+  if (ts.isPropertyDeclaration(d)) return hasModifier(d, ts.SyntaxKind.ReadonlyKeyword) && isFnLike(d.initializer);
   return false;
 }
 
@@ -256,6 +257,19 @@ class Extractor {
     this.onModuleSpecifier(spec);
   }
 
+  /** `require("./x")`: resolved with the compiler's module resolution; a failure is an explicit unresolved site. */
+  private onRequire(spec: ts.StringLiteralLike, enclosing: string, call: ts.Node): void {
+    const sf = this.pf.sourceFile;
+    const r = ts.resolveModuleName(spec.text, sf.fileName, this.project.program.getCompilerOptions(), ts.sys).resolvedModule;
+    if (!r) { this.site("unresolved-symbol", enclosing, spec, call); return; }
+    const target = this.project.program.getSourceFile(r.resolvedFileName);
+    const tf = target ? this.fileOfSf.get(target) : undefined;
+    if (!tf || tf.path === this.pf.path) return; // outside the project: external, no edge
+    this.addEdge("imports", `file:${this.pf.path}`, `file:${tf.path}`, spec, "potential", "module-level-change",
+      this.evidence("import", spec.getStart(sf), spec.getEnd(), "require() with a literal path resolved to a project file"),
+      "ts.resolveModuleName");
+  }
+
   private onModuleSpecifier(spec: ts.Expression): void {
     if (!ts.isStringLiteralLike(spec)) return;
     const ms = this.checker.getSymbolAtLocation(spec);
@@ -355,10 +369,12 @@ class Extractor {
     const ids = [...t.ids.entries()].filter(([id]) => id !== enclosing);
     if (ids.length === 0) return;
     const ambiguous = ids.length > 1;
-    for (const [to] of ids) {
+    for (const [to, v] of ids) {
       this.addEdge("references", enclosing, to, node, ambiguous ? "unknown" : "strongly_supported",
-        ambiguous ? "ambiguous-target" : "value-reference",
-        this.evidence("reference", node.getStart(this.pf.sourceFile), node.getEnd()), "TypeChecker.getSymbolAtLocation");
+        ambiguous ? "ambiguous-target" : v.viaContainer ? "owner-symbol-attribution" : "value-reference",
+        this.evidence("reference", node.getStart(this.pf.sourceFile), node.getEnd(),
+          v.viaContainer ? `owner-symbol attribution: the member is declared inside ${to}; this edge is to that symbol, not to the exact member` : undefined),
+        "TypeChecker.getSymbolAtLocation");
     }
   }
 
@@ -384,8 +400,9 @@ class Extractor {
     }
     if (ts.isIdentifier(callee) && callee.text === "require" && !isNew) {
       const arg = node.arguments?.[0];
-      if (!arg || !ts.isStringLiteralLike(arg)) { this.consumed.add(callee); this.site("dynamic-import", enclosing, callee, node); }
-      else this.consumed.add(callee);
+      this.consumed.add(callee);
+      if (!arg || !ts.isStringLiteralLike(arg)) this.site("dynamic-import", enclosing, callee, node);
+      else this.onRequire(arg, enclosing, node);
       return;
     }
     if (ts.isIdentifier(callee) && (callee.text === "eval" || callee.text === "Function")) {
@@ -446,10 +463,10 @@ class Extractor {
     else if (entries[0]![1].declared) this.b.callSites.declaredMember++;
     else this.b.callSites.resolved++;
     for (const [to, v] of entries) {
-      const note = v.viaContainer ? `callee is declared inside ${to}; attributed to that symbol`
+      const note = v.viaContainer ? `owner-symbol attribution: the callee is declared inside ${to}; this edge is to that symbol, not to the exact method`
         : v.declared ? "declared member of an interface or abstract class; the implementation that runs is not determined" : undefined;
       this.addEdge("calls", enclosing, to, nameNode, ambiguous ? "unknown" : "confirmed",
-        ambiguous ? "ambiguous-target" : "resolved-single-declaration",
+        ambiguous ? "ambiguous-target" : v.viaContainer ? "owner-symbol-attribution" : "resolved-single-declaration",
         this.evidence("call-site", node.getStart(sf), node.getEnd(), note), "TypeChecker.getSymbolAtLocation");
     }
   }

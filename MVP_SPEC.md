@@ -328,8 +328,10 @@ The id is `u:<reason>:<file>@<line>:<col>`; the location is the callee identifie
 |---|---|
 | `computed-member-call` | `obj[expr](...)` where `expr` is not a string literal. |
 | `any-typed-call` | Callee, or the receiver of a member call, has type `any` or `unknown`. |
-| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property or interface property signature without a function initializer: the target is a runtime value. Calls of `const` functions and of properties initialized with a function are ordinary `calls`. |
+| `dynamic-callee` | The callee resolves to a parameter, a `let`/`var` variable, a destructured binding, or a function-typed property or interface property signature, unless the property is `readonly` and initialized with a function: a mutable property can be reassigned, so its target is a runtime value. Calls of `const` functions and of `readonly` function-initialized properties are ordinary `calls`. |
 | `dynamic-import` | `import(expr)` or `require(expr)` with a non-literal argument. |
+
+A literal `require("./x")` is resolved like a static import (an `imports` edge when it resolves to a project file; no edge or site when it resolves outside the project). If it does not resolve, it is an `unresolved-symbol` site located at the path literal, so it is never dropped silently.
 | `eval-like` | `eval(...)`, `new Function(...)`, `Function(...)`. |
 | `unresolved-symbol` | The checker returns no symbol for an identifier callee, or for a member call whose receiver is not `any`. |
 
@@ -425,6 +427,7 @@ Four levels, strongest to weakest: `confirmed`, `strongly_supported`, `potential
 |---|---|---|
 | Call or `new` resolved to exactly one declaration | confirmed | `resolved-single-declaration` |
 | Journey entrypoint resolved to one declared symbol | confirmed | `declared-and-resolved` |
+| Call or reference to a member declared inside an object literal or nested function, attributed to the enclosing indexed symbol | confirmed for calls, strongly_supported for references | `owner-symbol-attribution` (the edge is to the owner symbol, not to the exact member; the evidence note says so) |
 | Function, class or variable used as a value, one declaration | strongly_supported | `value-reference` |
 | Declared type used in annotation, generic argument or `extends` | strongly_supported | `type-reference` |
 | Flow through `imports` or `declares` out of a module node | potential | `module-level-change` |
@@ -738,7 +741,7 @@ Message form: `error[J007] .impactgraph/journeys/checkout.yml:9: entrypoint "Pay
                                    "impactLevel": "confirmed", "impactEdges": [ "e:calls:..." ] } ] } ],
   "limitations": [ "deleted-and-renamed-symbols-not-traced", "coverage-not-provided", "history-not-used",
                    "interface-change-not-propagated-to-implementations",
-                   "object-literal-implementations-not-linked", "single-tsconfig" ],
+                   "object-literal-implementations-not-linked", "object-literal-method-attribution", "single-tsconfig" ],
   "graph": "graph.json"
 }
 ```

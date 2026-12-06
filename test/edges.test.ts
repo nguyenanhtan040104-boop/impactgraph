@@ -75,7 +75,7 @@ test("AC-27: an edge id equals the id recomputed from its type, endpoints and pr
         const word = /^[A-Za-z_$][\w$]*/.exec(textAt(a.root, file!, { start: { line: Number(line), col: Number(col) }, end: { line: Number(line), col: Number(col) + 64 } }))?.[0];
         const simple = e.to.slice(e.to.indexOf("#") + 1).replace(/~\d+$/, "").split(".").pop()!;
         if (simple !== "constructor" && !e.to.startsWith("file:")) {
-          const container = e.evidence[0]!.note?.includes("attributed");
+          const container = e.reason === "owner-symbol-attribution";
           if (!container) assert.equal(word, simple, `${e.id}: the primary location is the callee or referenced name`);
         }
       }

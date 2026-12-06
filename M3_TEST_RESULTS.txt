@@ -1,0 +1,221 @@
+v22.20.0
+Version 6.0.3
+platform: windows (local only; CI not run)
+# Subtest: --version prints the package version
+ok 1 - --version prints the package version
+# Subtest: unknown command exits 2 with a message
+ok 2 - unknown command exits 2 with a message
+# Subtest: runs on Node 22 or newer
+ok 3 - runs on Node 22 or newer
+# Subtest: AC-14: every edge, site and node has evidence or provenance, and each excerpt equals the source at its range
+ok 4 - AC-14: every edge, site and node has evidence or provenance, and each excerpt equals the source at its range
+# Subtest: AC-27: an edge id equals the id recomputed from its type, endpoints and primary location, and the location is the right token
+ok 5 - AC-27: an edge id equals the id recomputed from its type, endpoints and primary location, and the location is the right token
+# Subtest: AC-27: 25 shuffle seeds give byte-identical graphs on fixtures/shop and every flow fixture
+ok 6 - AC-27: 25 shuffle seeds give byte-identical graphs on fixtures/shop and every flow fixture
+# Subtest: AC-27: two extractions of one relationship are one edge with merged evidence; conflicting levels are rejected
+ok 7 - AC-27: two extractions of one relationship are one edge with merged evidence; conflicting levels are rejected
+# Subtest: AC-12 (graph part): a CRLF checkout of the same tree gives a byte-identical graph
+ok 8 - AC-12 (graph part): a CRLF checkout of the same tree gives a byte-identical graph
+# Subtest: AC-20: any-typed, eval, new Function, computed, dynamic callee, dynamic import and unresolved symbol are sites, not edges
+ok 9 - AC-20: any-typed, eval, new Function, computed, dynamic callee, dynamic import and unresolved symbol are sites, not edges
+# Subtest: call-site statistics classify every call exactly once
+ok 10 - call-site statistics classify every call exactly once
+# Subtest: graph.json shape: sorted nodes, a module node per file, declares edges, sorted keys, LF only
+ok 11 - graph.json shape: sorted nodes, a module node per file, declares edges, sorted keys, LF only
+# Subtest: AC-23: flow direction and hop level per edge type
+ok 12 - AC-23: flow direction and hop level per edge type
+# Subtest: AC-23: imports flow only from a module node, so a symbol change cannot cross an import
+ok 13 - AC-23: imports flow only from a module node, so a symbol change cannot cross an import
+# Subtest: AC-25(a) diamond: a confirmed path and an unknown path reach the same step; the step is confirmed
+ok 14 - AC-25(a) diamond: a confirmed path and an unknown path reach the same step; the step is confirmed
+# Subtest: AC-25(b) bottleneck distance: X is strongly_supported at distance 2, not 4
+ok 15 - AC-25(b) bottleneck distance: X is strongly_supported at distance 2, not 4
+# Subtest: AC-25(c) cycles terminate and the result does not depend on edge order
+ok 16 - AC-25(c) cycles terminate and the result does not depend on edge order
+# Subtest: AC-25(d) brute force: 6000 random graphs, engine equals exhaustive simple-path enumeration
+ok 17 - AC-25(d) brute force: 6000 random graphs, engine equals exhaustive simple-path enumeration
+# Subtest: AC-26 fixtures/depth: truncation keeps the global level and distance, never no-evidence
+ok 18 - AC-26 fixtures/depth: truncation keeps the global level and distance, never no-evidence
+# Subtest: diffAgainst parses real git output: hunks, add, delete, rename, spaces, binary, pure deletion
+ok 19 - diffAgainst parses real git output: hunks, add, delete, rename, spaces, binary, pure deletion
+# Subtest: parseUnifiedDiff handles quoted paths
+ok 20 - parseUnifiedDiff handles quoted paths
+# Subtest: untracked files become whole-file additions; ignored files are absent
+ok 21 - untracked files become whole-file additions; ignored files are absent
+# Subtest: clean tree: kind commit, for WORKTREE, HEAD and the HEAD sha alike
+ok 22 - clean tree: kind commit, for WORKTREE, HEAD and the HEAD sha alike
+# Subtest: unstaged edit: worktree-dirty with counts
+ok 23 - unstaged edit: worktree-dirty with counts
+# Subtest: staged edit: still worktree-dirty, staged counted
+ok 24 - staged edit: still worktree-dirty, staged counted
+# Subtest: staged then changed again on disk: index-differs-from-disk warning
+ok 25 - staged then changed again on disk: index-differs-from-disk warning
+# Subtest: untracked file counts; ignored untracked file does not
+ok 26 - untracked file counts; ignored untracked file does not
+# Subtest: deleted and renamed tracked files are counted
+ok 27 - deleted and renamed tracked files are counted
+# Subtest: --head HEAD on a dirty tree fails with DIRTY_HEAD_COMMIT
+ok 28 - --head HEAD on a dirty tree fails with DIRTY_HEAD_COMMIT
+# Subtest: --head naming another commit fails with HEAD_UNSUPPORTED
+ok 29 - --head naming another commit fails with HEAD_UNSUPPORTED
+# Subtest: readStatus never reports ignored files and parses rename pairs
+ok 30 - readStatus never reports ignored files and parses rename pairs
+# Subtest: invalid base ref: GIT_REF with exit code 3
+ok 31 - invalid base ref: GIT_REF with exit code 3
+# Subtest: unrelated histories: GIT_NO_MERGE_BASE
+ok 32 - unrelated histories: GIT_NO_MERGE_BASE
+# Subtest: shallow clone lacking the base: GIT_SHALLOW with a fetch hint
+ok 33 - shallow clone lacking the base: GIT_SHALLOW with a fetch hint
+# Subtest: not a git repository: NOT_A_REPO
+ok 34 - not a git repository: NOT_A_REPO
+# Subtest: classifyFile and unmappedChanges list every non-TypeScript change with a reason
+ok 35 - classifyFile and unmappedChanges list every non-TypeScript change with a reason
+# Subtest: computeInputDigest: CRLF and LF agree, content and path matter, order does not
+ok 36 - computeInputDigest: CRLF and LF agree, content and path matter, order does not
+# Subtest: propagation to a journey step: calls-direct
+ok 37 - propagation to a journey step: calls-direct
+# Subtest: propagation to a journey step: calls-callee-not-caller
+ok 38 - propagation to a journey step: calls-callee-not-caller
+# Subtest: propagation to a journey step: calls-recursion
+ok 39 - propagation to a journey step: calls-recursion
+# Subtest: propagation to a journey step: calls-cycle
+ok 40 - propagation to a journey step: calls-cycle
+# Subtest: propagation to a journey step: references-callback
+ok 41 - propagation to a journey step: references-callback
+# Subtest: propagation to a journey step: references-callback-invoker
+ok 42 - propagation to a journey step: references-callback-invoker
+# Subtest: propagation to a journey step: references-import-specifier
+ok 43 - propagation to a journey step: references-import-specifier
+# Subtest: propagation to a journey step: types-signature
+ok 44 - propagation to a journey step: types-signature
+# Subtest: propagation to a journey step: types-implements-clause
+ok 45 - propagation to a journey step: types-implements-clause
+# Subtest: propagation to a journey step: extends-base-change
+ok 46 - propagation to a journey step: extends-base-change
+# Subtest: propagation to a journey step: extends-derived-change
+ok 47 - propagation to a journey step: extends-derived-change
+# Subtest: propagation to a journey step: dispatch-none
+ok 48 - propagation to a journey step: dispatch-none
+# Subtest: propagation to a journey step: dispatch-single
+ok 49 - propagation to a journey step: dispatch-single
+# Subtest: propagation to a journey step: dispatch-multiple
+ok 50 - propagation to a journey step: dispatch-multiple
+# Subtest: propagation to a journey step: dispatch-override
+ok 51 - propagation to a journey step: dispatch-override
+# Subtest: propagation to a journey step: dispatch-sibling
+ok 52 - propagation to a journey step: dispatch-sibling
+# Subtest: propagation to a journey step: dispatch-declared
+ok 53 - propagation to a journey step: dispatch-declared
+# Subtest: propagation to a journey step: ambiguous-union
+ok 54 - propagation to a journey step: ambiguous-union
+# Subtest: propagation to a journey step: imports-module-change
+ok 55 - propagation to a journey step: imports-module-change
+# Subtest: propagation to a journey step: imports-unused
+ok 56 - propagation to a journey step: imports-unused
+# Subtest: propagation to a journey step: imports-type-only
+ok 57 - propagation to a journey step: imports-type-only
+# Subtest: propagation to a journey step: imports-barrel
+ok 58 - propagation to a journey step: imports-barrel
+# Subtest: propagation to a journey step: module-level-own-symbols
+ok 59 - propagation to a journey step: module-level-own-symbols
+# Subtest: propagation to a journey step: module-level-isolated
+ok 60 - propagation to a journey step: module-level-isolated
+# Subtest: propagation to a journey step: top-level-call
+ok 61 - propagation to a journey step: top-level-call
+# Subtest: dispatch policy: known implementations are 0, 1 and 2 and the hop is unknown in every case
+ok 62 - dispatch policy: known implementations are 0, 1 and 2 and the hop is unknown in every case
+# Subtest: ambiguous union receiver: one unknown edge per candidate
+ok 63 - ambiguous union receiver: one unknown edge per candidate
+# Subtest: type-only imports and imports of non-project modules create no imports edge
+ok 64 - type-only imports and imports of non-project modules create no imports edge
+# Subtest: a module-level change in a barrel reaches importers only at potential, never stronger (AC-28)
+ok 65 - a module-level change in a barrel reaches importers only at potential, never stronger (AC-28)
+# Subtest: AC-03 engine: PaymentService.charge changes reach process_payment at distance 0 and nothing else
+ok 66 - AC-03 engine: PaymentService.charge changes reach process_payment at distance 0 and nothing else
+# Subtest: AC-04 engine: roundCurrency reaches calculate_total, confirmed at distance 1, evidence at the call site
+ok 67 - AC-04 engine: roundCurrency reaches calculate_total, confirmed at distance 1, evidence at the call site
+# Subtest: AC-05 engine: StripeGateway.charge reaches process_payment only as unknown through dynamic dispatch
+ok 68 - AC-05 engine: StripeGateway.charge reaches process_payment only as unknown through dynamic dispatch
+# Subtest: AC-05b engine: a changed declaration reaches its callers, never its implementations or siblings
+ok 69 - AC-05b engine: a changed declaration reaches its callers, never its implementations or siblings
+# Subtest: AC-06 engine: editing the function registered through registry.set gives no path to confirm_order, with its sites listed
+ok 70 - AC-06 engine: editing the function registered through registry.set gives no path to confirm_order, with its sites listed
+# Subtest: AC-07 engine: a function passed to onConfirm reaches the registering symbol as strongly_supported value-reference
+ok 71 - AC-07 engine: a function passed to onConfirm reaches the registering symbol as strongly_supported value-reference
+# Subtest: AC-08 engine: CartItem change reaches signatures that name it as strongly_supported type-reference
+ok 72 - AC-08 engine: CartItem change reaches signatures that name it as strongly_supported type-reference
+# Subtest: AC-30: a site reached by three paths counts once; shared sites are a union, not a sum
+ok 73 - AC-30: a site reached by three paths counts once; shared sites are a union, not a sum
+# Subtest: AC-30: zero sites is reported as zero with the reachable count, and the not-full-analysis note exists
+ok 74 - AC-30: zero sites is reported as zero with the reachable count, and the not-full-analysis note exists
+# Subtest: AC-30: the symbol limit sets truncated and the count becomes a lower bound; depth never limits it
+ok 75 - AC-30: the symbol limit sets truncated and the count becomes a lower bound; depth never limits it
+# Subtest: body edit of PaymentService.charge changes exactly that symbol
+ok 76 - body edit of PaymentService.charge changes exactly that symbol
+# Subtest: body edit of roundCurrency changes exactly that function
+ok 77 - body edit of roundCurrency changes exactly that function
+# Subtest: edits in two members of one file give two symbols
+ok 78 - edits in two members of one file give two symbols
+# Subtest: the result is the same when the edit is committed, staged or unstaged
+ok 79 - the result is the same when the edit is committed, staged or unstaged
+# Subtest: CRLF files map to the same symbols
+ok 80 - CRLF files map to the same symbols
+# Subtest: cosmetic: comment, blank line and block comment added inside a method
+ok 81 - cosmetic: comment, blank line and block comment added inside a method
+# Subtest: cosmetic: changing or removing an existing comment
+ok 82 - cosmetic: changing or removing an existing comment
+# Subtest: cosmetic: a JSDoc comment above a member belongs to the class, not the member
+ok 83 - cosmetic: a JSDoc comment above a member belongs to the class, not the member
+# Subtest: not cosmetic: removing a code line, reindenting, trailing comment, comment plus code
+ok 84 - not cosmetic: removing a code line, reindenting, trailing comment, comment plus code
+# Subtest: deleting a whole member marks the class, not a neighbour
+ok 85 - deleting a whole member marks the class, not a neighbour
+# Subtest: interface member changes mark the member and the parent (AC-08 changed-symbol part)
+ok 86 - interface member changes mark the member and the parent (AC-08 changed-symbol part)
+# Subtest: a comment between interface members is cosmetic and marks only the interface
+ok 87 - a comment between interface members is cosmetic and marks only the interface
+# Subtest: changes outside any symbol are module changes
+ok 88 - changes outside any symbol are module changes
+# Subtest: test files: a change to top-level test code is a module change
+ok 89 - test files: a change to top-level test code is a module change
+# Subtest: an untracked new file changes all of its symbols and its module
+ok 90 - an untracked new file changes all of its symbols and its module
+# Subtest: pure rename: no symbol changes, rename recorded
+ok 91 - pure rename: no symbol changes, rename recorded
+# Subtest: deleted TypeScript files are listed, not silently dropped
+ok 92 - deleted TypeScript files are listed, not silently dropped
+# Subtest: a changed TypeScript file that the tsconfig does not load is reported as notInProgram
+ok 93 - a changed TypeScript file that the tsconfig does not load is reported as notInProgram
+# Subtest: no changes: empty change set
+ok 94 - no changes: empty change set
+# Subtest: fixtures/shop: exact symbol ids for representative files
+ok 95 - fixtures/shop: exact symbol ids for representative files
+# Subtest: fixtures/shop: a symbol range matches the declaration exactly
+ok 96 - fixtures/shop: a symbol range matches the declaration exactly
+# Subtest: fixtures/shop: invariants (unique sorted ids, POSIX relative paths, roles, no externals)
+ok 97 - fixtures/shop: invariants (unique sorted ids, POSIX relative paths, roles, no externals)
+# Subtest: edge cases: overloads collapse, merged interfaces get ~2, static and instance names, accessors, namespaces, destructuring
+ok 98 - edge cases: overloads collapse, merged interfaces get ~2, static and instance names, accessors, namespaces, destructuring
+# Subtest: default exports are named `default`
+ok 99 - default exports are named `default`
+# Subtest: loadProject reports tsconfig problems as TSCONFIG errors
+ok 100 - loadProject reports tsconfig problems as TSCONFIG errors
+# Subtest: test file roles follow configurable patterns
+ok 101 - test file roles follow configurable patterns
+# Subtest: codeLines: comments and blanks are trivia, strings and templates are code
+ok 102 - codeLines: comments and blanks are trivia, strings and templates are code
+# Subtest: codeLines treats JSDoc blocks as comments
+ok 103 - codeLines treats JSDoc blocks as comments
+# Subtest: codeLines handles JSX text containing an apostrophe
+ok 104 - codeLines handles JSX text containing an apostrophe
+# Subtest: cpSync of the fixture keeps it loadable from a copy (location independent)
+ok 105 - cpSync of the fixture keeps it loadable from a copy (location independent)
+# tests 105
+# suites 0
+# pass 105
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18734.4008
