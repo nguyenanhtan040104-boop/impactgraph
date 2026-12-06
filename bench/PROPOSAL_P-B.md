@@ -1,6 +1,6 @@
 # P-B pre-registration: calls through stable `const` aliases (PROPOSAL ONLY, implementation NOT approved)
 
-Status: owner approved pre-registration and this proposal on 2026-12-06; implementation, threshold changes and M4 are not approved. Nothing in this document has been implemented or run on the analyzer. The only measurements are read-only: an audit of the alias declarations and an in-memory simulation (section 6). Baseline (`97a1aef`, `7338c24`) and P-A revised (`86c9ab5`, `bench/results-r2`) artifacts are untouched. The independent review of the baseline G1a-4 and G1a-5 samples is still outstanding and must not be replaced by revised samples.
+Status: owner approved pre-registration and this proposal on 2026-12-06 and decided **Q1 = wider reading (83 aliases, 395 call sites); Q2 to Q4 stay as proposed** (section 4); implementation, threshold changes and M4 are not approved. Nothing in this document has been implemented or run on the analyzer. The only measurements are read-only: an audit of the alias declarations and an in-memory simulation (section 6). Baseline (`97a1aef`, `7338c24`) and P-A revised (`86c9ab5`, `bench/results-r2`) artifacts are untouched. The independent review of the baseline G1a-4 and G1a-5 samples is still outstanding and must not be replaced by revised samples.
 
 Evidence files: `bench/results/<repo>/audit-alias-declarations.{json,csv}`, `simulation-alias-impact.json`, `analysis-alias-cases.json`; scripts `audit-alias-declarations.mjs`, `simulate-alias-impact.mjs`, `analyze-alias-cases.mjs`. Hashes in `SHA256SUMS.diagnosis`.
 
@@ -41,7 +41,10 @@ Graph semantics:
 
 mikro-orm: 1 alias declaration, 1 call site (`equalsFn = equals`, `packages/core/src/utils/Utils.ts:282`), qualifies. P-B is a fp-ts-style concern.
 
-## 4. Questions the owner must decide before implementation
+## 4. Owner decisions
+**Decided: Q1 wider reading** (owner, 2026-12-06): the end point is a project function, meaning a function declaration or a `const` bound to a function expression with a declaration the checker names; no inference through `any`, casts or conditional expressions; chain limit 3; no re-export hops in this version; edge to the alias symbol; `strongly_supported`, never `confirmed`. The strict reading (11 aliases, 50 call sites) is reported as a sub-view for comparison and is not the scope. **Q2 to Q4 stay as proposed below** until the audit has been reviewed. P-B is still pre-registered only; implementation is not approved and waits for the independent review of the 83 qualifying declarations.
+
+Original questions:
 - **Q1. What counts as the end point.** The owner wrote "a single function declaration in the project". Read strictly, only 11 aliases and 50 call sites (0.99% of N) qualify. Read as "a project function" (a function declaration, or a `const` bound to a function expression, the same set the analyzer already treats as statically bound), 83 aliases and 395 call sites (7.83% of N) qualify. The 8-fold difference makes this the main scope decision. Recommended: the wider reading, because the analyzer already calls both statically bound, with the strict reading available as a sub-report.
 - **Q2. Overload sets.** 4 aliases end in one symbol with several function declarations (overload signatures plus implementation). Recommended: allowed, since the symbol is one function.
 - **Q3. Import bindings.** Is a plain `import { x }` hop "clearly determined"? Recommended: yes; re-export hops stay excluded.
@@ -103,7 +106,8 @@ Negative (stays `dynamic-callee`, no calls edge, no new impact path):
   4. **Call-site sample (independent):** 50 alias-bound call sites drawn with seed 20261208 by the same sorted-key seeded procedure: at least 49 correct and zero fabricated.
   5. **Impact path on the real extractor output:** for every (final target, caller) pair of a qualifying alias, the real engine gives level `strongly_supported` or better with a path that contains the alias symbol (pairs already reached at the same or a higher level through another path are reported separately). For the excluded alias, no path through it.
   6. **No leakage:** a control set of 200 seeded unrelated (changed function, step) pairs has an identical result in r2 and r3.
-  7. **Metrics:** gate view and supplementary view printed side by side as in section 5; gate numbers equal r2.
+  7. **Metrics:** gate view and supplementary view printed side by side as in section 5; gate numbers equal r2. The strict sub-view (final target is a function declaration only: 11 aliases, 50 call sites on the audited baseline) is printed as well, as a comparison, not as the scope.
+  8. **Path correctness is judged separately from classification (independent):** classifying 395 call sites correctly does not make 395 impact paths correct. A non-author reviewer judges 50 (final function, caller) impact paths drawn with seed 20261209 from the real r3 output (same sorted-key seeded procedure). For each: the caller really calls the alias, the alias really is bound to that function, and the printed path explains that dependence. Pass: at least 49 of 50 correct, zero fabricated and zero wrong-target. Condition 5 (the engine produces the path) and this condition (the path is true) are both required.
 - Passing these says the alias rule is correct and the path works on two repositories. It does not satisfy G1a-1 or G1a-3 for fp-ts, does not replace G1b, and is not impact-accuracy evidence on a real application.
 
 ## 9. Risks
