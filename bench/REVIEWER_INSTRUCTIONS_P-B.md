@@ -13,3 +13,7 @@ For each row open `alias_declaration` (file:line). The row claims: this `const` 
 | `not-an-alias` | It is not a plain alias (wrapper, conditional, call result, cast, mutable, or not a function). |
 
 Rows whose `mechanical_rule_result` is `excluded` are listed so you can check that the exclusion is right: write `exclusion-correct` or `exclusion-wrong` plus a comment. Write a comment for every verdict other than `alias-points-at-target` and `exclusion-correct`. Do not be generous. The pre-registered pass condition is zero `wrong-target` and zero `not-an-alias` among rows that qualify (`bench/PROPOSAL_P-B.md` section 8).
+
+## Two points added after the owner's review
+1. This sheet judges only the link alias to target, independently of any call edge. A call that really goes to the alias proves nothing about what the alias is bound to. The full chain caller, alias, target function is judged later, separately, on the 50 impact paths (`bench/PROPOSAL_P-B.md` condition 8). Do not infer the alias verdict from how often the alias is called.
+2. Rows flagged `overload-set-of-N-function-declarations` end in one function symbol with several declarations (overload signatures plus implementation). Confirm explicitly in the comment that all listed declarations belong to the one function the alias is bound to; if they do not, the verdict is `wrong-target`.
