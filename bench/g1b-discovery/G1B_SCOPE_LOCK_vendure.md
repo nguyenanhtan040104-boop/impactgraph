@@ -203,6 +203,8 @@ If a step has fewer than 3 must-reach symbols after exclusions, it is reported w
 
 ### 6.5 Independence
 
+Coverage collection may use the existing e2e tests or a minimal coverage-only helper (for example the vitest setup hook of M-a). Such a helper must not invoke ImpactGraph, modify analyzer behavior, or introduce a separate benchmark driver; it must be documented and must preserve the pinned source scope. This matches IMPLEMENTATION_PLAN 4.2 and does not relax S11 or U12, which forbid any substitute for the official analyzer pipeline.
+
 Coverage and must-reach lists are produced before the analyzer runs on Vendure, by scripts that do not import ImpactGraph, and are committed with SHA-256.
 
 ## 7. Labeled changes and expected impact

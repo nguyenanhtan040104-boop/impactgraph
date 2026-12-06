@@ -104,8 +104,10 @@ than a plain file-level import graph?
   user-facing flows) with at least 3 journeys of at least 3 steps, declared by someone who
   knows the application.
 - For each step, at least 3 **must-reach** symbols (a reachability fact), found by running the step's scenario
-  (an existing test or a small driver) under function-level V8 coverage (for example with
-  `c8`) and mapping to source through source maps.
+  under function-level V8 coverage (for example with `c8`) and mapping to source through
+  source maps. Coverage collection may use an existing test or a minimal coverage-only helper.
+  Such a helper must not invoke ImpactGraph, modify analyzer behavior, or introduce a separate
+  benchmark driver. Any helper must be documented and must preserve the pinned source scope.
 - At least 30 labeled changes, committed with their content hash before the tool runs:
   at least 8 edits to leaf utilities, 6 to middle-layer services, 4 to interface
   implementations, 4 to types or interfaces, 4 cosmetic (comments or blanks only), 4
