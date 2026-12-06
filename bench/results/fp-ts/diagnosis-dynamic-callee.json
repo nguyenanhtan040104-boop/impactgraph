@@ -1,0 +1,186 @@
+{
+  "target": "fp-ts",
+  "baselineCallsitesSha256": "see SHA256SUMS",
+  "dynamicCalleeSites": 2280,
+  "unmatchedPositions": 0,
+  "groups": [
+    {
+      "group": "identifier-callee :: Variable const / initializer CallExpression",
+      "count": 578,
+      "examples": [
+        "src/Alternative.ts:129  const SF = f(S)",
+        "src/Applicative.ts:115  concat: f(M).concat,",
+        "src/Applicative.ts:311  ap: (fgab, fga) => pipe(fgab, _ap(fga))"
+      ]
+    },
+    {
+      "group": "member-callee :: PropertySignature in interface / function-type",
+      "count": 433,
+      "examples": [
+        "src/Alt.ts:104  return (startWith) => (as) => as.reduce((acc, a) => F.alt(acc, () => a), startWith)",
+        "src/Alternative.ts:102  return altAll_(F)(F.zero())",
+        "src/Alternative.ts:132  F.alt(SF.concat(first, second), () => F.alt(first, () => second)),"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Variable const / initializer PropertyAccessExpression",
+      "count": 310,
+      "examples": [
+        "src/Array.ts:264  isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:306  isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()",
+        "src/Array.ts:353  isNonEmpty(as) ? onNonEmpty(NEA.init(as), NEA.last(as)) : onEmpty()"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Parameter / FunctionType",
+      "count": 278,
+      "examples": [
+        "src/Array.ts:264  isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:306  isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()",
+        "src/Array.ts:353  isNonEmpty(as) ? onNonEmpty(NEA.init(as), NEA.last(as)) : onEmpty()"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Parameter / untyped",
+      "count": 261,
+      "examples": [
+        "src/Array.ts:1538  export const map: <A, B>(f: (a: A) => B) => (fa: Array<A>) => Array<B> = (f) => (fa) => fa.map((a) => f(a))",
+        "src/Array.ts:1630  fa.map((a, i) => f(i, a))",
+        "src/Array.ts:1680  filterMapWithIndex((_, a) => f(a))"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Parameter / TypeReference",
+      "count": 180,
+      "examples": [
+        "src/Array.ts:201  return (a) => (predicate(a) ? [a] : [])",
+        "src/Array.ts:264  isNonEmpty(as) ? onNonEmpty(as) : onEmpty()",
+        "src/Array.ts:306  isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Variable const / initializer Identifier",
+      "count": 69,
+      "examples": [
+        "src/Array.ts:1453  const _alt: Alt1<URI>['alt'] = (fa, that) => pipe(fa, alt(that))",
+        "src/Const.ts:116  ap: (fab, fa) => make(S.concat(fab, fa))",
+        "src/Const.ts:131  of: () => make(M.empty)"
+      ]
+    },
+    {
+      "group": "identifier-callee :: FunctionDeclaration",
+      "count": 34,
+      "examples": [
+        "src/Alternative.ts:102  return altAll_(F)(F.zero())",
+        "src/Either.ts:1803  getApplySemigroup_(getApplicativeValidation(SE))(SA)",
+        "src/Either.ts:1813  getApplicativeMonoid(getApplicativeValidation(SE))(MA)"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Variable const / initializer function-like",
+      "count": 27,
+      "examples": [
+        "src/Array.ts:669  const [init, rest] = splitAt(spanLeftIndex(as, predicate))(as)",
+        "src/Identity.ts:38  const _foldMap: Foldable1<URI>['foldMap'] = (M) => (fa, f) => pipe(fa, foldMap(M)(f))",
+        "src/NonEmptyArray.ts:219  const [f, s] = splitAt(-m)(as)"
+      ]
+    },
+    {
+      "group": "member-callee :: Variable const / initializer Identifier",
+      "count": 24,
+      "examples": [
+        "src/EitherT.ts:518  E.match(",
+        "src/EitherT.ts:557  return (onLeft, onRight) => (ma) => F.map(ma, E.match(onLeft, onRight))",
+        "src/EitherT.ts:596  return (onLeft, onRight) => (ma) => M.chain(ma, E.match(onLeft, onRight))"
+      ]
+    },
+    {
+      "group": "member-callee :: PropertySignature in interface / TypeReference",
+      "count": 19,
+      "examples": [
+        "src/Either.ts:415  : right(fab.right(fa.right)),",
+        "src/Either.ts:525  isLeft(fab) ? fab : isLeft(fa) ? fa : right(fab.right(fa.right))",
+        "src/Filterable.ts:325  return (predicate) => (fga) => F.map(fga, (ga) => G.filter(ga, predicate))"
+      ]
+    },
+    {
+      "group": "member-callee :: Variable const / initializer PropertyAccessExpression",
+      "count": 17,
+      "examples": [
+        "src/Array.ts:306  isNonEmpty(as) ? onNonEmpty(NEA.head(as), NEA.tail(as)) : onEmpty()",
+        "src/Array.ts:353  isNonEmpty(as) ? onNonEmpty(NEA.init(as), NEA.last(as)) : onEmpty()",
+        "src/Array.ts:1319  ? flatMap(NEA.head(input), (a) => go(pipe(scope, append(a)), NEA.tail(input)))"
+      ]
+    },
+    {
+      "group": "member-callee :: Variable const / initializer CallExpression",
+      "count": 13,
+      "examples": [
+        "src/IOEither.ts:1047  flatMap(acquire, (a) => I.flatMap(use(a), (e) => flatMap(release(a, e), () => I.of(e))))",
+        "src/StateReaderTaskEither.ts:86  export const left: <S, R, E, A = never>(e: E) => StateReaderTaskEither<S, R, E, A> = (e) => () => RTE.left(e)",
+        "src/StateReaderTaskEither.ts:101  return fromReaderTaskEither(RTE.rightTask(ma))"
+      ]
+    },
+    {
+      "group": "member-callee :: Variable const / initializer function-like",
+      "count": 8,
+      "examples": [
+        "src/Array.ts:160  export const makeBy = <A>(n: number, f: (i: number) => A): Array<A> => (n <= 0 ? [] : NEA.makeBy(f)(n))",
+        "src/Array.ts:1242  n >= 1 && isNonEmpty(as) ? NEA.splitAt(n)(as) : isEmpty(as) ? [copy(as), []] : [[], copy(as)]",
+        "src/Bounded.ts:37  export const clamp = <A>(B: Bounded<A>): ((a: A) => A) => O.clamp(B)(B.bottom, B.top)"
+      ]
+    },
+    {
+      "group": "member-callee :: FunctionDeclaration",
+      "count": 8,
+      "examples": [
+        "src/OptionT.ts:299  F.of(O.fromPredicate(predicate)(a))",
+        "src/Record.ts:427  return args.length === 1 ? RR.reduceWithIndex(args[0]) : RR.reduceWithIndex(S.Ord)(...args)",
+        "src/Record.ts:463  return 'compare' in O ? RR.foldMapWithIndex(O) : RR.foldMapWithIndex(S.Ord)(O)"
+      ]
+    },
+    {
+      "group": "identifier-callee :: BindingElement",
+      "count": 7,
+      "examples": [
+        "src/State.ts:87  return [f(a), s3]",
+        "src/StateT.ts:110  return (fa) => (fab) => (s) => M.chain(fab(s), ([f, s]) => M.map(fa(s), ([a, s]) => [f(a), s]))",
+        "src/Task.ts:116  Promise.all([Promise.resolve().then(fab), Promise.resolve().then(fa)]).then(([f, a]) => f(a))"
+      ]
+    },
+    {
+      "group": "member-callee :: PropertySignature in interface / TypeLiteral",
+      "count": 6,
+      "examples": [
+        "src/internal.ts:203  M.flatMap<R, O, E1, A, R, O, E2, NonNullable<B>>(self, liftNullable(F)(f, onNullable))",
+        "src/internal.ts:229  ): Kind<F, R, O, E1 | E2, B> => M.flatMap<R, O, E1, A, R, O, E2, B>(self, liftOption(F)(f, onNone))",
+        "src/internal.ts:244  M.flatMap(self, (a) => F.fromEither(f(a)))"
+      ]
+    },
+    {
+      "group": "ConditionalExpression :: no-declaration",
+      "count": 4,
+      "examples": [
+        "src/ReadonlySet.ts:352  return (a) => (set) => (elemE(a, set) ? removeE : insertE)(a)(set)",
+        "src/ReadonlySet.ts:352  return (a) => (set) => (elemE(a, set) ? removeE : insertE)(a)(set)",
+        "src/Set.ts:341  return (a) => (set) => (elemE(a, set) ? removeE : insertE)(a)(set)"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Parameter / IndexedAccessType",
+      "count": 3,
+      "examples": [
+        "src/Eq.ts:39  equals: (x, y) => x === y || equals(x, y)",
+        "src/Ord.ts:42  first === second || compare(first, second) === 0",
+        "src/Ord.ts:54  compare: (first, second) => (first === second ? 0 : compare(first, second))"
+      ]
+    },
+    {
+      "group": "identifier-callee :: Variable const / initializer ConditionalExpression",
+      "count": 1,
+      "examples": [
+        "src/function.ts:786  if (isDataFirst(arguments)) {"
+      ]
+    }
+  ]
+}
