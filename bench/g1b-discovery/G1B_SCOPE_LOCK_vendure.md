@@ -93,7 +93,7 @@ Rule: a journey step is an entrypoint symbol in the Program, plus a name written
 | Step | Entrypoint symbol | Definition (what the step is) |
 |---|---|---|
 | J1-S1 add to cart | `ShopOrderResolver.addItemToOrder` (shop-order.resolver.ts:335) | Add a product variant to the active order; price calculation and order totals update. |
-| J1-S2 set shipping | `ShopOrderResolver.setShippingMethod` / address mutations in the same resolver **[UNVERIFIED: exact resolver method names for address and shipping, to be listed from the file at lock time]** | Choose an eligible shipping method for the order. |
+| J1-S2 set shipping | `ShopOrderResolver.setOrderShippingAddress` (150), `ShopOrderResolver.setOrderShippingMethod` (262), query `eligibleShippingMethods` (225). Names read from source, boundary of the step not confirmed (see verification table, Q1.2) | Choose the shipping address and an eligible shipping method for the order. |
 | J1-S3 arrange payment | `ShopOrderResolver.transitionOrderToState` (shop-order.resolver.ts:318) | Move the order to `ArrangingPayment` through the order state machine. |
 | J1-S4 pay | `ShopOrderResolver.addPaymentToOrder` (shop-order.resolver.ts:485) | Add a payment through a `PaymentMethodHandler`; order may become `PaymentSettled`. |
 
@@ -132,6 +132,55 @@ J5 is not part of this lock and is not added later to rescue S2 or after any res
 
 J1 to J4 are **proposed only**. They become a declaration when a Vendure domain expert (journey owner, section 8.1) confirms every step name, the exact resolver symbols (including the J1-S2 names still marked UNVERIFIED), and checks that each entrypoint symbol is in the TypeScript Program (check C1). I wrote the tables from reading code, so by the plan's own rule ("declared by someone who knows the application") they are a proposal, not a declaration.
 
+### Journey verification status (U14a)
+
+Nothing below is expert-confirmed. "Source evidence" means I read the pinned source (`packages/core/src`) and found the symbol at the stated line; it does not mean the step name, the step boundary, or the business order is right. Evidence from e2e is a name search of the mutation or query in the spec file (not a check that the test exercises the step as intended).
+
+**Status codes.** `SRC` = symbol and line found in the pinned source, not confirmed by a Vendure expert. `INFO` = information is insufficient; the expert must decide. `EXP` = confirmed by a Vendure expert (no step has this status yet).
+
+| Step | Proposed entrypoint (class.method, line) | Source evidence | e2e name search (spec files from section 5) | Status | Open question |
+|---|---|---|---|---|---|
+| J1-S1 | `ShopOrderResolver.addItemToOrder` (335) | `@Mutation`, `@Allow(UpdateOrder, Owner)`; calls `ActiveOrderService.getActiveOrder`, then `OrderService.addItemToOrder` | `shop-order`, `order`: found | SRC | Q1.1 |
+| J1-S2 | `ShopOrderResolver.setOrderShippingAddress` (150) and `ShopOrderResolver.setOrderShippingMethod` (262), with query `eligibleShippingMethods` (225) | Both mutations call `ActiveOrderService.getActiveOrder` and then `OrderService.setShippingAddress` / `OrderService.setShippingMethod` | `shop-order`: address 13 mentions, method 10, eligible 10; `order`: method 1; `payment-process`: none | SRC for the three names; INFO for the boundary | Q1.2 |
+| J1-S3 | `ShopOrderResolver.transitionOrderToState` (318) | `@Mutation`, `@Allow(Owner)`; calls `OrderService.transitionToState`; returns nothing if not owner | `shop-order` 35 mentions, `payment-process` 6, `order` 2 | SRC | Q1.3 |
+| J1-S4 | `ShopOrderResolver.addPaymentToOrder` (485) | Calls `OrderService.addPaymentToOrder`; if the order became inactive it calls `CustomerService.createAddressesForNewCustomer` and `SessionService.unsetActiveOrder` | `shop-order` 26, `order` 18, `payment-process` 6 | SRC | Q1.4 |
+| J2-S1 | `ShopAuthResolver.registerCustomerAccount` (113) | `@Mutation` found | `shop-auth`: found | SRC | Q2.1 |
+| J2-S2 | `ShopAuthResolver.verifyCustomerAccount` (136) | found; `refreshCustomerVerification` (184) also exists in the class | `shop-auth`: found | SRC | Q2.2 |
+| J2-S3 | `ShopAuthResolver.login` (68) or `authenticate` (84) | both `@Mutation`; `logout` (96) also exists | `shop-auth`: `authenticate` found; `login` not searched separately | SRC; INFO on which | Q2.3 |
+| J2-S4 | `ShopAuthResolver.requestPasswordReset` (199) then `resetPassword` (214) | both found | `shop-auth`: found | SRC | Q2.4 |
+| J3-S1 | `OrderResolver.settlePayment` (88) | admin `@Mutation` found | `order` 24, `payment-process` 4 | SRC | Q3.1 |
+| J3-S2 | `OrderResolver.addFulfillmentToOrder` (108) | found | `order`, `order-fulfillment`: found | SRC | Q3.2 |
+| J3-S3 | `OrderResolver.transitionFulfillmentToState` (190) | found | `order`, `order-fulfillment`, `fulfillment-process`: found | SRC | Q3.2 |
+| J3-S4 | `OrderResolver.cancelOrder` (118) | found | `order` 40 mentions; describe blocks "cancellation by orderId" (line 1002) and "cancellation by OrderLine" (1123) | SRC | Q3.3 |
+| J3-S5 | `OrderResolver.refundOrder` (128) | found; `settleRefund` (138) and `cancelPayment` (98) are separate mutations | `order` 57 mentions; describe blocks "refunds" (1389) and "refund by amount" (1712) | SRC | Q3.3 |
+| J4-S1 | `ShopOrderResolver.applyCouponCode` (455) | found; `removeCouponCode` (470) also exists | `order-promotion` 238 mentions, `order` 2 | SRC | Q4.1 |
+| J4-S2 | `ShopOrderResolver.adjustOrderLine` (398) | found | `shop-order` 65, `order-promotion` 22 | SRC | Q4.2 |
+| J4-S3 | `ShopOrderResolver.removeOrderLine` (425) | found; `removeAllOrderLines` (440) also exists | `shop-order` 24, `order-promotion` 3 | SRC | Q4.2 |
+
+**Corrections found while reading source (do not need an expert).**
+- The earlier draft wrote `ShopOrderResolver.setShippingMethod` for J1-S2. The resolver method is `setOrderShippingMethod`; `setShippingMethod` is the `OrderService` method (`order.service.ts:1311`). The J1-S2 row above uses the resolver names.
+- `promotion.e2e-spec.ts` is listed in section 5 as a J4 driver, but a name search finds none of `applyCouponCode`, `adjustOrderLine`, `removeOrderLine` in it. It is likely a driver for admin promotion management, not for J4. It stays in section 5 as "to be confirmed or removed by the journey owner" and is not removed by me.
+
+**C1 (every entrypoint is in the TypeScript Program), evidence only.** The resolvers are not exported from `index.ts`. By reading, they are reachable through `index.ts`, `bootstrap.ts` (which loads `./app.module.js` with a dynamic `import()` at line 225), `app.module.ts`, `api/api.module.ts` and `api/api-internal-modules.ts`, which imports `ShopOrderResolver`, `OrderResolver`, `ShopAuthResolver` and `DraftOrderResolver`. TypeScript normally resolves a string-literal dynamic `import()` into the Program, but this has **not** been checked with the compiler, so C1 stays open until it can be checked (the check needs the environment step, not yet authorized). If a resolver turns out not to be in the Program, S5 and the rule in 2.4 apply (the journey changes or is dropped before any run; the tsconfig is not extended).
+
+**Questions for the journey owner (Vendure expert).** Answers are recorded verbatim in the confirmation record; a step is `EXP` only when its question is answered in writing.
+
+- Q1.1 Is "add to cart" best represented by `addItemToOrder` alone, or by the pair of `addItemToOrder` and `adjustOrderLine`/`removeOrderLine` (the latter are in J4)?
+- Q1.2 Is J1-S2 one step (set shipping address and method), two steps (address; method) or three (with `eligibleShippingMethods`)? In the usual storefront order, does the address come before the method, and is `eligibleShippingMethods` a step or a read? I did not guess the business order.
+- Q1.3 Is `transitionOrderToState` to `ArrangingPayment` required before `addPaymentToOrder` in the default order process, or only in some configurations?
+- Q1.4 Is "pay" best defined as `addPaymentToOrder` alone, or should the follow-on effects it triggers (customer addresses, unsetting the active order) be left out of the step definition?
+- Q2.1 to Q2.2 Is verification part of the same journey as registration in the default configuration, or does it depend on `requireVerification`?
+- Q2.3 Use `login`, `authenticate`, or both as one step?
+- Q2.4 Are request and reset one step or two?
+- Q3.1 Is J3 meant to start from an already placed order (set up by the spec) or from settlement? `settlePayment` applies to an authorized payment; confirm the intended starting state.
+- Q3.2 Is moving a fulfilment through `Shipped` and `Delivered` one step (`transitionFulfillmentToState`) or two?
+- Q3.3 Confirm that cancellation (`cancelOrder`, by order or by line) and refund (`refundOrder`) are distinct user-visible actions, with the boundary that cancelling can trigger a refund path while a refund is a separate admin mutation. The expert decides whether `settleRefund` and `cancelPayment` belong to J3.
+- Q4.1 Is `removeCouponCode` part of J4?
+- Q4.2 Are `adjustOrderLine` and `removeOrderLine` separate steps (as drafted), and is `removeAllOrderLines` out of scope?
+- QX Is `promotion.e2e-spec.ts` a driver of any J4 step (see corrections above)?
+
+**What closes U14a.** Each of Q1.1 to QX answered in writing by the journey owner, each step marked `EXP` with the confirmed symbol, any change to the step list recorded as a new revision of this table, and check C1 recorded (it needs the compiler, i.e. the environment step). Until then J1 to J4 remain proposed.
+
 ## 5. Ground truth: e2e specs per journey
 
 ### 5.1 Mapping (spec files at the pin, `packages/core/e2e/`)
@@ -141,7 +190,7 @@ J1 to J4 are **proposed only**. They become a declaration when a Vendure domain 
 | J1 | `shop-order.e2e-spec.ts`, `order.e2e-spec.ts` (shop part), `payment-process.e2e-spec.ts` | add item, shipping, transitions, add payment; `order.e2e-spec.ts` has `settlePayment succeeds, onStateTransitionStart called` at line 472 |
 | J2 | `shop-auth.e2e-spec.ts` | register, verify, login, password reset |
 | J3 | `order.e2e-spec.ts` describe `fulfillment` (starts line 580), `order-fulfillment.e2e-spec.ts` | 'creates the first fulfillment' (626), transition to Shipped (791) and Delivered (823); `order-fulfillment` 'creates fulfillment based on args' (149), 'onFulfillmentTransition is called' (170), 'can prevent state transition' (175), 'throwing from createFulfillment returns CreateFulfillmentError result' (186) |
-| J4 | `order-promotion.e2e-spec.ts`, `promotion.e2e-spec.ts`, `shop-order.e2e-spec.ts` coupon tests | apply coupon, adjust and remove lines |
+| J4 | `order-promotion.e2e-spec.ts`, `shop-order.e2e-spec.ts` coupon and line tests, and `promotion.e2e-spec.ts` (to be confirmed or removed by the journey owner: a name search finds none of the J4 mutations in it, see QX) | apply coupon, adjust and remove lines |
 
 ### 5.2 Rules for using a spec as step ground truth
 
@@ -286,7 +335,7 @@ Reachability-only metrics (G1b-1, and the table of executed-and-not-impacted pai
 
 ## 8. Roles and review of expected impact before analyzer execution
 
-### 8.1 Roles (three distinct functions; names are open, U3)
+### 8.1 Roles (three distinct functions; names are open, U3; assignment proposal in 8.3)
 
 | Role | Does | Must not |
 |---|---|---|
@@ -305,6 +354,51 @@ The analyzer author (including me) may produce the mechanical parts (coverage li
 5. Agreement check: **at most 2 disagreements out of 20 (10%)**, where `unsure` counts as a disagreement. More than 2 stops labeling (S10) for owner review. Labels are not silently edited to reach the rate.
 6. Label file frozen and hashed. The analyzer is run only after this step and only after M4 and M5 exist and the owner authorizes (S8, S11).
 7. After the run labels are not edited. A label error found later is reported as a finding classified "labeling error"; metrics are reported with and without the affected pair, and thresholds are never reassessed because of it.
+
+### 8.3 Role assignment (U3a): matrix, conditions, conflicts, access (PROPOSAL, no names)
+
+No person is named in this document. Names, qualification statements and attestations are entered by the owner in the role record below, and are not filled by the analyzer author.
+
+**Qualification conditions (proposed).**
+
+| Role | Conditions | Evidence recorded |
+|---|---|---|
+| Journey owner | Hands-on Vendure experience on the order, payment and fulfilment flow (has built, run or maintained a Vendure project, or contributed to core); can explain the default order and fulfilment state machines and the shop and admin APIs. | One sentence of experience, written by the person; no CV stored. |
+| Independent labeler | Reads TypeScript and NestJS with GraphQL resolvers and can trace calls through services, strategies and handlers in the pinned source; knows the Vendure order flow well enough to judge observable effect; has time for the full draw (at least 30 changes across the steps of J1 to J4). | One sentence, plus the time the person commits. |
+| Second reviewer | Same technical level as the labeler; works independently of the labeler (no shared notes, no discussion of individual labels before the review is written). | One sentence. |
+
+**Access by role (proposed).**
+
+| Role | May see | Must not see |
+|---|---|---|
+| Journey owner | Pinned source, the journey tables and questions in section 4, e2e spec names. | ImpactGraph output for Vendure; the label file after it exists, unless acting as second reviewer. |
+| Independent labeler | Pinned source, journey declarations, the drawn change list and mechanical recipes, e2e specs. | Any ImpactGraph output for Vendure before the label freeze; the second reviewer's verdicts; the analyzer author's expectations of the outcome. Whether the labeler sees the `reachable` column is open (U3b). |
+| Second reviewer | Pinned source, the label file, the seeded 20-pair sample and the chains. | Any ImpactGraph output for Vendure before the label freeze; the analyzer author's opinion of any label. |
+| Analyzer author | Produces mechanical artifacts (coverage lists, pools, the `reachable` column). | Filling, editing or approving any `impact`, `impact_basis`, `chain` or review verdict; being labeler or second reviewer. |
+
+**Conflict matrix (a cell says whether one person may hold both roles).**
+
+| | Journey owner | Labeler | Second reviewer | Analyzer author |
+|---|---|---|---|---|
+| Journey owner | n/a | NO | Only if the Vendure conditions above are met and the person is not the labeler | NO for any role that approves ground truth |
+| Labeler | NO | n/a | NO | NO |
+| Second reviewer | Only as stated | NO | n/a | NO |
+
+"Analyzer author" means anyone who wrote analyzer code or its benchmark scripts, including AI-assisted sessions. Whether the owner counts as an author when they only commissioned and reviewed the work is the owner's declaration (U3c); this document does not decide it. Anyone who has seen ImpactGraph output for Vendure before the label freeze is excluded from labeler and second reviewer.
+
+**Attestation to be signed by each role holder (text proposed).** "I have not seen any ImpactGraph output for Vendure. I will not look at any until the label file is frozen and hashed. I did not write the analyzer or its benchmark scripts. I will not edit a label or a verdict after the freeze." The owner records who signed and when. A missing attestation stops the role (S3).
+
+**Role record (to be filled by the owner; empty on purpose).**
+
+| Role | Person | Qualification statement | Attestation date |
+|---|---|---|---|
+| Journey owner | (open) | (open) | (open) |
+| Independent labeler | (open) | (open) | (open) |
+| Second reviewer | (open) | (open) | (open) |
+
+**Open sub-decisions.** U3b: does the labeler see the mechanical `reachable` column? Option 1: yes, so the rule "a chain is required when not executed" can be applied directly, at the cost of possible anchoring on coverage. Option 2: blind first pass (impact, basis, and a chain for every pair judged impacted) with `reachable` joined by script afterwards, at the cost of more labeling work. I recommend option 2 because the purpose of 7.4 is to keep coverage from deciding impact; the owner decides. U3c: whether the owner counts as an analyzer author, and if the owner holds any role, which one.
+
+**What closes U3a.** The three role records filled by the owner with named people, each attestation recorded, the conflict matrix checked against the actual names (including that labeler and second reviewer are two people), and U3b and U3c answered. If no qualified person can be found, S3 applies.
 
 ## 9. Dynamic dispatch: how it is evaluated
 
@@ -437,8 +531,8 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 
 | ID | Open item |
 |---|---|
-| U3a | Names of the journey owner, the independent labeler and the second reviewer. |
-| U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
+| U3a | Names of the journey owner, the independent labeler and the second reviewer, filled by the owner in the role record of 8.3, with attestations. Also U3b (does the labeler see the `reachable` column; I recommend a blind first pass) and U3c (does the owner count as an analyzer author, and any role the owner takes). Closes only when all three records are filled and the conflict matrix is checked against the names. |
+| U14a | A Vendure domain expert answers Q1.1 to QX in writing (section 4, verification status); every step is marked `EXP` with its confirmed symbol; C1 is checked with the compiler (needs the environment step, not authorized). Today all steps are `SRC` (found in the pinned source) and none is `EXP`. |
 | U15a | Numeric cap on the unmapped share `u`, if any, per step and file group: set by the owner only after the dry run has produced `u` and the cause breakdown, and registered in DECISIONS.md before the must-reach draw. Also confirm that I3b strictness ("any unmapped function written in `src` without a tool-side explanation fails the step") is intended, and the objective test for "tool-generated" (no function-like node in the source at any line of that file). |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
