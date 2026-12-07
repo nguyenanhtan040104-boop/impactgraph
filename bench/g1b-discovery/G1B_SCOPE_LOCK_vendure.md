@@ -80,7 +80,7 @@ Done in a separate clean directory outside this repository, on a full pinned clo
 2. Build only `@vendure/common`. Assert `packages/core/dist` does not exist afterwards.
 3. Run one small e2e spec (proposed: `shop-auth.e2e-spec.ts`) with the exact command in 3.1, three times, to record pass or fail and the spread in time. No coverage yet.
 4. Run the full core e2e suite once to record the baseline pass/fail list (131 files). The set of specs allowed to be ground truth is the set that passes in this run (section 5.3).
-5. Run the M-a dry run and checks I1 to I4 of section 6.3 on the chosen spec. Write `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` with versions, hashes of `bun.lock` and the lock files, commands, exit codes, wall times.
+5. Run the M-a dry run and checks I1 to I4 of section 6.3 on the chosen spec, and write `coverage/unmapped-causes.json` (unmapped share `u` per step and file group, and the cause of each unmapped in-scope covered function, section 6.6). Write `bench/g1b-discovery/env/ENVIRONMENT_RECORD.md` with versions, hashes of `bun.lock` and the lock files, commands, exit codes, wall times.
 
 Result routing, decided now: if step 1 to 4 fail for reasons that cannot be fixed without changing Vendure source or the commit, then stop condition S1 applies and the owner decides between the RealWorld dry-run fallback and a different application. I do not decide that.
 
@@ -184,7 +184,7 @@ M-a is accepted only if all four objective checks pass in the dry run of the env
 |---|---|---|
 | I1 Isolation | Choose, before running, two tests in one spec whose first-order code differs (for example one only calling `settlePayment`, one only calling `addFulfillmentToOrder`). Compare their deltas. | A function executed only in test A appears only in A's delta, and the boot-only delta (server start, no test body) contains no test-body function. |
 | I2 Carry-over | Run the spec file once whole and once with the later test alone where the spec permits. | Differences are explained entirely by state the later test needs from earlier tests; the delta of the later test contains no function from the earlier test's own body. If the later test cannot run alone, its predecessors' setup is placed in the setup bucket and excluded from the step. |
-| I3 Source maps | Seeded sample of 30 covered functions (seed fixed before running) mapped back to TypeScript. | Each resolves, by the TypeScript AST of the pinned source, to a function-like declaration at the mapped line with the same name. The share of covered functions with no source mapping is reported per file group. Acceptance for unmapped functions: section 6.6 (U15, options, owner decision open). |
+| I3 Source maps | **I3a:** seeded sample of 30 mapped covered functions (seed fixed before running) mapped back to TypeScript. **I3b:** every in-scope covered function that is unmapped is classified by cause (section 6.6). | **I3a:** each of the 30 resolves exactly, by the TypeScript AST of the pinned source, to a function-like declaration at the mapped line with the same name (30 of 30). **I3b:** a step fails I3 if any unmapped function written in `src` has no tool-side explanation. The unmapped share `u` is reported per step and per file group. Any numeric cap on `u` is not set yet; it is set only after the dry run and registered before the draw (U15a). |
 | I4 Repeatability | Three full runs with identical commands. | A function is a must-reach candidate only if it is in the step's delta in all three runs. The union-minus-intersection size per step is reported. |
 
 M-b (run selected tests with `-t`, whole-process coverage) is an experiment only. It is **not** presumed to isolate steps, because earlier tests still run and mutate shared state. It may be used only if it independently passes I1 to I4.
@@ -207,9 +207,9 @@ Coverage collection may use the existing e2e tests or a minimal coverage-only he
 
 Coverage and must-reach lists are produced before the analyzer runs on Vendure, by scripts that do not import ImpactGraph, and are committed with SHA-256.
 
-### 6.6 U15: source-map acceptance (OPTIONS, not decided)
+### 6.6 U15: source-map acceptance (owner decision 2026-12-07: option C with D)
 
-Status: analysis for the owner. Nothing here is registered until the owner picks an option. The owner's position (2026-12-07): keep the requirement that all 30 sampled mapped functions resolve exactly (I3a); do not set an arbitrary unmapped threshold before the denominator and the causes of lost mapping are understood.
+Status: the owner chose **option C together with option D** on 2026-12-07. I3a stays at 30 of 30 exact. No numeric cap on the unmapped share is set; that sub-decision (U15a) is made only after the dry run has measured `u` and the causes, and is recorded in DECISIONS.md before the must-reach draw and before any analyzer output exists. The options table and analysis below are kept as the record of what was considered.
 
 **Definitions (proposed, to be fixed with the choice).**
 
@@ -233,9 +233,9 @@ Status: analysis for the owner. Nothing here is registered until the owner picks
 | C. Cause-based acceptance, no numeric cap | I3a plus I3b: every unmapped in-scope covered function is classified by cause (tool-generated code with no source counterpart, versus a function written in `src`). All of them if there are at most 200, otherwise a seeded sample of 100. The step fails I3 if any unmapped function written in `src` exists in the classified set with no tool-side explanation. Files that contain such a function are excluded from the "unrelated" pool and from must-reach, and the exclusion list is recorded. | Targets the actual risk, selection bias: a function that exists in the source and executes but cannot be seen is a defect of the mapping, not a harmless gap. A step with only tool-generated unmapped code is unaffected. | More work for the reviewer, and "tool-generated" needs an objective test (no corresponding function-like node in the source at any line of the file). A step could fail on one stray function, so the owner should confirm that "any" is the intended strictness. |
 | D. Calibrate after the dry run, then register | Run the dry run (3.3), measure `u` per step and per file group and its causes (no analyzer involved), then the owner sets option B's cap, or accepts option C, and records it in DECISIONS.md **before** the must-reach draw and before any analyzer output exists. | Same as B or C, with the numbers grounded in data. | The owner sees `u` before choosing the cap, but only the mapping quality, never an analyzer result, so it does not touch S6. The cap must still be written down before the draw. |
 
-**Recommendation (not binding): C together with D.** Keep I3a at 30 of 30 exact. Add I3b (causes of every unmapped in-scope covered function). Choose the numeric cap, if the owner wants one at all, only after the dry run has produced `u` per step and the cause breakdown, and register it before the draw. Report `u` per step next to G1b-1 and state the worst-case bound `u` explicitly, never as a correction factor. No acceptance rule for `u` is registered until the owner decides (U15).
+**Chosen (owner, 2026-12-07): C together with D.** Keep I3a at 30 of 30 exact. Add I3b (causes of every unmapped in-scope covered function). Choose the numeric cap, if the owner wants one at all, only after the dry run has produced `u` per step and the cause breakdown, and register it before the draw. Report `u` per step next to G1b-1 and state the worst-case bound `u` explicitly, never as a correction factor.
 
-**What this changes if adopted.** I3 gets a part b; 3.3 step 3 and the environment record add `u` per step with causes; 7.2 adds the "files with unexplained unmapped functions are excluded from the unrelated pool" rule; the dry run (still not authorized) gains one output file `coverage/unmapped-causes.json`. No numeric threshold of IMPLEMENTATION_PLAN 4.2 changes.
+**What this changes (applied in this draft).** I3 gets a part b; 3.3 step 3 and the environment record add `u` per step with causes; 7.2 adds the "files with unexplained unmapped functions are excluded from the unrelated pool" rule; the dry run (still not authorized) gains one output file `coverage/unmapped-causes.json`. No numeric threshold of IMPLEMENTATION_PLAN 4.2 changes.
 
 ## 7. Labeled changes and expected impact
 
@@ -254,7 +254,7 @@ A symbol is a candidate for a category by a mechanical rule written before the d
 | Interface implementation | Method of a class that `implements` an interface or extends an abstract class declared in scope (for example a `*Strategy` or `PaymentMethodHandler` implementation). |
 | Type or interface | Exported `interface` or `type` declaration in scope whose members are referenced by at least one reached function. |
 | Cosmetic | A comment or whitespace insertion in a function reached in a journey. No behavior change. |
-| Unrelated | Function in scope not reached in any journey and on no documented call chain from a journey entrypoint (documented by the labeler with the call-site list). |
+| Unrelated | Function in scope not reached in any journey and on no documented call chain from a journey entrypoint (documented by the labeler with the call-site list). Files that contain an unmapped in-scope covered function written in `src` (I3b) are excluded from this pool, and the exclusion list is recorded. |
 
 Draw seeds (owner decision U7, new, not reused from P-B): **20261210** for must-reach selection, **20261211** for the labeled-change draw. Algorithm: sort candidates by (file path, symbol qualified name) using ordinal string comparison; generate a stream with the mulberry32 generator seeded with the seed (32-bit unsigned); partial Fisher-Yates shuffle; take the first k. The algorithm text, the seeds, the sorted candidate lists and their SHA-256 are committed **before** the draw. Pool sizes are recorded. A pool smaller than required is reported short, never padded (S7).
 
@@ -428,6 +428,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | U12 | Wait for M4 and M5; no bench-only driver | S11, 3.3 |
 | U13 | Plan thresholds retained; denominators, deduplication and baseline B defined | 10 |
 | U13a | `unknown` is reported for G1b-4a and G1b-6; G1b-4c unit is the unrelated change; baseline B uses static imports only | 10.2, 10.3 |
+| U15 | Source-map acceptance: option C with D. I3a is 30 of 30 exact; I3b classifies every unmapped in-scope covered function by cause; no numeric cap on `u` until the dry run (U15a). | 6.3 (I3), 6.6, 7.2, 3.3 |
 | U20 | Owner approved the amended IMPLEMENTATION_PLAN 4.2, DECISIONS.md item u and this draft as one consistent set (2026-12-07, reviewing diff dab6a11..e71f09d). Thresholds are NOT marked ratified and the scope lock stays DRAFT. | 13 |
 | U16 | IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u synchronized with sections 6.2, 7.4, 10 | 7.4 |
 | U14 | J1 to J4 stay proposed until a Vendure domain expert confirms names and exact symbols; J3 cancel and refund split | 4 |
@@ -438,7 +439,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 |---|---|
 | U3a | Names of the journey owner, the independent labeler and the second reviewer. |
 | U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
-| U15 | Source-map acceptance for unmapped functions: choose among options A to D in section 6.6 (recommended C with D). Owner position so far: keep 30 of 30 exact (I3a), no arbitrary unmapped cap before the denominator and causes are known. |
+| U15a | Numeric cap on the unmapped share `u`, if any, per step and file group: set by the owner only after the dry run has produced `u` and the cause breakdown, and registered in DECISIONS.md before the must-reach draw. Also confirm that I3b strictness ("any unmapped function written in `src` without a tool-side explanation fails the step") is intended, and the objective test for "tool-generated" (no function-like node in the source at any line of that file). |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
 | U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |
