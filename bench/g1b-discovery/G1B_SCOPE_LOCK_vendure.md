@@ -184,7 +184,7 @@ M-a is accepted only if all four objective checks pass in the dry run of the env
 |---|---|---|
 | I1 Isolation | Choose, before running, two tests in one spec whose first-order code differs (for example one only calling `settlePayment`, one only calling `addFulfillmentToOrder`). Compare their deltas. | A function executed only in test A appears only in A's delta, and the boot-only delta (server start, no test body) contains no test-body function. |
 | I2 Carry-over | Run the spec file once whole and once with the later test alone where the spec permits. | Differences are explained entirely by state the later test needs from earlier tests; the delta of the later test contains no function from the earlier test's own body. If the later test cannot run alone, its predecessors' setup is placed in the setup bucket and excluded from the step. |
-| I3 Source maps | Seeded sample of 30 covered functions (seed fixed before running) mapped back to TypeScript. | Each resolves, by the TypeScript AST of the pinned source, to a function-like declaration at the mapped line with the same name. The share of covered functions with no source mapping is reported per file group. The tolerated unmapped share is an owner decision (U15). |
+| I3 Source maps | Seeded sample of 30 covered functions (seed fixed before running) mapped back to TypeScript. | Each resolves, by the TypeScript AST of the pinned source, to a function-like declaration at the mapped line with the same name. The share of covered functions with no source mapping is reported per file group. Acceptance for unmapped functions: section 6.6 (U15, options, owner decision open). |
 | I4 Repeatability | Three full runs with identical commands. | A function is a must-reach candidate only if it is in the step's delta in all three runs. The union-minus-intersection size per step is reported. |
 
 M-b (run selected tests with `-t`, whole-process coverage) is an experiment only. It is **not** presumed to isolate steps, because earlier tests still run and mutate shared state. It may be used only if it independently passes I1 to I4.
@@ -206,6 +206,36 @@ If a step has fewer than 3 must-reach symbols after exclusions, it is reported w
 Coverage collection may use the existing e2e tests or a minimal coverage-only helper (for example the vitest setup hook of M-a). Such a helper must not invoke ImpactGraph, modify analyzer behavior, or introduce a separate benchmark driver; it must be documented and must preserve the pinned source scope. This matches IMPLEMENTATION_PLAN 4.2 and does not relax S11 or U12, which forbid any substitute for the official analyzer pipeline.
 
 Coverage and must-reach lists are produced before the analyzer runs on Vendure, by scripts that do not import ImpactGraph, and are committed with SHA-256.
+
+### 6.6 U15: source-map acceptance (OPTIONS, not decided)
+
+Status: analysis for the owner. Nothing here is registered until the owner picks an option. The owner's position (2026-12-07): keep the requirement that all 30 sampled mapped functions resolve exactly (I3a); do not set an arbitrary unmapped threshold before the denominator and the causes of lost mapping are understood.
+
+**Definitions (proposed, to be fixed with the choice).**
+
+- *In-scope covered function*: a function with execution count above zero in the step's delta (6.3) whose script is a transformed file of the pinned `packages/core/src` tree. Scripts from `node_modules`, `e2e/`, the vitest runtime and swc helper modules are out of scope and are not part of any share below.
+- *Unmapped*: an in-scope covered function for which no source-map entry resolves to a function-like node of the pinned TypeScript source (no mapping, a mapping outside `src`, or a mapping to a non-function node).
+- *Unmapped share* `u` of a step = unmapped in-scope covered functions / in-scope covered functions of that step. It is computed per step and per file group, never only as one global number, because a global value can hide a step with a high `u`.
+
+**Why `u` matters for G1b (and why it does not simply scale the result).**
+
+1. **G1b-1 (reachability recall).** Must-reach symbols are drawn only from mapped functions, so an unmapped function can never be a must-reach symbol. If the whole executed set has recall `R_full` and the mapped subset has recall `R_mapped`, then `R_full = (1 - u) R_mapped + u R_unmapped`, so `|R_full - R_mapped| = u |R_unmapped - R_mapped| <= u`. The measured recall can therefore differ from the recall over everything the step executes by at most `u` (a worst-case bound, reached only if the analyzer is perfect on one group and fails on the other). The bound matters only when the measured value is within `u` of the 75% threshold. It is a bound on pool bias, not on sampling noise: with at least 3 symbols in each of 16 steps (J1 4, J2 4, J3 5, J4 3), about 48 pairs, one miss moves G1b-1 by about 2 points, which is larger than the bias bound for small `u`.
+2. **Selection bias (more important than the size of `u`).** What matters most is which functions are unmapped. If they are systematically one kind (class field initializers, decorator-wrapped methods, arrow functions assigned to fields), the pool is skewed toward plain functions that the analyzer may handle better, and G1b-1 is flattered without any dishonest choice. A small `u` concentrated in one kind is worse than a larger `u` spread evenly.
+3. **Candidate pools and labels.** The `reachable` column (7.4) and the "unrelated" category (7.2) use "not executed". An executed but unmapped function can make a change look not executed, and an "unrelated" candidate wrongly look unrelated. This does not affect G1b-1 but affects G1b-2, G1b-4 and the labels.
+4. **Repeatability (I4).** Unmapped functions drop out of the three-run intersection unpredictably only if mapping is unstable; I4 and I3 are checked together.
+
+**Options for the acceptance rule.**
+
+| Option | Rule | Effect on G1b-1 and must-reach | Cost and risk |
+|---|---|---|---|
+| A. Report only (current draft) | I3a: 30 of 30 sampled mapped functions resolve exactly. `u` and its causes are reported; no acceptance rule on unmapped. | No guard against skew in which functions are visible; the bound above is only reported afterwards. | Cheapest. Risk: a skewed pool is discovered after the draw, when changing anything is forbidden by S6. |
+| B. Fixed numeric cap on `u` (for example per step) | I3a plus `u` at most some value `c` for every step and file group, else stop. | Bounds pool bias by `c` and shows the margin to 75%. | `c` has no basis today: nobody has measured `u` or its causes, so any number is arbitrary (the owner's objection). Too tight stops for harmless generated code; too loose protects nothing. |
+| C. Cause-based acceptance, no numeric cap | I3a plus I3b: every unmapped in-scope covered function is classified by cause (tool-generated code with no source counterpart, versus a function written in `src`). All of them if there are at most 200, otherwise a seeded sample of 100. The step fails I3 if any unmapped function written in `src` exists in the classified set with no tool-side explanation. Files that contain such a function are excluded from the "unrelated" pool and from must-reach, and the exclusion list is recorded. | Targets the actual risk, selection bias: a function that exists in the source and executes but cannot be seen is a defect of the mapping, not a harmless gap. A step with only tool-generated unmapped code is unaffected. | More work for the reviewer, and "tool-generated" needs an objective test (no corresponding function-like node in the source at any line of the file). A step could fail on one stray function, so the owner should confirm that "any" is the intended strictness. |
+| D. Calibrate after the dry run, then register | Run the dry run (3.3), measure `u` per step and per file group and its causes (no analyzer involved), then the owner sets option B's cap, or accepts option C, and records it in DECISIONS.md **before** the must-reach draw and before any analyzer output exists. | Same as B or C, with the numbers grounded in data. | The owner sees `u` before choosing the cap, but only the mapping quality, never an analyzer result, so it does not touch S6. The cap must still be written down before the draw. |
+
+**Recommendation (not binding): C together with D.** Keep I3a at 30 of 30 exact. Add I3b (causes of every unmapped in-scope covered function). Choose the numeric cap, if the owner wants one at all, only after the dry run has produced `u` per step and the cause breakdown, and register it before the draw. Report `u` per step next to G1b-1 and state the worst-case bound `u` explicitly, never as a correction factor. No acceptance rule for `u` is registered until the owner decides (U15).
+
+**What this changes if adopted.** I3 gets a part b; 3.3 step 3 and the environment record add `u` per step with causes; 7.2 adds the "files with unexplained unmapped functions are excluded from the unrelated pool" rule; the dry run (still not authorized) gains one output file `coverage/unmapped-causes.json`. No numeric threshold of IMPLEMENTATION_PLAN 4.2 changes.
 
 ## 7. Labeled changes and expected impact
 
@@ -398,6 +428,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | U12 | Wait for M4 and M5; no bench-only driver | S11, 3.3 |
 | U13 | Plan thresholds retained; denominators, deduplication and baseline B defined | 10 |
 | U13a | `unknown` is reported for G1b-4a and G1b-6; G1b-4c unit is the unrelated change; baseline B uses static imports only | 10.2, 10.3 |
+| U20 | Owner approved the amended IMPLEMENTATION_PLAN 4.2, DECISIONS.md item u and this draft as one consistent set (2026-12-07, reviewing diff dab6a11..e71f09d). Thresholds are NOT marked ratified and the scope lock stays DRAFT. | 13 |
 | U16 | IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u synchronized with sections 6.2, 7.4, 10 | 7.4 |
 | U14 | J1 to J4 stay proposed until a Vendure domain expert confirms names and exact symbols; J3 cancel and refund split | 4 |
 
@@ -407,8 +438,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 |---|---|
 | U3a | Names of the journey owner, the independent labeler and the second reviewer. |
 | U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
-| U15 | Tolerated unmapped-function share for source-map check I3, and the 30-function sample seed. I propose that every sampled mapped function must resolve; the unmapped share is only reported. |
-| U20 | Owner approval of the amended IMPLEMENTATION_PLAN 4.2, DECISIONS.md item u and this draft as one consistent set. Until then none of the three is a lock. |
+| U15 | Source-map acceptance for unmapped functions: choose among options A to D in section 6.6 (recommended C with D). Owner position so far: keep 30 of 30 exact (I3a), no arbitrary unmapped cap before the denominator and causes are known. |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
 | U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |
