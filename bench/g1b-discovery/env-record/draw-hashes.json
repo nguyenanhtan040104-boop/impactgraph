@@ -1,0 +1,33 @@
+{
+  "note": "EXPLORATORY draws, seeds 20270101 (must-reach, k=3 per step) and 20270102 (changes). Files stay outside the repository; hashes only.",
+  "files": {
+    "draws/change-cosmetic.json": "ef34c0bb10c9e2c5fea910677d763eac42707187ac9b25a2bc602315120ce61c",
+    "draws/change-implementation.json": "3c059d9ac53572545425f8ba1e48f23ca59dedc5177e87e4ff91a887b210a00f",
+    "draws/change-leaf.json": "9d2920eeb75742eceda9c714daf886107295a8d5b377c475b7e201e905be2aa5",
+    "draws/change-middle.json": "24ca9213547a5856052f4622a7905f2a3182560246fa9692b728280b8081ff02",
+    "draws/change-types.json": "0018d06496f9166153248903c3ab8137efdd9436406fdff85e124001064c07a3",
+    "draws/change-unrelated.json": "8df4874bec0bc974f8e2b83bd62c0d6ad3bfcb620fee2f1fbe61a11d8abc65cb",
+    "draws/mr-J1-S1.json": "4df8308bb7198fc97b020860ba7372a2ea5fbeae5dd4df75b40c649d1e2e7bf8",
+    "draws/mr-J1-S2a.json": "6b3829c2d39023ed1d8a78b26d280b32469b63331a8d4c2bab8c4fe70e35cd10",
+    "draws/mr-J1-S2b.json": "961f536216af08dda2df339e6c01437eb9d963061b89c480b03eb691d6fdb56f",
+    "draws/mr-J1-S3.json": "1ab2f7715b4265dcd4e80d094f0c8405c0a84bf5d474227395f129ee761a5c1f",
+    "draws/mr-J1-S4.json": "98c54e7fdeb9e149860526cdf759d9a13bb691176624458ae882447e19902f24",
+    "draws/mr-J2-S1.json": "179f23cbcf0f5c350366d6d4d3df7535c3802ecf7a7633bd40c531b0e3712bd5",
+    "draws/mr-J2-S2.json": "3d1c9428900513688e232ed2ff00472907b8c8103140efc00767df08e902da1b",
+    "draws/mr-J2-S3.json": "1e00b4f51cd8b0f3b1fe48a38d359c02d2943ebd26e244be213935fd19cd497f",
+    "draws/mr-J2-S4a.json": "995346723904cfc8b8befb85844671fd9f8e6addb357ba15748bed60bf15152c",
+    "draws/mr-J2-S4b.json": "991a7c307a193864c27321598fdc25781747c09b9fcd8837c5a3bdd1ad5e95c4",
+    "draws/mr-J3-S1.json": "24e1ccc0b534b90edd7a79e67bca91bc97e490760a759427c3afd9b0fcd07333",
+    "draws/mr-J3-S2.json": "b12ddbefbd7ce8a4bcb2a8799ef3bc787426b11fcd6fb9d47945189791edf167",
+    "draws/mr-J3-S3.json": "1e377f9e13496df35b57ae40868df26429fa24267b08fdf1605fb0acb46100b1",
+    "draws/mr-J3-S4.json": "d80e240010d88345cee41ae04a9ebefd1539b5c8d37cecba3f0019edc3bc8c57",
+    "draws/mr-J3-S5.json": "c92938a41c5a8629e77e985ea4bc608d6c7e331be59b450364ffa4404e64ae90",
+    "draws/mr-J4-S1.json": "5843f9e21ec2899621bc6ba1da7662c3832f2d844e4c71676cdd1a9fce0103df",
+    "draws/mr-J4-S2.json": "9f7d98fca8a7f3f7c2af0aae9786aeceab98e7695eab843eca86f381b8d7263f",
+    "draws/mr-J4-S3.json": "7aca40b9ebcddea6c51c92a72aecfc2b09476f2187a6d054a2e3c3eca4e316b8",
+    "draws/mr-J4-S4.json": "c12c9444f8bb27675366bacd5212a99792277331fcc5b06cb8bcfe626a9ac749",
+    "labeling/EXPLORATORY-changes.json": "9df23d5167ba149a32ec5510d3e56e0487df559b7b83d21aafc331285ab32510",
+    "labeling/EXPLORATORY-hop-distance.json": "6f890b5c6b45bbbd1929262ae2ee89f44e6f08d98c5f7e1326208ab08c49a77d",
+    "labeling/EXPLORATORY-labels-blind.csv": "475324c96c4e663c9d865b2693935f2bc2c74ecf9a3ab3cc222b2dc98221d180"
+  }
+}

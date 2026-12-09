@@ -28,8 +28,15 @@ for (const p of String(a.selected).split(",")) {
   for (const s of d.selected) {
     const at = s.symbol.lastIndexOf("@");
     const name = s.symbol.slice(0, at).split(".").pop(); const line = Number(s.symbol.slice(at + 1));
-    const hit = g.functions.find((f) => f.file === s.file && f.name === name && line >= f.start && line <= f.bodyStart);
-    rows.push({ step, file: s.file, symbol: s.symbol, found: !!hit, hopsFromEntrypoint: hit && dist.has(hit.id) ? dist.get(hit.id) : null, unresolvedCallsInCallerChainNote: "calls through interfaces or dispatch are not crossed" });
+    // Matching: by position first (the mapped line lies in the function's head), preferring an equal name; getter and setter prefixes are
+    // dropped; a constructor matches the class name; with several position matches and no name match the symbol is reported as ambiguous.
+    const bare = name.replace(/^(get|set|async|static) /, "");
+    const atLine = g.functions.filter((f) => f.file === s.file && line >= f.start && line <= f.bodyStart);
+    let hit = atLine.find((f) => f.name === bare) ?? (atLine.find((f) => f.name === "constructor" && bare !== "") ?? null);
+    let matchedBy = hit ? "name-and-position" : null;
+    if (!hit && atLine.length === 1) { hit = atLine[0]; matchedBy = "position-only"; }
+    const ambiguous = !hit && atLine.length > 1;
+    rows.push({ step, file: s.file, symbol: s.symbol, found: !!hit, matchedBy, ambiguous, hopsFromEntrypoint: hit && dist.has(hit.id) ? dist.get(hit.id) : null, unresolvedCallsInCallerChainNote: "calls through interfaces or dispatch are not crossed" });
   }
 }
 writeNew(a.out, JSON.stringify({ note: "Reported separately; not used for selection or pass/fail (U6). Method accepted by the owner as U22.", rows }, null, 2));

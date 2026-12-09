@@ -61,3 +61,9 @@ I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2
 - Pool sizes: leaf 249, middle 221, implementation 574, cosmetic 779, types 78, unrelated 2337. Enough for the planned 8, 6, 4, 4, 4, 4 changes.
 - "Reached" comes from one run of the single test chosen per step, so the leaf and middle pools depend on those test choices (mine, not reviewed). The unrelated pool is only a necessary condition; chains still have to be documented by the labeler.
 - Nothing drawn. The draw needs the exploratory seed (U21), which the owner registers.
+
+## Exploratory draw (2026-12-10; seeds registered before drawing, see lock U21 and DECISIONS aa)
+- Must-reach: seed 20270101, 3 per step, 19 steps, 57 symbols. Changes: seed 20270102, 30 changes (leaf 8, middle 6, implementation 4, types 4, cosmetic 4, unrelated 4), 570 (change, step) rows in the blind label sheet. Candidate lists were converted again with the I3b rule for the unrelated pool (3 files, 20 candidates removed). Hashes of draws and sheets: `env-record/draw-hashes.json`; the files themselves are outside the repository in `g1b-env/draws` and `g1b-env/labeling`.
+- Blind label sheet: `g1b-env/labeling/EXPLORATORY-labels-blind.csv`, no coverage column. The analyzer author does not fill it.
+- Hop-distance (U22) for the 57 selected symbols: 47 found in the call-edge graph, 10 not found (no function head at the mapped line), 15 have a path over resolved direct calls (2 hops: 3, 3: 5, 4: 2, 5: 4, 7: 1), 42 have none. "No path" is not "unreachable": dispatch through the NestJS container, strategies and the event bus is not crossed. The first version of `hop-distance.mjs` missed constructors, getters and anonymous functions; it was fixed and the report regenerated.
+- Pool and candidate sizes are in `env-record/predraw/`. Not done: I2, U15a (no cap set; owner decision), the owner's blind labeling, freeze, analyzer, M4, M5.
