@@ -53,3 +53,16 @@ Test run: 186 of 186 pass.
 ## Known limits
 - `exercisesStep` uses the same search from the step's entrypoint; a mock that cuts the chain makes it false (AC-10b), but a test double injected by hand (not a module mock) is not detected.
 - Nothing claims coverage; `coverage-not-provided` and `history-not-used` are in every report.
+
+# M8 summary (2026-12-10)
+Test run: 191 of 191 pass.
+- `src/report/render.ts` (new; the renderers moved out of `impact.ts`): the text summary follows MVP_SPEC 1.1 (header with base, merge-base and head; Changed; JOURNEY IMPACT with a `changed <- dependent   call at file:line` chain per hop; TESTS TO RUN FIRST; "Not analyzed" footer). Weak-evidence, truncation and completeness sentences are kept under each row.
+- HTML: one file, inline CSS only, no script, no link, no external URL; `lang`, header, main, footer, h1/h2, a table with caption and `scope` headers, every impact row and every test expandable with `<details>`, level written in words, a visible `role="status"` banner when the tree is dirty, every repository string escaped.
+- Tests (report.test.ts): AC-17 (landmarks, details per row, no script or URL, dirty banner present and absent, markup in names inert), text section order, level in words.
+
+## Choices and limits
+1. The step header shows "NO EVIDENCE" (no hyphen) as a label; the JSON status stays `no-evidence`.
+2. Test names show the file path, not an individual `it`, because test granularity is the file (M6 choice 1). The 1.1 example `pricing.test.ts > calculates tax` cannot be produced.
+3. Spec 1.1 shows `di-resolution` among unresolved reasons; that reason is reserved and not emitted (3.5), so real output lists the reasons the extractor emits.
+4. Accessibility was checked structurally by tests only (landmarks, headings, scopes). No screen reader or contrast tool was run, and no accessibility claim is made beyond that.
+5. `schemas/report.schema.json` is still not written.

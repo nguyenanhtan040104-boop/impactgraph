@@ -89,7 +89,7 @@ test("AC-11: coverage-not-provided and history-not-used are stated; no output cl
   assert.ok(rep.limitations.includes("coverage-not-provided"));
   assert.ok(rep.limitations.includes("history-not-used"));
   const text = renderText(rep) + renderHtml(rep);
-  assert.match(text, /Coverage is not provided and history is not used/);
+  assert.match(text, /coverage not provided; history not used/);
   assert.doesNotMatch(text, /\b(covered|uncovered|covers)\b/i);
 });
 

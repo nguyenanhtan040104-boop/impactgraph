@@ -100,7 +100,7 @@ test("AC-16: --fail-on confirmed exits 1 on a confirmed impact and 0 on a cosmet
   edit(r, "src/payment/payment-service.ts", CHARGE_EDIT[0], CHARGE_EDIT[1]);
   const hit = cli(r.dir, "analyze", "--base", base, "--fail-on", "confirmed");
   assert.equal(hit.status, 1);
-  assert.match(hit.out, /process_payment: CONFIRMED, distance 0/);
+  assert.match(hit.out, /checkout \/ process_payment +CONFIRMED +journey criticality: high/);
   r.git("checkout", "--", ".");
   edit(r, "src/pricing/pricing-service.ts", "    return roundCurrency(", "    // note\n\n    return roundCurrency(");
   assert.equal(cli(r.dir, "analyze", "--base", base, "--fail-on", "potential").status, 0);
@@ -136,7 +136,7 @@ test("AC-13: a project with no tests succeeds with testsRecommended 0 and says s
   const rep = JSON.parse(readFileSync(join(r.dir, ".impactgraph/out/report.json"), "utf8")) as { summary: { testsRecommended: number }; limitations: string[] };
   assert.equal(rep.summary.testsRecommended, 0);
   assert.ok(rep.limitations.includes("coverage-not-provided"));
-  assert.match(v.out, /Tests to run first: 0 found/);
+  assert.match(v.out, /TESTS TO RUN FIRST\n  none/);
   void base;
 });
 

@@ -255,3 +255,74 @@ test("the report is deterministic: two runs on the same snapshot give identical 
   edit(c.r, "src/util/money.ts", "Math.round(value * 100) / 100", "Math.round(value * 1000) / 1000");
   assert.equal(JSON.stringify(run(c)), JSON.stringify(run(c)));
 });
+
+// ---------------------------------------------------------------------------------------------------------
+// M8: text summary of MVP_SPEC 1.1 and AC-17
+// ---------------------------------------------------------------------------------------------------------
+
+test("M8 text: header, CHANGED, JOURNEY IMPACT, TESTS TO RUN FIRST and the not-analyzed footer, in that order", (t) => {
+  const c = shopRepo(t);
+  edit(c.r, "src/util/money.ts", "Math.round(value * 100) / 100", "Math.round(value * 1000) / 1000");
+  const text = renderText(run(c));
+  const at = (s: string): number => { const i = text.indexOf(s); assert.ok(i >= 0, `missing: ${s}`); return i; };
+  assert.match(text, /^ImpactGraph \d+\.\d+\.\d+\nbase \S+ \(merge-base [0-9a-f]{7}\)   head [0-9a-f]{7} \(working tree\)\nAnalyzed uncommitted changes/);
+  assert.ok(at("Changed: src/util/money.ts#roundCurrency") < at("JOURNEY IMPACT"));
+  assert.ok(at("JOURNEY IMPACT") < at("TESTS TO RUN FIRST"));
+  assert.ok(at("TESTS TO RUN FIRST") < at("Not analyzed: coverage not provided; history not used;"));
+  assert.match(text, /checkout \/ calculate_total {3}CONFIRMED {3}journey criticality: high/);
+  assert.match(text, /roundCurrency <- PricingService\.calculate {3}call at src\/pricing\/pricing-service\.ts:\d+/);
+  assert.match(text, /checkout \/ process_payment {3}NO EVIDENCE[\s\S]*no static path found; \d+ unresolved sites? downstream/);
+  assert.match(text, /\n {2}1 {2}test\/pricing\.test\.ts {3}confirmed, distance 2/);
+});
+
+test("AC-17: report.html for a confirmed change is one file with landmarks, headings, expandable evidence and no scripts or external URLs", (t) => {
+  const c = shopRepo(t);
+  edit(c.r, PAY, 'throw new Error("amount must be positive");', 'throw new Error("amount must be > 0");');
+  const html = renderHtml(run(c));
+  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  for (const tag of ["<header>", "<main>", "<footer>", "<h1>", "<h2 ", "<caption>", 'scope="col"', 'scope="row"']) assert.ok(html.includes(tag), tag);
+  assert.ok(!/<script/i.test(html));
+  assert.doesNotMatch(html, /(https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
+  assert.doesNotMatch(html, /<link |<img |src=|href=/i);
+  const rows = (html.match(/<tr><th scope="row">/g) ?? []).length;
+  const details = (html.match(/<details><summary>Evidence for checkout/g) ?? []).length + (html.match(/<details><summary>Evidence for reports/g) ?? []).length;
+  assert.equal(rows, 5);
+  assert.equal(details, rows, "every impact row expands to its evidence");
+  assert.match(html, /<td class="level">CONFIRMED<\/td>/);
+  assert.match(html, /<td class="level">NO EVIDENCE<\/td>/);
+});
+
+test("AC-17: a dirty tree shows the visible banner; a clean tree does not", (t) => {
+  const c = shopRepo(t);
+  edit(c.r, PAY, 'throw new Error("amount must be positive");', 'throw new Error("amount must be > 0");');
+  assert.match(renderHtml(run(c)), /<p class="banner" role="status">Analyzed uncommitted changes/);
+  c.r.commitAll("edit");
+  const clean = analyzeRepository({ cwd: c.r.dir, baseRef: c.base });
+  assert.equal(clean.snapshot?.kind, "commit");
+  assert.doesNotMatch(renderHtml(clean), /Analyzed uncommitted changes/);
+  assert.doesNotMatch(renderText(clean), /Analyzed uncommitted changes/);
+});
+
+test("AC-17: a symbol, file or journey name containing markup is inert in HTML", (t) => {
+  const c = shopRepo(t);
+  edit(c.r, PAY, 'throw new Error("amount must be positive");', 'throw new Error("amount must be > 0");');
+  const rep = run(c);
+  const evil = '<script>alert("x")</script>&<img src=x onerror=1>';
+  const p = rep.journeyImpacts.find((i) => i.step === "process_payment")!;
+  rep.display.nodes[p.changedSymbol!] = evil;
+  rep.journeyImpacts[0]!.journey = evil;
+  rep.unmappedChanges.push({ file: evil, reason: "non-source-file" });
+  rep.limitations.push(evil);
+  rep.changes.push({ symbol: `sym:${evil}`, file: evil, module: false, cosmetic: false, evidence: [] });
+  const html = renderHtml(rep);
+  assert.ok(!html.includes("<script>") && !html.includes("<img"));
+  assert.ok(html.includes("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&amp;&lt;img src=x onerror=1&gt;"));
+});
+
+test("level is stated in words in text and HTML, not by style alone", (t) => {
+  const c = shopRepo(t);
+  edit(c.r, PAY, "export class PaymentService", "export const PAYMENT_VERSION = 2;\n\nexport class PaymentService");
+  const rep = run(c);
+  assert.match(renderHtml(rep), /<td class="level">POTENTIAL \(possibly related\)<\/td>/);
+  assert.match(renderText(rep), /POTENTIAL \(possibly related\)/);
+});

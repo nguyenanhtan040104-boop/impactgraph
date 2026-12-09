@@ -8,7 +8,7 @@ import { initProject } from "../journey/init.js";
 import { validateJourneys } from "../journey/validate.js";
 import { explain } from "../report/explain.js";
 import { DEFAULT_OUT, FAIL_LEVELS, findingsAtOrAbove, readGraphBeside, readReport, runAnalyze } from "../report/output.js";
-import { renderHtml, renderText } from "../report/impact.js";
+import { renderHtml, renderText } from "../report/render.js";
 import type { Level } from "../graph/model.js";
 
 const pkgUrl = new URL("../../../package.json", import.meta.url);

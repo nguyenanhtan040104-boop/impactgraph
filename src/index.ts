@@ -28,3 +28,4 @@ export * from "./report/explain.js";
 export * from "./ts/tests.js";
 export * from "./impact/tests.js";
 export * from "./report/output.js";
+export * from "./report/render.js";

@@ -3,7 +3,8 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { AnalysisError } from "../errors.js";
 import { canonicalJson, STRENGTH, type Graph, type Level } from "../graph/model.js";
 import { toPosix } from "../util/text.js";
-import { analyzeFull, renderHtml, type ImpactReport } from "./impact.js";
+import { analyzeFull, type ImpactReport } from "./impact.js";
+import { renderHtml } from "./render.js";
 
 export const FAIL_LEVELS: Level[] = ["confirmed", "strongly_supported", "potential", "unknown"];
 export const DEFAULT_OUT = ".impactgraph/out";
