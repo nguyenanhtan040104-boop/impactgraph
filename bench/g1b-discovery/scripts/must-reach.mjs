@@ -7,6 +7,8 @@
 // setup bucket is replaced by (boot entry) union (delta of the baseline test in all three runs). The runs must have been made with --per-test.
 // U24a (owner, 2026-12-10): --baseline-runs b1.json,b2.json,b3.json takes the baseline test from three runs of ANOTHER spec instead of these runs
 // (used when this spec has no read-only test); the boot entry still comes from these runs. The source of the baseline is written to the summary.
+// U25 (owner, 2026-12-10): --subtract-config cfg.json removes, for the named steps only, the functions that OTHER steps execute (intersection of three runs of
+// each listed foreign step), because the chosen test of the step builds its state through other steps' entrypoints. cfg: { "J3-S1": [ { "steps": ["J1-S2a"], "runs": [r1, r2, r3] } ] }.
 // Without --baseline-test the original rule (whole setup bucket) applies. A step whose entrypoint is in the baseline is reported, not hidden.
 // Usage: node must-reach.mjs --runs r1.json,r2.json,r3.json --out-dir DIR [--baseline-test "NAME"]
 // Writes DIR/candidates-<step>.json (input of draw.mjs) and DIR/must-reach-summary.json. Never overwrites. Does not draw. NOT RUN.
@@ -47,17 +49,32 @@ else {
 const stepIds = new Set(runs.flatMap((r) => Object.keys(r.j.steps)));
 const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
 
+const subtractCfg = a["subtract-config"] === undefined ? {} : readJson(a["subtract-config"]);
+const foreignOf = (s) => {
+  const out = new Set();
+  for (const g of subtractCfg[s] ?? []) {
+    if (g.runs.length !== 3) throw new Error(`subtract group for ${s} needs three runs`);
+    const docs = g.runs.map((p) => readJson(p));
+    for (const fs of g.steps) {
+      const sets = docs.map((d) => new Set(d.steps[fs]?.mapped ?? []));
+      if (sets.some((x) => x.size === 0)) throw new Error(`foreign step ${fs} has no mapped functions in ${g.runs.join(",")}`);
+      for (const k of sets[0]) if (sets.every((x) => x.has(k))) out.add(k);
+    }
+  }
+  return out;
+};
 for (const s of [...stepIds].sort()) {
+  const foreign = foreignOf(s);
   const sets = runs.map((r) => new Set(r.j.steps[s]?.mapped ?? []));
   const union = new Set(sets.flatMap((x) => [...x]));
   const inter = [...union].filter((k) => sets.every((x) => x.has(k)));
-  const candidateKeys = inter.filter((k) => !setup.has(k));
+  const candidateKeys = inter.filter((k) => !setup.has(k) && !foreign.has(k));
   const candidates = sortCandidates(candidateKeys.map((k) => { const [file, line, ...rest] = k.split(":"); return { file, symbol: `${rest.join(":")}@${line}`, key: k }; }));
   const out = join(a["out-dir"], `candidates-${s}.json`);
   writeNew(out, JSON.stringify(candidates, null, 2));
   summary.steps[s] = {
     unionSize: union.size, intersectionSize: inter.length, unionMinusIntersection: union.size - inter.length,
-    excludedBySetupBucket: inter.length - candidateKeys.length, candidateCount: candidates.length,
+    excludedBySetupBucket: inter.filter((k) => setup.has(k)).length, excludedAsForeignStep: foreign.size ? inter.filter((k) => !setup.has(k) && foreign.has(k)).length : 0, candidateCount: candidates.length,
     atLeast3: candidates.length >= 3, // S2 counts steps with fewer than 3 as not counting
     candidatesFile: out, candidatesSha256: sha256(JSON.stringify(candidates)),
   };

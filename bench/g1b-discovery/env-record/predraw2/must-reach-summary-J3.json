@@ -1,0 +1,78 @@
+{
+  "note": "Candidates are reachability evidence only; not impact labels.",
+  "exclusionRule": "boot entry plus baseline test delta (U24): Orders resolver > querying > orders",
+  "baselineFrom": "same runs",
+  "journey": "J3",
+  "runs": [
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r1.json",
+      "sha256": "e09ed783218be01d438f434b32923de212d46f1c1a60abc4ed4e7ebf51e8ee50"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r2.json",
+      "sha256": "1864f0b7cf0f93c87139f85b615b4c19778eb28de8d87f5b291f75d5d7c041d3"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r3.json",
+      "sha256": "3f4cea538701d1fecf50a66f1e67a8b2a8d1024290f19ee749f42251e407331c"
+    }
+  ],
+  "setupBucketExcluded": 244,
+  "steps": {
+    "J3-S1": {
+      "unionSize": 623,
+      "intersectionSize": 623,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 147,
+      "excludedAsForeignStep": 434,
+      "candidateCount": 42,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J3\\candidates-J3-S1.json",
+      "candidatesSha256": "026ff9ab0300347a71b7da619305f285aeb7d4b0f8445840b2bb889d9bec1dde"
+    },
+    "J3-S2": {
+      "unionSize": 360,
+      "intersectionSize": 357,
+      "unionMinusIntersection": 3,
+      "excludedBySetupBucket": 125,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 232,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J3\\candidates-J3-S2.json",
+      "candidatesSha256": "368d75ec2ded56ef72b1d760534432e5a5793d103ed392830a4b7ee4708f05db"
+    },
+    "J3-S3": {
+      "unionSize": 363,
+      "intersectionSize": 360,
+      "unionMinusIntersection": 3,
+      "excludedBySetupBucket": 125,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 235,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J3\\candidates-J3-S3.json",
+      "candidatesSha256": "2bb12a3e09ebb39231d1ebead93aaeeb76e7d5b85b65dca58c9a735e8606114a"
+    },
+    "J3-S4": {
+      "unionSize": 412,
+      "intersectionSize": 408,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 142,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 266,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J3\\candidates-J3-S4.json",
+      "candidatesSha256": "8b03c28366d7062870d642ea1e3d51d66df7d13136b3d5fd685d8f31395f94d9"
+    },
+    "J3-S5": {
+      "unionSize": 301,
+      "intersectionSize": 295,
+      "unionMinusIntersection": 6,
+      "excludedBySetupBucket": 121,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 174,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J3\\candidates-J3-S5.json",
+      "candidatesSha256": "1629804064c2c938e5c09a88144f1c1b989172dd6d6c4ee26378c54ef26fbad1"
+    }
+  }
+}

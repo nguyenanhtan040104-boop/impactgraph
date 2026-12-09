@@ -1,0 +1,39 @@
+{
+ "J3-S1": [
+  {
+   "steps": [
+    "J1-S2a",
+    "J1-S2b",
+    "J1-S3",
+    "J1-S4"
+   ],
+   "runs": [
+    "<downloads>/g1b-env/cov5/run-J1-r1.json",
+    "<downloads>/g1b-env/cov5/run-J1-r2.json",
+    "<downloads>/g1b-env/cov5/run-J1-r3.json"
+   ]
+  },
+  {
+   "steps": [
+    "J2-S3"
+   ],
+   "runs": [
+    "<downloads>/g1b-env/cov5/run-J2-r1.json",
+    "<downloads>/g1b-env/cov5/run-J2-r2.json",
+    "<downloads>/g1b-env/cov5/run-J2-r3.json"
+   ]
+  }
+ ],
+ "J4-S3": [
+  {
+   "steps": [
+    "J1-S1"
+   ],
+   "runs": [
+    "<downloads>/g1b-env/cov5/run-J1-r1.json",
+    "<downloads>/g1b-env/cov5/run-J1-r2.json",
+    "<downloads>/g1b-env/cov5/run-J1-r3.json"
+   ]
+  }
+ ]
+}

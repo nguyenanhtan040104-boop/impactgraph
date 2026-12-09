@@ -1,0 +1,23 @@
+{
+ "Shop orders > ordering as authenticated user > addItemToOrder creates a new Order with an item": [
+  "J1-S1"
+ ],
+ "Shop orders > ordering as authenticated user > shipping > setOrderShippingAddress sets shipping address": [
+  "J1-S2a"
+ ],
+ "Shop orders > ordering as authenticated user > shipping > setOrderShippingMethod sets the shipping method": [
+  "J1-S2b"
+ ],
+ "Shop orders > ordering as authenticated user > payment > transitions to the ArrangingPayment state": [
+  "J1-S3"
+ ],
+ "Shop orders > ordering as authenticated user > payment > adds a successful payment and transitions Order state": [
+  "J1-S4"
+ ],
+ "Shop orders > ordering as authenticated user > adjustOrderLine adjusts the quantity": [
+  "J4-S2"
+ ],
+ "Shop orders > ordering as authenticated user > removeItemFromOrder removes the correct item": [
+  "J4-S3"
+ ]
+}

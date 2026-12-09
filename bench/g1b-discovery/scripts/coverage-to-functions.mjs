@@ -22,9 +22,11 @@ const scopeNorm = norm(scopeRoot) + "/";
 const inScope = (p) => norm(p).startsWith(scopeNorm);
 const rel = (p) => relative(scopeRoot, p).split("\\").join("/");
 const stepMap = readJson(a["step-map"]);
+const matchCount = {};
 const stepsOfTest = (name) => {
   const hit = new Set();
-  for (const [k, v] of Object.entries(stepMap)) if (name === k || name.startsWith(k)) for (const s of v) hit.add(s);
+  // Exact names only (decision U25, owner 2026-12-10): a key that matched by prefix once merged two tests into one step.
+  for (const [k, v] of Object.entries(stepMap)) if (name === k) { matchCount[k] = (matchCount[k] ?? 0) + 1; for (const s of v) hit.add(s); }
   return [...hit];
 };
 
@@ -200,6 +202,7 @@ for (const [s, v] of Object.entries(steps)) {
   };
 }
 
+for (const k of Object.keys(stepMap)) if (matchCount[k] !== 1) throw new Error(`step-map key matched ${matchCount[k] ?? 0} tests, expected exactly 1: ${k}`);
 // I3a: seeded sample of 30 mapped functions over the whole run; all must be "exact", (U23) "matched-decorator-position", or (U23a) "matched-reexport-getter" or "matched-implicit-constructor" (30 of 30).
 const allMapped = new Map();
 for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);

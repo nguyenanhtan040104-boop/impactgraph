@@ -1,0 +1,97 @@
+{
+  "J1-S1": {
+    "candidateCount": 233,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "63082843839d9c00b3ac766641bcd4ad590edab61143088288dc204af0136ca3"
+  },
+  "J1-S2a": {
+    "candidateCount": 145,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "63247d9621addde5935a64618f09ee834c2502655e8a95a445c1e663cc89e2e7"
+  },
+  "J1-S2b": {
+    "candidateCount": 205,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "b6e8679267c2b34cf2403e010c397a23868ca8411074005ddd6e5cbb737ba375"
+  },
+  "J1-S3": {
+    "candidateCount": 258,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "8f65f0505c5e129b8064c1058d59bee992ea120f28efeca79049ec19952b5cd7"
+  },
+  "J1-S4": {
+    "candidateCount": 246,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "ed3aaeb4d6524b2a2e9958262b8477427af5721cc1a3d138070795c70325fb96"
+  },
+  "J4-S2": {
+    "candidateCount": 170,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "334dc7d366c98efde08f31f8367b06f2aa58c83c13a40ab2d1cad17bd3a0a40a"
+  },
+  "J4-S3": {
+    "candidateCount": 36,
+    "excludedAsForeignStep": 179,
+    "candidatesSha256": "0ef14ba00047ce7fd345276a080666cbbc56867bd10592e541ad354bcf35a7f5"
+  },
+  "J2-S1": {
+    "candidateCount": 83,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "fb92a0ac156df72ba4fd93eb2facfc123e41972f35ef26f242a65d29a1f7bbf6"
+  },
+  "J2-S2": {
+    "candidateCount": 56,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "9f8b34303a19d4f64e5766b183133c1d69bc063e104049fd2aae623ad4d1ab5b"
+  },
+  "J2-S3": {
+    "candidateCount": 58,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "986549284b6c3e1b55a4d00279588a0b1538d81b1e53b1ee60ebd802301a8e39"
+  },
+  "J2-S4a": {
+    "candidateCount": 39,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "2c0299e9b42c1738feb9d8e3abce37837c3fe7d0165533b8acf07a3a51805650"
+  },
+  "J2-S4b": {
+    "candidateCount": 208,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "9c5c46b1881384305e30ea6c6ca3ab5c99c4f885ce7f8fd162c7dd150080e5a9"
+  },
+  "J3-S1": {
+    "candidateCount": 42,
+    "excludedAsForeignStep": 434,
+    "candidatesSha256": "026ff9ab0300347a71b7da619305f285aeb7d4b0f8445840b2bb889d9bec1dde"
+  },
+  "J3-S2": {
+    "candidateCount": 232,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "368d75ec2ded56ef72b1d760534432e5a5793d103ed392830a4b7ee4708f05db"
+  },
+  "J3-S3": {
+    "candidateCount": 235,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "2bb12a3e09ebb39231d1ebead93aaeeb76e7d5b85b65dca58c9a735e8606114a"
+  },
+  "J3-S4": {
+    "candidateCount": 266,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "8b03c28366d7062870d642ea1e3d51d66df7d13136b3d5fd685d8f31395f94d9"
+  },
+  "J3-S5": {
+    "candidateCount": 174,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "1629804064c2c938e5c09a88144f1c1b989172dd6d6c4ee26378c54ef26fbad1"
+  },
+  "J4-S1": {
+    "candidateCount": 206,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "ad9299213015231d433f358a5d192ca7f31e229c766bc7eda86aed4ad61fe069"
+  },
+  "J4-S4": {
+    "candidateCount": 181,
+    "excludedAsForeignStep": 0,
+    "candidatesSha256": "56c62b34c1aebc6ee4269477b5a7cb029399cd2169f7aaacd55eb2728ec362fe"
+  }
+}

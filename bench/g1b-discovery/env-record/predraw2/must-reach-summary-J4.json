@@ -1,0 +1,45 @@
+{
+  "note": "Candidates are reachability evidence only; not impact labels.",
+  "exclusionRule": "boot entry plus baseline test delta (U24): Shop orders > availableCountries returns enabled countries",
+  "baselineFrom": "<downloads>/g1b-env/cov5/run-J1-r1.json,<downloads>/g1b-env/cov5/run-J1-r2.json,<downloads>/g1b-env/cov5/run-J1-r3.json",
+  "journey": "J4",
+  "runs": [
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J4-r1.json",
+      "sha256": "ea6d13b2ef156e8e1a85934c50b58b6fbd6aa1586532923ca21e40458630b9f1"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J4-r2.json",
+      "sha256": "32c2a676fd4301a97b4cdcc053eed073cb72787674afb38d32dbc905a674698f"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J4-r3.json",
+      "sha256": "26a7507b82d0e6912300d9d1b4952fad9154039497d2d7151ad96834c020d921"
+    }
+  ],
+  "setupBucketExcluded": 299,
+  "steps": {
+    "J4-S1": {
+      "unionSize": 364,
+      "intersectionSize": 359,
+      "unionMinusIntersection": 5,
+      "excludedBySetupBucket": 153,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 206,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J4\\candidates-J4-S1.json",
+      "candidatesSha256": "ad9299213015231d433f358a5d192ca7f31e229c766bc7eda86aed4ad61fe069"
+    },
+    "J4-S4": {
+      "unionSize": 339,
+      "intersectionSize": 334,
+      "unionMinusIntersection": 5,
+      "excludedBySetupBucket": 153,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 181,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov5\\mr-J4\\candidates-J4-S4.json",
+      "candidatesSha256": "56c62b34c1aebc6ee4269477b5a7cb029399cd2169f7aaacd55eb2728ec362fe"
+    }
+  }
+}
