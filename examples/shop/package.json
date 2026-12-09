@@ -1,0 +1,13 @@
+{
+  "name": "impactgraph-example-shop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sample application for ImpactGraph. It has two declared journeys and a pull-request workflow.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

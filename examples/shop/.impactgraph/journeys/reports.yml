@@ -1,0 +1,7 @@
+version: 1
+journey: reports
+description: Staff print a receipt.
+criticality: low
+steps:
+  - name: render_receipt
+    entrypoint: ReportService.render

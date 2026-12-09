@@ -1,0 +1,6 @@
+version: 1
+tsconfig: tsconfig.json
+tests:
+  include: ["**/*.test.ts", "**/*.spec.ts", "**/__tests__/**/*.ts"]
+analysis:
+  maxDepth: 12

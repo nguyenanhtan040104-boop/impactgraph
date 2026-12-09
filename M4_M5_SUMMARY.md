@@ -66,3 +66,12 @@ Test run: 191 of 191 pass.
 3. Spec 1.1 shows `di-resolution` among unresolved reasons; that reason is reserved and not emitted (3.5), so real output lists the reasons the extractor emits.
 4. Accessibility was checked structurally by tests only (landmarks, headings, scopes). No screen reader or contrast tool was run, and no accessibility claim is made beyond that.
 5. `schemas/report.schema.json` is still not written.
+
+# M9 summary (2026-12-10)
+- `examples/shop`: the shop of `fixtures/shop` as its own project, with `.impactgraph/config.yml`, journeys `checkout` (high, four steps) and `reports` (low, one step), a README, and `.github/workflows/impactgraph.yml` (pull_request, `fetch-depth: 0`, `journey validate`, `analyze --base origin/<base> --head HEAD --fail-on confirmed`). `check:fixtures` type-checks it.
+- `test/workflow.test.ts`: the CLI workflow end to end in a temporary git repo (init skips existing files, validate, PR branch with an edit to `roundCurrency`, `--fail-on confirmed` exits 1, saved report re-renders identically, `explain`, comment-only PR exits 0, output directory does not dirty the snapshot), plus a check that the workflow file runs the same command.
+
+## Not done, and why
+1. **The "nine-step workflow of the original brief" is not recorded anywhere in the repository** (MVP_SPEC says only that it is the definition of done). The test above covers the steps the CLI offers and says so in its comment; it must not be read as that list. The owner needs to supply or confirm the nine steps.
+2. The workflow cannot run as-is: impactgraph is not published, so it installs from `vars.IMPACTGRAPH_SOURCE`, a placeholder the owner must set. It is also not active inside this repository (GitHub reads only the root `.github/workflows`). It has never run on GitHub.
+3. AC-19 (Windows, macOS, Linux) needs the existing root `ci.yml` to run on GitHub; it has not run on Linux or macOS. No cross-platform claim.

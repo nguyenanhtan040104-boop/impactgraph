@@ -1,0 +1,14 @@
+version: 1
+journey: checkout
+description: Customer pays for the items in the cart.
+criticality: high
+steps:
+  - name: add_to_cart
+    entrypoint: CartService.addItem
+  - name: calculate_total
+    entrypoint: PricingService.calculate
+  - name: process_payment
+    entrypoint: PaymentService.charge
+    file: src/payment/payment-service.ts
+  - name: confirm_order
+    entrypoint: OrderService.confirm
