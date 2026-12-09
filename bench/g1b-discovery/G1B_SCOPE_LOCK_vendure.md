@@ -88,12 +88,13 @@ Result routing, decided now: if step 1 to 4 fail for reasons that cannot be fixe
 
 Rule: a journey step is an entrypoint symbol in the Program, plus a name written by someone who knows the application. Entrypoints below were found by reading the resolvers at the pin; line numbers are from the pinned checkout and are recorded for traceability only.
 
-### J1 Checkout: cart to placed order (shop API)
+### J1 Checkout: cart to placed order (shop API). Step list revision R3, accepted by the owner 2026-12-09 (19 steps over J1 to J4: 5, 5, 5, 4)
 
 | Step | Entrypoint symbol | Definition (what the step is) |
 |---|---|---|
 | J1-S1 add to cart | `ShopOrderResolver.addItemToOrder` (shop-order.resolver.ts:335) | Add a product variant to the active order; price calculation and order totals update. |
-| J1-S2 set shipping | `ShopOrderResolver.setOrderShippingAddress` (150), `ShopOrderResolver.setOrderShippingMethod` (262), query `eligibleShippingMethods` (225). Names read from source, boundary of the step not confirmed (see verification table, Q1.2) | Choose the shipping address and an eligible shipping method for the order. |
+| J1-S2a set shipping address | `ShopOrderResolver.setOrderShippingAddress` (shop-order.resolver.ts:150) | Set the shipping address of the active order. |
+| J1-S2b set shipping method | `ShopOrderResolver.setOrderShippingMethod` (:262) | Choose a shipping method for the order after the address is set. `eligibleShippingMethods` (:225) is a read-only query and is not a step. |
 | J1-S3 arrange payment | `ShopOrderResolver.transitionOrderToState` (shop-order.resolver.ts:318) | Move the order to `ArrangingPayment` through the order state machine. |
 | J1-S4 pay | `ShopOrderResolver.addPaymentToOrder` (shop-order.resolver.ts:485) | Add a payment through a `PaymentMethodHandler`; order may become `PaymentSettled`. |
 
@@ -103,8 +104,9 @@ Rule: a journey step is an entrypoint symbol in the Program, plus a name written
 |---|---|---|
 | J2-S1 register | `ShopAuthResolver.registerCustomerAccount` (shop-auth.resolver.ts:113) | Create a customer account; a registration event is published. |
 | J2-S2 verify | `ShopAuthResolver.verifyCustomerAccount` (:136) | Verify with a token and set a password. |
-| J2-S3 sign in | `ShopAuthResolver.login` (:68) or `authenticate` (:84) | Authenticate through an authentication strategy. |
-| J2-S4 reset password | `ShopAuthResolver.requestPasswordReset` (:199), `resetPassword` (:214) | Request a token, then reset with the token. |
+| J2-S3 sign in | `ShopAuthResolver.login` (:68) | Native username and password authentication. `authenticate` (:84) is the generic multi-strategy entrypoint and is not a step. |
+| J2-S4a request password reset | `ShopAuthResolver.requestPasswordReset` (:199) | Request a reset token. |
+| J2-S4b reset password | `ShopAuthResolver.resetPassword` (:214) | Reset the password with the token. |
 
 ### J3 Order fulfilment (admin API; cancellation and refund are split into separate steps, owner decision U14)
 
@@ -123,6 +125,7 @@ Rule: a journey step is an entrypoint symbol in the Program, plus a name written
 | J4-S1 apply coupon | `ShopOrderResolver.applyCouponCode` (shop-order.resolver.ts:455) | Apply a coupon; promotion conditions and actions are evaluated. |
 | J4-S2 change quantity | `ShopOrderResolver.adjustOrderLine` (:398) | Quantity change re-runs the order calculation. |
 | J4-S3 remove line | `ShopOrderResolver.removeOrderLine` (:425) | Remove a line; promotions recalculated. |
+| J4-S4 remove coupon | `ShopOrderResolver.removeCouponCode` (:470) | Remove an applied coupon; promotions recalculated. |
 
 ### J5 Catalog browse and search: EXCLUDED from the first lock (owner decision U9)
 
@@ -134,28 +137,31 @@ J1 to J4 are **proposed only**. They become a declaration when a Vendure domain 
 
 ### Journey verification status (U14a)
 
-Nothing below is expert-confirmed. "Source evidence" means I read the pinned source (`packages/core/src`) and found the symbol at the stated line; it does not mean the step name, the step boundary, or the business order is right. Evidence from e2e is a name search of the mutation or query in the spec file (not a check that the test exercises the step as intended).
+Status as of 2026-12-09: every step below is marked `SRC; EXP (owner)`. `SRC` is my reading of the source; `EXP (owner)` is the journey owner's written confirmation. The older sentence that follows described the first draft: "Source evidence" means I read the pinned source (`packages/core/src`) and found the symbol at the stated line; it does not mean the step name, the step boundary, or the business order is right. Evidence from e2e is a name search of the mutation or query in the spec file (not a check that the test exercises the step as intended).
 
-**Status codes.** `SRC` = symbol and line found in the pinned source, not confirmed by a Vendure expert. `INFO` = information is insufficient; the expert must decide. `EXP` = confirmed by a Vendure expert (no step has this status yet).
+**Status codes.** `SRC` = symbol and line found in the pinned source, not confirmed by a Vendure expert. `INFO` = information is insufficient; the expert must decide. `EXP` = confirmed in writing by the journey owner (all 19 steps from 2026-12-09, see below; the journey owner's qualification was accepted by the project owner, who is the same person, without an independent check).
 
 | Step | Proposed entrypoint (class.method, line) | Source evidence | e2e name search (spec files from section 5) | Status | Open question |
 |---|---|---|---|---|---|
-| J1-S1 | `ShopOrderResolver.addItemToOrder` (335) | `@Mutation`, `@Allow(UpdateOrder, Owner)`; calls `ActiveOrderService.getActiveOrder`, then `OrderService.addItemToOrder` | `shop-order`, `order`: found | SRC | Q1.1 |
-| J1-S2 | `ShopOrderResolver.setOrderShippingAddress` (150) and `ShopOrderResolver.setOrderShippingMethod` (262), with query `eligibleShippingMethods` (225) | Both mutations call `ActiveOrderService.getActiveOrder` and then `OrderService.setShippingAddress` / `OrderService.setShippingMethod` | `shop-order`: address 13 mentions, method 10, eligible 10; `order`: method 1; `payment-process`: none | SRC for the three names; INFO for the boundary | Q1.2 |
-| J1-S3 | `ShopOrderResolver.transitionOrderToState` (318) | `@Mutation`, `@Allow(Owner)`; calls `OrderService.transitionToState`; returns nothing if not owner | `shop-order` 35 mentions, `payment-process` 6, `order` 2 | SRC | Q1.3 |
-| J1-S4 | `ShopOrderResolver.addPaymentToOrder` (485) | Calls `OrderService.addPaymentToOrder`; if the order became inactive it calls `CustomerService.createAddressesForNewCustomer` and `SessionService.unsetActiveOrder` | `shop-order` 26, `order` 18, `payment-process` 6 | SRC | Q1.4 |
-| J2-S1 | `ShopAuthResolver.registerCustomerAccount` (113) | `@Mutation` found | `shop-auth`: found | SRC | Q2.1 |
-| J2-S2 | `ShopAuthResolver.verifyCustomerAccount` (136) | found; `refreshCustomerVerification` (184) also exists in the class | `shop-auth`: found | SRC | Q2.2 |
-| J2-S3 | `ShopAuthResolver.login` (68) or `authenticate` (84) | both `@Mutation`; `logout` (96) also exists | `shop-auth`: `authenticate` found; `login` not searched separately | SRC; INFO on which | Q2.3 |
-| J2-S4 | `ShopAuthResolver.requestPasswordReset` (199) then `resetPassword` (214) | both found | `shop-auth`: found | SRC | Q2.4 |
-| J3-S1 | `OrderResolver.settlePayment` (88) | admin `@Mutation` found | `order` 24, `payment-process` 4 | SRC | Q3.1 |
-| J3-S2 | `OrderResolver.addFulfillmentToOrder` (108) | found | `order`, `order-fulfillment`: found | SRC | Q3.2 |
-| J3-S3 | `OrderResolver.transitionFulfillmentToState` (190) | found | `order`, `order-fulfillment`, `fulfillment-process`: found | SRC | Q3.2 |
-| J3-S4 | `OrderResolver.cancelOrder` (118) | found | `order` 40 mentions; describe blocks "cancellation by orderId" (line 1002) and "cancellation by OrderLine" (1123) | SRC | Q3.3 |
-| J3-S5 | `OrderResolver.refundOrder` (128) | found; `settleRefund` (138) and `cancelPayment` (98) are separate mutations | `order` 57 mentions; describe blocks "refunds" (1389) and "refund by amount" (1712) | SRC | Q3.3 |
-| J4-S1 | `ShopOrderResolver.applyCouponCode` (455) | found; `removeCouponCode` (470) also exists | `order-promotion` 238 mentions, `order` 2 | SRC | Q4.1 |
-| J4-S2 | `ShopOrderResolver.adjustOrderLine` (398) | found | `shop-order` 65, `order-promotion` 22 | SRC | Q4.2 |
-| J4-S3 | `ShopOrderResolver.removeOrderLine` (425) | found; `removeAllOrderLines` (440) also exists | `shop-order` 24, `order-promotion` 3 | SRC | Q4.2 |
+| J1-S1 | `ShopOrderResolver.addItemToOrder` (335) | `@Mutation`, `@Allow(UpdateOrder, Owner)`; calls `ActiveOrderService.getActiveOrder`, then `OrderService.addItemToOrder` | `shop-order`, `order`: found | SRC; EXP (owner) | Q1.1 |
+| J1-S2a | `ShopOrderResolver.setOrderShippingAddress` (150) | Calls `ActiveOrderService.getActiveOrder` and then `OrderService.setShippingAddress` | `shop-order`: 13 mentions; `order`, `payment-process`: none | SRC; EXP (owner) | Q1.2 |
+| J1-S2b | `ShopOrderResolver.setOrderShippingMethod` (262) | Calls `ActiveOrderService.getActiveOrder` and then `OrderService.setShippingMethod` | `shop-order` 10, `order` 1, `order-promotion` 21 | SRC; EXP (owner) | Q1.2 |
+| J1-S3 | `ShopOrderResolver.transitionOrderToState` (318) | `@Mutation`, `@Allow(Owner)`; calls `OrderService.transitionToState`; returns nothing if not owner | `shop-order` 35 mentions, `payment-process` 6, `order` 2 | SRC; EXP (owner) | Q1.3 |
+| J1-S4 | `ShopOrderResolver.addPaymentToOrder` (485) | Calls `OrderService.addPaymentToOrder`; if the order became inactive it calls `CustomerService.createAddressesForNewCustomer` and `SessionService.unsetActiveOrder` | `shop-order` 26, `order` 18, `payment-process` 6 | SRC; EXP (owner) | Q1.4 |
+| J2-S1 | `ShopAuthResolver.registerCustomerAccount` (113) | `@Mutation` found | `shop-auth`: found | SRC; EXP (owner) | Q2.1 |
+| J2-S2 | `ShopAuthResolver.verifyCustomerAccount` (136) | found; `refreshCustomerVerification` (184) also exists in the class | `shop-auth`: found | SRC; EXP (owner) | Q2.2 |
+| J2-S3 | `ShopAuthResolver.login` (68) | `@Mutation`, requires the native auth strategy (`requireNativeAuthStrategy`); `authenticate` (84) is generic, `logout` (96) also exists | `shop-auth`: found | SRC; EXP (owner) | Q2.3 |
+| J2-S4a | `ShopAuthResolver.requestPasswordReset` (199) | found | `shop-auth`: found | SRC; EXP (owner) | Q2.4 |
+| J2-S4b | `ShopAuthResolver.resetPassword` (214) | found | `shop-auth`: found | SRC; EXP (owner) | Q2.4 |
+| J3-S1 | `OrderResolver.settlePayment` (88) | admin `@Mutation` found | `order` 24, `payment-process` 4 | SRC; EXP (owner) | Q3.1 |
+| J3-S2 | `OrderResolver.addFulfillmentToOrder` (108) | found | `order`, `order-fulfillment`: found | SRC; EXP (owner) | Q3.2 |
+| J3-S3 | `OrderResolver.transitionFulfillmentToState` (190) | found | `order`, `order-fulfillment`, `fulfillment-process`: found | SRC; EXP (owner) | Q3.2 |
+| J3-S4 | `OrderResolver.cancelOrder` (118) | found | `order` 40 mentions; describe blocks "cancellation by orderId" (line 1002) and "cancellation by OrderLine" (1123) | SRC; EXP (owner) | Q3.3 |
+| J3-S5 | `OrderResolver.refundOrder` (128) | found; `settleRefund` (138) and `cancelPayment` (98) are separate mutations | `order` 57 mentions; describe blocks "refunds" (1389) and "refund by amount" (1712) | SRC; EXP (owner) | Q3.3 |
+| J4-S1 | `ShopOrderResolver.applyCouponCode` (455) | found; `removeCouponCode` (470) also exists | `order-promotion` 238 mentions, `order` 2 | SRC; EXP (owner) | Q4.1 |
+| J4-S2 | `ShopOrderResolver.adjustOrderLine` (398) | found | `shop-order` 65, `order-promotion` 22 | SRC; EXP (owner) | Q4.2 |
+| J4-S3 | `ShopOrderResolver.removeOrderLine` (425) | found; `removeAllOrderLines` (440) also exists | `shop-order` 24, `order-promotion` 3 | SRC; EXP (owner) | Q4.2 |
+| J4-S4 | `ShopOrderResolver.removeCouponCode` (470) | found | `order-promotion`: coupon mentions (337 for `couponCode` overall) | SRC; EXP (owner) | Q4.1 |
 
 **Corrections found while reading source (do not need an expert).**
 - The earlier draft wrote `ShopOrderResolver.setShippingMethod` for J1-S2. The resolver method is `setOrderShippingMethod`; `setShippingMethod` is the `OrderService` method (`order.service.ts:1311`). The J1-S2 row above uses the resolver names.
@@ -179,7 +185,7 @@ Nothing below is expert-confirmed. "Source evidence" means I read the pinned sou
 - Q4.2 Are `adjustOrderLine` and `removeOrderLine` separate steps (as drafted), and is `removeAllOrderLines` out of scope?
 - QX Is `promotion.e2e-spec.ts` a driver of any J4 step (see corrections above)?
 
-**Owner answers received 2026-12-09 (status: SUBMITTED, NOT ACCEPTED as confirmed).** The owner returned the answer sheet `bench/g1b-discovery/JOURNEY_OWNER_ANSWERS.md` with a proposed revised step list: J1-S2 split into S2a `setOrderShippingAddress` and S2b `setOrderShippingMethod` (`eligibleShippingMethods` is a read, excluded); J2-S3 is `login` (not `authenticate`); J2-S4 split into S4a `requestPasswordReset` and S4b `resetPassword`; J3 unchanged with cancel and refund separate (`settleRefund`, `cancelPayment` out); J4 gains S4 `removeCouponCode`; `removeAllOrderLines` out; `promotion.e2e-spec.ts` is not a J4 driver. That is 19 steps (5, 5, 5, 4). The tables above are **not rewritten** until the answers are accepted; this paragraph is the pending revision. Acceptance is blocked by two points recorded in the sheet (section 7): the qualification sentence does not mention Vendure experience, and the sheet header says it was drafted for review, so the owner must confirm in writing that the answers are their own. My read-only check of the source supports the `requireVerification` default, the `ArrangingPayment` requirement, `login` versus `authenticate` and the fulfilment states; it does not support "separate permissions" for cancel and refund (both are `UpdateOrder`) nor `order.e2e-spec.ts` as the main coupon driver (`order-promotion.e2e-spec.ts` is). The owner's "EXP" marks are the owner's writing, not my acceptance; in this document no step is `EXP` yet.
+**Owner answers received and accepted 2026-12-09.** The owner returned `bench/g1b-discovery/JOURNEY_OWNER_ANSWERS.md`, confirmed that the answers are their own, added a sentence on Vendure experience (local, non-production run to study the order, payment and fulfilment flow), and accepted that experience as sufficient for the journey owner role. The step list is now revision R3 (J1-S2 split, J2-S3 `login`, J2-S4 split, J4-S4 `removeCouponCode`, `eligibleShippingMethods`, `authenticate`, `removeAllOrderLines`, `settleRefund`, `cancelPayment` out of the step set, `promotion.e2e-spec.ts` not a J4 driver). Caveats kept on record: (a) the journey owner and the person accepting the qualification are the same person and no independent check was made; (b) two statements in the answers are not supported by my read of the source: cancel and refund both use `UpdateOrder` (not different permissions), and the main coupon driver is `order-promotion.e2e-spec.ts`, not `order.e2e-spec.ts`; neither changes a symbol or a step; (c) J3 starting state `PaymentAuthorized` and the side effects of `addPaymentToOrder` beyond the resolver were not checked by me; (d) C1 is still unchecked by the compiler. Effect: 19 steps, so at least 57 must-reach pairs; no seed has been drawn.
 
 **What closes U14a.** Each of Q1.1 to QX answered in writing by the journey owner, each step marked `EXP` with the confirmed symbol, any change to the step list recorded as a new revision of this table, and check C1 recorded (it needs the compiler, i.e. the environment step). Until then J1 to J4 remain proposed.
 
@@ -270,7 +276,7 @@ Status: the owner chose **option C together with option D** on 2026-12-07. I3a s
 
 **Why `u` matters for G1b (and why it does not simply scale the result).**
 
-1. **G1b-1 (reachability recall).** Must-reach symbols are drawn only from mapped functions, so an unmapped function can never be a must-reach symbol. If the whole executed set has recall `R_full` and the mapped subset has recall `R_mapped`, then `R_full = (1 - u) R_mapped + u R_unmapped`, so `|R_full - R_mapped| = u |R_unmapped - R_mapped| <= u`. The measured recall can therefore differ from the recall over everything the step executes by at most `u` (a worst-case bound, reached only if the analyzer is perfect on one group and fails on the other). The bound matters only when the measured value is within `u` of the 75% threshold. It is a bound on pool bias, not on sampling noise: with at least 3 symbols in each of 16 steps (J1 4, J2 4, J3 5, J4 3), about 48 pairs, one miss moves G1b-1 by about 2 points, which is larger than the bias bound for small `u`.
+1. **G1b-1 (reachability recall).** Must-reach symbols are drawn only from mapped functions, so an unmapped function can never be a must-reach symbol. If the whole executed set has recall `R_full` and the mapped subset has recall `R_mapped`, then `R_full = (1 - u) R_mapped + u R_unmapped`, so `|R_full - R_mapped| = u |R_unmapped - R_mapped| <= u`. The measured recall can therefore differ from the recall over everything the step executes by at most `u` (a worst-case bound, reached only if the analyzer is perfect on one group and fails on the other). The bound matters only when the measured value is within `u` of the 75% threshold. It is a bound on pool bias, not on sampling noise: with at least 3 symbols in each of 19 steps (J1 5, J2 5, J3 5, J4 4), at least 57 pairs, one miss moves G1b-1 by about 2 points, which is larger than the bias bound for small `u`.
 2. **Selection bias (more important than the size of `u`).** What matters most is which functions are unmapped. If they are systematically one kind (class field initializers, decorator-wrapped methods, arrow functions assigned to fields), the pool is skewed toward plain functions that the analyzer may handle better, and G1b-1 is flattered without any dishonest choice. A small `u` concentrated in one kind is worse than a larger `u` spread evenly.
 3. **Candidate pools and labels.** The `reachable` column (7.4) and the "unrelated" category (7.2) use "not executed". An executed but unmapped function can make a change look not executed, and an "unrelated" candidate wrongly look unrelated. This does not affect G1b-1 but affects G1b-2, G1b-4 and the labels.
 4. **Repeatability (I4).** Unmapped functions drop out of the three-run intersection unpredictably only if mapping is unstable; I4 and I3 are checked together.
@@ -394,7 +400,7 @@ No person is named in this document. Names, qualification statements and attesta
 
 | Role | Person | Qualification statement | Attestation date |
 |---|---|---|---|
-| Journey owner | The project owner (declared 2026-12-09: "let me be the expert") | NOT YET WRITTEN: the owner writes one sentence of Vendure experience in `JOURNEY_OWNER_ANSWERS.md` section 1; no experience is assumed by me | NOT YET SIGNED (`JOURNEY_OWNER_ANSWERS.md` section 2) |
+| Journey owner | The project owner | Written in `JOURNEY_OWNER_ANSWERS.md` section 1 (local, non-production Vendure use); accepted by the project owner 2026-12-09, no independent check | Signed 2026-12-09 (`JOURNEY_OWNER_ANSWERS.md` section 2) |
 | Independent labeler | (open) | (open) | (open) |
 | Second reviewer | (open) | (open) | (open) |
 
@@ -537,8 +543,8 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 
 | ID | Open item |
 |---|---|
-| U3a | Journey owner: the owner has declared they take it (2026-12-09); qualification sentence and attestation still blank. Independent labeler and second reviewer: nobody identified; they must be two other people with no exposure to analyzer output. Also U3b (does the labeler see the `reachable` column; I recommend a blind first pass). The owner part of U3c is answered by the owner taking the journey owner role (no ground-truth labeling role). Closes only when all three role records are filled and attested and the conflict matrix is checked against the names. |
-| U14a | A Vendure domain expert answers Q1.1 to QX in writing (section 4, verification status); every step is marked `EXP` with its confirmed symbol; C1 is checked with the compiler (needs the environment step, not authorized). **Status 2026-12-09: the owner has declared they will answer as the Vendure expert; the answer sheet `bench/g1b-discovery/JOURNEY_OWNER_ANSWERS.md` is blank and no step is confirmed.** Today all steps are `SRC` (found in the pinned source) and none is `EXP`. |
+| U3a | Journey owner: the owner, attested 2026-12-09; qualification (local, non-production Vendure use) accepted by the owner. Independent labeler and second reviewer: **nobody identified**; they must be two other people with no exposure to analyzer output; S3 applies if none is found. Also U3b (does the labeler see the `reachable` column; I recommend a blind first pass). The owner part of U3c is answered by the owner taking the journey owner role (no ground-truth labeling role). Closes only when the labeler and second reviewer records are filled and attested and the conflict matrix is checked against the names. |
+| U14a | Journey owner answers accepted 2026-12-09 and step list R3 adopted (19 steps), with the caveats in section 4. **Still open:** C1, the check with the compiler that every entrypoint is in the Program (needs the environment step, not authorized); and, optionally, an independent check of the journey owner's qualification. |
 | U15a | Numeric cap on the unmapped share `u`, if any, per step and file group: set by the owner only after the dry run has produced `u` and the cause breakdown, and registered in DECISIONS.md before the must-reach draw. Also confirm that I3b strictness ("any unmapped function written in `src` without a tool-side explanation fails the step") is intended, and the objective test for "tool-generated" (no function-like node in the source at any line of that file). |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |

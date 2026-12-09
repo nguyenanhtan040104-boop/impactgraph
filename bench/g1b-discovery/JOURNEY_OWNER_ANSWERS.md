@@ -104,6 +104,8 @@ These notes read the pinned source only. I did not run anything. Their purpose i
 
 **7.1b Qualification, status after the added sentence.** The owner states local, non-production use of Vendure to study the order, payment and fulfilment flow, and states no production or project work. Condition 8.3 asks for hands-on Vendure experience (built, run or maintained a project, or contributed to core). "Installed and ran locally" is run experience, at the light end. I do not decide whether it meets 8.3: the project owner decides, and I keep my recommendation of an independent check (a second Vendure-aware person, or a concrete artifact such as the local setup or notes). The qualification is therefore **stated, not yet accepted**. I did not see any trace of the local Vendure run in this environment (Bun is not installed here and no Vendure install exists outside the sparse clone), which is consistent with a run on another machine and is not evidence either way.
 
+**7.1c Acceptance (2026-12-09).** The project owner accepted the journey owner qualification (7.1b) and the answers. Recorded: the journey owner and the accepting person are the same, with no independent check; the two unsupported statements in 7.2 and the unchecked items remain on record. The scope lock adopts step list R3.
+
 **7.2 Claims checked against the pinned source (read only).**
 
 | Owner's statement | What the source shows | Result |
