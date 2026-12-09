@@ -43,5 +43,10 @@ Date: 2026-12-10. Authorized by the owner for the environment step only (environ
 - Candidates per step after intersection of three runs and removal of the setup bucket (before any draw): J1-S1 0, J1-S2a 0, J1-S2b 2, J1-S3 33, J1-S4 56, J4-S2 6, J4-S3 23, J3-S1 24, J3-S2 63, J3-S3 53, J3-S4 16, J3-S5 33, J4-S1 38, J4-S4 23. J1-S1 and J1-S2a have none because everything their tests execute also runs in the setup bucket of the spec.
 - Open for the owner: how to match decorator arrow functions in the mapping (the I3a rule is 30/30), and what to do with steps that have 0 candidates (another representative test, another setup-bucket definition, or not evaluable).
 
+## After U23 and U24 (owner accepted my proposals 2026-12-10; scripts changed, conversions re-run on the same coverage, nothing re-executed on Vendure)
+- `coverage-to-functions.mjs`: status `matched-decorator-position` (U23). I3a now 30/30 in 5 of the 9 runs (J1 r1; J3 r2, r3; J4 r1, r3). Remaining misses: `common/nestjs-graphql-internals.ts:14` and `:17` (TypeScript re-export getters, no source function), `BaseApiKeyStrategy@175` and `JobEntityResolver@11` (implicit class constructors). My earlier statement that the three misses were accessors was wrong; they are re-export getters.
+- `must-reach.mjs --baseline-test` (U24): J1 and J3 candidate counts in lock U24. J4 (`order-promotion`) has no baseline test.
+- Outputs of the re-run are outside the repository (`g1b-env/cov2`).
+
 ## Not done
 I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2e step maps were chosen by me (one clean test per step) and not reviewed by anyone.

@@ -49,7 +49,9 @@ function functionNodes(path) {
         const start = sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
         const bodyStart = n.body ? sf.getLineAndCharacterOfPosition(n.body.getStart(sf)).line + 1 : start;
         const cls = ts.isConstructorDeclaration(n) && n.parent && n.parent.name ? n.parent.name.getText(sf) : null;
-        out.push({ name: nameOf(n), start, bodyStart, className: cls });
+        let inDecorator = false;
+        for (let q = n.parent; q; q = q.parent) if (ts.isDecorator(q)) { inDecorator = true; break; }
+        out.push({ name: nameOf(n), start, bodyStart, className: cls, inDecorator });
       }
       ts.forEachChild(n, visit);
     };
@@ -65,7 +67,11 @@ function classify(path, line, v8Name) {
   const name = cleanV8Name(v8Name);
   const at = nodes.filter((n) => n.start <= line && line <= n.bodyStart);
   if (!at.length) return "no-function-node-at-line";
-  return at.some((n) => n.name === name || (n.name === "constructor" && (name === "constructor" || name === n.className))) ? "exact" : "name-mismatch";
+  if (at.some((n) => n.name === name || (n.name === "constructor" && (name === "constructor" || name === n.className)))) return "exact";
+  // Decision U23 (owner, 2026-12-10): TypeScript emits a wrapper named __decorate.<x> around arrow functions written inside a decorator.
+  // Such a function matches by POSITION when a function-like node inside a decorator covers the mapped line. Reported as its own status.
+  if (v8Name.startsWith("__decorate.") && at.some((n) => n.inDecorator)) return "matched-decorator-position";
+  return "name-mismatch";
 }
 
 // ---- coverage side ----
@@ -176,13 +182,13 @@ for (const [s, v] of Object.entries(steps)) {
   };
 }
 
-// I3a: seeded sample of 30 mapped functions over the whole run; all must be status "exact" (30 of 30).
+// I3a: seeded sample of 30 mapped functions over the whole run; all must be "exact" or (U23) "matched-decorator-position" (30 of 30).
 const allMapped = new Map();
 for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);
 const pool = sortCandidates([...allMapped.entries()].map(([k, m]) => ({ file: m.file, symbol: `${m.name}@${m.line}`, key: k, status: m.status })));
 const sample = partialShuffle(pool, 30, mulberry32(Number(a["i3-seed"])));
-const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, notExact: sample.filter((x) => x.status !== "exact") };
-i3a.pass30of30 = sample.length === 30 && i3a.exact === 30;
+const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, notExact: sample.filter((x) => x.status !== "exact" && x.status !== "matched-decorator-position") };
+i3a.pass30of30 = sample.length === 30 && i3a.notExact.length === 0;
 // whole-run status counts (reported, not a pass criterion)
 const statusCounts = {};
 for (const m of allMapped.values()) statusCounts[m.status] = (statusCounts[m.status] ?? 0) + 1;
@@ -202,4 +208,4 @@ const result = {
   i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
 };
 writeNew(a.out, JSON.stringify(result, null, 2));
-console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
+console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, matchedDecoratorPosition: i3a.matchedDecoratorPosition, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
