@@ -1,0 +1,94 @@
+{
+  "note": "Candidates are reachability evidence only; not impact labels.",
+  "exclusionRule": "boot entry plus baseline test delta (U24): Orders resolver > querying > orders",
+  "i3bFilesExcluded": [
+    "cache/cache-ttl-provider.ts",
+    "common/configurable-operation.ts",
+    "config/system/in-memory-cache-strategy.ts"
+  ],
+  "uCap": 0.02,
+  "baselineFrom": "same runs",
+  "journey": "J3",
+  "runs": [
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r1.json",
+      "sha256": "e09ed783218be01d438f434b32923de212d46f1c1a60abc4ed4e7ebf51e8ee50"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r2.json",
+      "sha256": "1864f0b7cf0f93c87139f85b615b4c19778eb28de8d87f5b291f75d5d7c041d3"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J3-r3.json",
+      "sha256": "3f4cea538701d1fecf50a66f1e67a8b2a8d1024290f19ee749f42251e407331c"
+    }
+  ],
+  "setupBucketExcluded": 244,
+  "steps": {
+    "J3-S1": {
+      "unionSize": 623,
+      "intersectionSize": 623,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 147,
+      "excludedAsI3bFile": 0,
+      "maxU": 0,
+      "excludedAsForeignStep": 434,
+      "candidateCount": 42,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J3\\candidates-J3-S1.json",
+      "candidatesSha256": "026ff9ab0300347a71b7da619305f285aeb7d4b0f8445840b2bb889d9bec1dde"
+    },
+    "J3-S2": {
+      "unionSize": 360,
+      "intersectionSize": 357,
+      "unionMinusIntersection": 3,
+      "excludedBySetupBucket": 125,
+      "excludedAsI3bFile": 4,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 228,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J3\\candidates-J3-S2.json",
+      "candidatesSha256": "8ef1ed38688f2b3a6696ae26af4b1bd289501dd33b7224f6ad3fc2a402addf3e"
+    },
+    "J3-S3": {
+      "unionSize": 363,
+      "intersectionSize": 360,
+      "unionMinusIntersection": 3,
+      "excludedBySetupBucket": 125,
+      "excludedAsI3bFile": 1,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 234,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J3\\candidates-J3-S3.json",
+      "candidatesSha256": "df77783f58683ddd96ed70a620eafa694a9d963623bc6f16faff6a4d5c7ba673"
+    },
+    "J3-S4": {
+      "unionSize": 412,
+      "intersectionSize": 408,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 142,
+      "excludedAsI3bFile": 1,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 265,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J3\\candidates-J3-S4.json",
+      "candidatesSha256": "b86e66fcbac48b0eabb606feef58f2430c7985c774d728379e93eb9e88f9cb64"
+    },
+    "J3-S5": {
+      "unionSize": 301,
+      "intersectionSize": 295,
+      "unionMinusIntersection": 6,
+      "excludedBySetupBucket": 121,
+      "excludedAsI3bFile": 1,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 173,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J3\\candidates-J3-S5.json",
+      "candidatesSha256": "0b877a26748f7197c0c9c9b3cc23f0f6d1279219b45fca56dbf627bac01f3f0f"
+    }
+  }
+}

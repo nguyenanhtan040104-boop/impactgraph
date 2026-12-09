@@ -1,0 +1,120 @@
+{
+  "note": "Candidates are reachability evidence only; not impact labels.",
+  "exclusionRule": "boot entry plus baseline test delta (U24): Shop orders > availableCountries returns enabled countries",
+  "i3bFilesExcluded": [
+    "cache/cache-ttl-provider.ts",
+    "common/configurable-operation.ts",
+    "config/system/in-memory-cache-strategy.ts"
+  ],
+  "uCap": 0.02,
+  "baselineFrom": "same runs",
+  "journey": "J1",
+  "runs": [
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J1-r1.json",
+      "sha256": "4aa044dee1a8fd21c3a00307c53c9259e6615dfe32edbdaa347715ba0c435f88"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J1-r2.json",
+      "sha256": "6639c5eee1bcac61a6d90a910c4eb98f4ee7aa29e6a448c087e93d2b5a13441e"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov5/run-J1-r3.json",
+      "sha256": "e088fe88c462ea68b510e01ead0db90335b79824ab8623242eec1a95191fad75"
+    }
+  ],
+  "setupBucketExcluded": 297,
+  "steps": {
+    "J1-S1": {
+      "unionSize": 396,
+      "intersectionSize": 392,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 159,
+      "excludedAsI3bFile": 2,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 231,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J1-S1.json",
+      "candidatesSha256": "2c87d147f32ea3b9842efd69b0b7da903c98ee7558ff06c83250563da6a16d77"
+    },
+    "J1-S2a": {
+      "unionSize": 289,
+      "intersectionSize": 285,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 140,
+      "excludedAsI3bFile": 1,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 144,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J1-S2a.json",
+      "candidatesSha256": "b4d313d48d9fc849452e270d1705f7d91d592bd8c03ee868a35623d305afbfbe"
+    },
+    "J1-S2b": {
+      "unionSize": 370,
+      "intersectionSize": 366,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 161,
+      "excludedAsI3bFile": 4,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 201,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J1-S2b.json",
+      "candidatesSha256": "650d1dd6ca2ed8aa898f22a08a6921db5230a817e9c4c060acdc3bb7f5ca6c78"
+    },
+    "J1-S3": {
+      "unionSize": 422,
+      "intersectionSize": 418,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 160,
+      "excludedAsI3bFile": 4,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 254,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J1-S3.json",
+      "candidatesSha256": "71904344da56b05fd3641990070361b80d429353994e4a873d6168dc70777031"
+    },
+    "J1-S4": {
+      "unionSize": 419,
+      "intersectionSize": 415,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 169,
+      "excludedAsI3bFile": 3,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 243,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J1-S4.json",
+      "candidatesSha256": "62b0d84d7714aabfa3bfa9c20f4e0dc67c66dc4e2267f4d21e431806e8af8610"
+    },
+    "J4-S2": {
+      "unionSize": 334,
+      "intersectionSize": 330,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 160,
+      "excludedAsI3bFile": 1,
+      "maxU": 0,
+      "excludedAsForeignStep": 0,
+      "candidateCount": 169,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J4-S2.json",
+      "candidatesSha256": "fc4bc8a1dbefcfbb9020c2bf3e6c782c3d4af9211e8ad77498bc3e871de09bd4"
+    },
+    "J4-S3": {
+      "unionSize": 382,
+      "intersectionSize": 378,
+      "unionMinusIntersection": 4,
+      "excludedBySetupBucket": 163,
+      "excludedAsI3bFile": 0,
+      "maxU": 0,
+      "excludedAsForeignStep": 179,
+      "candidateCount": 36,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov6\\mr-J1\\candidates-J4-S3.json",
+      "candidatesSha256": "0ef14ba00047ce7fd345276a080666cbbc56867bd10592e541ad354bcf35a7f5"
+    }
+  }
+}

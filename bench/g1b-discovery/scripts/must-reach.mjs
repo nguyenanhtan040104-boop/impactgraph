@@ -9,6 +9,9 @@
 // (used when this spec has no read-only test); the boot entry still comes from these runs. The source of the baseline is written to the summary.
 // U25 (owner, 2026-12-10): --subtract-config cfg.json removes, for the named steps only, the functions that OTHER steps execute (intersection of three runs of
 // each listed foreign step), because the chosen test of the step builds its state through other steps' entrypoints. cfg: { "J3-S1": [ { "steps": ["J1-S2a"], "runs": [r1, r2, r3] } ] }.
+// U15a (owner, 2026-12-10): (1) files that contain an unmapped in-scope covered function written in src (I3b, `srcWrittenFiles` of the three runs) are
+// excluded from the candidates and the list is written to the summary; (2) --u-cap C (for example 0.02) stops the script when the unmapped share u of any step in any
+// of the three runs exceeds C. u is reported, never used as a correction factor.
 // Without --baseline-test the original rule (whole setup bucket) applies. A step whose entrypoint is in the baseline is reported, not hidden.
 // Usage: node must-reach.mjs --runs r1.json,r2.json,r3.json --out-dir DIR [--baseline-test "NAME"]
 // Writes DIR/candidates-<step>.json (input of draw.mjs) and DIR/must-reach-summary.json. Never overwrites. Does not draw. NOT RUN.
@@ -47,7 +50,12 @@ else {
   }
 }
 const stepIds = new Set(runs.flatMap((r) => Object.keys(r.j.steps)));
-const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
+const i3bFiles = new Set(runs.flatMap((r) => r.j.i3b?.srcWrittenFiles ?? []));
+// --i3b-runs a.json,b.json,...: also take srcWrittenFiles from these runs (all journeys), so that the exclusion is global, not per journey.
+for (const p of a["i3b-runs"] === undefined ? [] : String(a["i3b-runs"]).split(",")) for (const f of readJson(p).i3b?.srcWrittenFiles ?? []) i3bFiles.add(f);
+const uCap = a["u-cap"] === undefined ? null : Number(a["u-cap"]);
+if (uCap !== null) for (const r of runs) for (const [s, v] of Object.entries(r.j.steps)) if (v.unmappedShare_u > uCap) throw new Error(`STOP (U15a): u of ${s} in ${r.p} is ${v.unmappedShare_u} > cap ${uCap}`);
+const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, i3bFilesExcluded: [...i3bFiles].sort(), uCap, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
 
 const subtractCfg = a["subtract-config"] === undefined ? {} : readJson(a["subtract-config"]);
 const foreignOf = (s) => {
@@ -68,13 +76,13 @@ for (const s of [...stepIds].sort()) {
   const sets = runs.map((r) => new Set(r.j.steps[s]?.mapped ?? []));
   const union = new Set(sets.flatMap((x) => [...x]));
   const inter = [...union].filter((k) => sets.every((x) => x.has(k)));
-  const candidateKeys = inter.filter((k) => !setup.has(k) && !foreign.has(k));
+  const candidateKeys = inter.filter((k) => !setup.has(k) && !foreign.has(k) && !i3bFiles.has(k.split(":")[0]));
   const candidates = sortCandidates(candidateKeys.map((k) => { const [file, line, ...rest] = k.split(":"); return { file, symbol: `${rest.join(":")}@${line}`, key: k }; }));
   const out = join(a["out-dir"], `candidates-${s}.json`);
   writeNew(out, JSON.stringify(candidates, null, 2));
   summary.steps[s] = {
     unionSize: union.size, intersectionSize: inter.length, unionMinusIntersection: union.size - inter.length,
-    excludedBySetupBucket: inter.filter((k) => setup.has(k)).length, excludedAsForeignStep: foreign.size ? inter.filter((k) => !setup.has(k) && foreign.has(k)).length : 0, candidateCount: candidates.length,
+    excludedBySetupBucket: inter.filter((k) => setup.has(k)).length, excludedAsI3bFile: inter.filter((k) => !setup.has(k) && !foreign.has(k) && i3bFiles.has(k.split(":")[0])).length, maxU: Math.max(0, ...runs.map((r) => r.j.steps[s]?.unmappedShare_u ?? 0)), excludedAsForeignStep: foreign.size ? inter.filter((k) => !setup.has(k) && foreign.has(k)).length : 0, candidateCount: candidates.length,
     atLeast3: candidates.length >= 3, // S2 counts steps with fewer than 3 as not counting
     candidatesFile: out, candidatesSha256: sha256(JSON.stringify(candidates)),
   };
