@@ -18,6 +18,7 @@ Rules they follow: no ImpactGraph import (scope lock 6.5); they read the pinned 
 | `labels.mjs` | `blind`: stable change ids and a label sheet without any coverage column (U3b). `validate`: completeness and allowed values. `join`: adds the mechanical `reachable` column and checks that impacted-and-not-executed has a chain. Never fills `impact`, `impact_basis`, `chain` or `confidence`. | 7.4, 8.2 |
 | `m-a-checks.mjs` | Comparisons for I1, I2 and I4 from `--per-test` outputs; expected keys are chosen before running. | 6.3 |
 | `evaluate-g1b.mjs` | G1b-1 to G1b-6 and G1b-D with the formulas, denominators and evaluability rules of lock section 10; exploratory mode prints values only. Requires the frozen-labels hash. | 10, 8.4 |
+| `selftest.mjs` | Self-test on synthetic fixtures with hand-computed answers (evaluate-g1b formulas and denominators, labels validate and join, m-a-checks i4). Touches no Vendure file. Passing proves only that the scripts compute what the fixtures say. | all |
 
 ## Known limits, stated up front
 

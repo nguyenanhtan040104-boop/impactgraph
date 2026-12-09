@@ -55,14 +55,18 @@ if (cmd === "blind") {
   if (cmd === "validate") { console.log(JSON.stringify({ rows: rows.length, problems: problems.length })); for (const p of problems.slice(0, 200)) console.log(p); process.exit(problems.length ? 1 : 0); }
 
   const runs = readJson(a.runs);
+  // A step is looked up in EVERY run group (a step can live in another journey's runs, for example J4-S2 and J4-S3 in the shop-order runs);
+  // it must appear in all three runs of exactly one group.
   const stepKeys = {};
-  for (const [j, paths] of Object.entries(runs)) {
-    if (paths.length !== 3) throw new Error(`journey ${j} needs exactly three runs`);
-    const docs = paths.map((p) => readJson(p));
-    for (const s of steps.filter((x) => journeyOf(x) === j)) {
-      const sets = docs.map((d) => new Set(d.steps[s]?.mapped ?? []));
-      stepKeys[s] = [...sets[0]].filter((k) => sets.every((x) => x.has(k))).map((k) => { const [file, line, ...rest] = k.split(":"); return { file, line: Number(line), name: rest.join(":").replace(/^(get|set|async|static) /, "") }; });
-    }
+  const groups = Object.entries(runs).map(([j, paths]) => {
+    if (paths.length !== 3) throw new Error(`run group ${j} needs exactly three runs`);
+    return { j, docs: paths.map((p) => readJson(p)) };
+  });
+  for (const s of steps) {
+    const holders = groups.filter((g) => g.docs.every((d) => d.steps?.[s]));
+    if (holders.length !== 1) throw new Error(`step ${s} is in ${holders.length} run groups, expected exactly 1`);
+    const sets = holders[0].docs.map((d) => new Set(d.steps[s].mapped ?? []));
+    stepKeys[s] = [...sets[0]].filter((k) => sets.every((x) => x.has(k))).map((k) => { const [file, line, ...rest] = k.split(":"); return { file, line: Number(line), name: rest.join(":").replace(/^(get|set|async|static) /, "") }; });
   }
   const byId = new Map(changes.map((c) => [c.change_id, c]));
   const out = [];
