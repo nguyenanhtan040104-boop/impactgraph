@@ -1,0 +1,25 @@
+{
+  "note": "Must-reach draw repeated after U15a, seed 20270101 unchanged. Change draw and label sheet unchanged (draw-hashes-2.json).",
+  "files": {
+    "draws3/mr-J1-S1.json": "1c672c7454a9626bafec649f2234e0e1f48fb518c9c5e798205a446c582d1083",
+    "draws3/mr-J1-S2a.json": "a55997c555e0d7ed672e3600561517131287fea128b33c2fca5dcb5b79a4f775",
+    "draws3/mr-J1-S2b.json": "f65a085a5fc6d8927b52e6f62c1f1ce554176da9641b6511d7413b0a84742dda",
+    "draws3/mr-J1-S3.json": "d53893dc56480d1e175c86ca993281cf684aef0ada927bfda8908458f22e783c",
+    "draws3/mr-J1-S4.json": "841a0d630e12e1becd1554d5f3c13077b30e7919e6b0f80de16151cbd7855f6d",
+    "draws3/mr-J2-S1.json": "179f23cbcf0f5c350366d6d4d3df7535c3802ecf7a7633bd40c531b0e3712bd5",
+    "draws3/mr-J2-S2.json": "3d1c9428900513688e232ed2ff00472907b8c8103140efc00767df08e902da1b",
+    "draws3/mr-J2-S3.json": "1e00b4f51cd8b0f3b1fe48a38d359c02d2943ebd26e244be213935fd19cd497f",
+    "draws3/mr-J2-S4a.json": "995346723904cfc8b8befb85844671fd9f8e6addb357ba15748bed60bf15152c",
+    "draws3/mr-J2-S4b.json": "ea2135815e819b3d81bb8dc6b5db8c09616d693124a83902a98942fd3b639349",
+    "draws3/mr-J3-S1.json": "900057cbbad4aa09df6409dd85da2220f7979e3b454a6d3246443ab95fac866b",
+    "draws3/mr-J3-S2.json": "fac1e961ed7131ed62b7d15cb540a6906c5977f9d06999748ed0b772296f39fe",
+    "draws3/mr-J3-S3.json": "f56f0e1668d554fb5659a680e7565096deecb1378165f0a71285dfa0da5befab",
+    "draws3/mr-J3-S4.json": "33aa7dcdee260513a3a63fb0d79ab1126b6a19e64a650c3fbffcdeab4c83adc6",
+    "draws3/mr-J3-S5.json": "fcba81962f38df5adcde4ba7cb947c274cec15290a21acde293ca3325d5b9b0a",
+    "draws3/mr-J4-S1.json": "93ca029ad039ed11aecb49889c530fc93f41daea2043dcb154f9bde551af7b81",
+    "draws3/mr-J4-S2.json": "70751826f4825cda42310cd24d7d4393fe6eb6c7f150988f6b06f206e029407d",
+    "draws3/mr-J4-S3.json": "2ca7ae44a709516b59793b0f3632f25e9a9fc8aeade2292e42684c25e43af534",
+    "draws3/mr-J4-S4.json": "8be73400519e6380c256d434df2dcf397c0071ddde736c79aa9ef9058e14f4ee",
+    "labeling2/EXPLORATORY-hop-distance-v2.json": "3a08a659b237d3076157e46db2000ef675848db071df5ed8177680a133bc6a42"
+  }
+}
