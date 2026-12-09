@@ -55,3 +55,9 @@ Date: 2026-12-10. Authorized by the owner for the environment step only (environ
 
 ## Not done
 I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2e step maps were chosen by me (one clean test per step) and not reviewed by anyone.
+
+## Pools (`pools.mjs`, no seed involved; files kept outside the repository in `g1b-env/pools`, summary with hashes in `env-record/pools-summary.json`)
+- Run on the first coverage run of J1, J3, J4 (converted with U23, U23a) and J2: 585 in-scope files, 3231 function-like declarations in scope, 779 reached functions, 0 missing entrypoints.
+- Pool sizes: leaf 249, middle 221, implementation 574, cosmetic 779, types 78, unrelated 2337. Enough for the planned 8, 6, 4, 4, 4, 4 changes.
+- "Reached" comes from one run of the single test chosen per step, so the leaf and middle pools depend on those test choices (mine, not reviewed). The unrelated pool is only a necessary condition; chains still have to be documented by the labeler.
+- Nothing drawn. The draw needs the exploratory seed (U21), which the owner registers.

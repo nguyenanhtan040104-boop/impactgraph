@@ -1,0 +1,40 @@
+{
+  "note": "Mechanical pools only; the labeler documents chains and decides impact. Not impact labels.",
+  "tsconfig": "<downloads>/g1b-env/vendure/packages/core/build/tsconfig.build.json",
+  "programFilesInScope": 585,
+  "functionLikeInScope": 3231,
+  "reachedFunctions": 779,
+  "missingEntrypoints": [],
+  "pools": {
+    "leaf": {
+      "size": 249,
+      "file": "<downloads>\\g1b-env\\pools\\pool-leaf.json",
+      "sha256": "f758c583d37494c4d08537b46a17394fc0178d387eddfc397d665851cfe3757b"
+    },
+    "middle": {
+      "size": 221,
+      "file": "<downloads>\\g1b-env\\pools\\pool-middle.json",
+      "sha256": "a38b5b7c317522fab5785abf099f3ef9f3ce224ab9eed8820728b614bad7adbc"
+    },
+    "implementation": {
+      "size": 574,
+      "file": "<downloads>\\g1b-env\\pools\\pool-implementation.json",
+      "sha256": "dad6ca4b9bd0db938aec16c78f7b0f5ca94f194355f4742eb2a802eeaa559bb3"
+    },
+    "cosmetic": {
+      "size": 779,
+      "file": "<downloads>\\g1b-env\\pools\\pool-cosmetic.json",
+      "sha256": "f778683ff80daafe5735b7cde69b0ffa6b470782916ad10754f2ef498edf564d"
+    },
+    "types": {
+      "size": 78,
+      "file": "<downloads>\\g1b-env\\pools\\pool-types.json",
+      "sha256": "409fb510d870bb7c5a428d63bfccdc0e8231f854db0dc84d4c7ecc53a35f049e"
+    },
+    "unrelated": {
+      "size": 2337,
+      "file": "<downloads>\\g1b-env\\pools\\pool-unrelated.json",
+      "sha256": "98437dfa52db3b9a5a2f4158e79e4caeb790f587a112c444ed9353321592c2fe"
+    }
+  }
+}
