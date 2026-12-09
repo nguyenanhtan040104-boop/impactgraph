@@ -23,3 +23,4 @@ export * from "./journey/config.js";
 export * from "./journey/init.js";
 export * from "./journey/validate.js";
 export { closestMatches, editDistance } from "./util/closest.js";
+export * from "./report/impact.js";
