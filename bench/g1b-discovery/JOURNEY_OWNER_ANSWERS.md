@@ -8,6 +8,8 @@ Source: `G1B_SCOPE_LOCK_vendure.md` section 4 (verification status) and 8.3.
 
 I am a full-stack web developer and Computer Engineering graduate ([university removed]) with hands-on experience building TypeScript/Node.js applications and evaluating e-commerce backend workflows and GraphQL API architectures.
 
+**Added sentence on Vendure experience (owner-confirmed 2026-12-09).** The text was first supplied as a conditional template ("use only if true") and was not the owner's wording; the owner then confirmed that it is true and asked that it be recorded verbatim: "Tôi chưa từng vận hành dự án Vendure thực tế trên môi trường production, nhưng đã tự cài đặt và chạy thử Vendure local để nghiên cứu luồng giỏ hàng, thanh toán và xử lý đơn hàng (order/payment/fulfilment) phục vụ cho việc phân tích kiến trúc GraphQL API."
+
 ## 2. Attestation (journey owner)
 
 "I have not seen any ImpactGraph output for Vendure. I will not look at any until the label file is frozen and hashed. I did not write the analyzer or its benchmark scripts. I will not label changes or edit a label or a verdict."
@@ -95,10 +97,12 @@ These notes read the pinned source only. I did not run anything. Their purpose i
 
 **7.1 Status: not yet accepted as confirmed.** Two reasons.
 
-1. *Qualification.* The condition proposed in section 8.3 of the scope lock is hands-on **Vendure** experience on the order, payment and fulfilment flow. The sentence in section 1 describes TypeScript, Node.js, e-commerce backends and GraphQL, and does not mention Vendure. By the condition as written the qualification is not yet shown. The owner can add one sentence of concrete Vendure experience (for example a project built or run on Vendure) or decide that the condition is met on other grounds. Because the project owner is also the person accepting the qualification, I recommend a second person, or a concrete artifact, to support it; this is a recommendation, not a requirement.
+1. *Qualification.* The condition proposed in section 8.3 of the scope lock is hands-on **Vendure** experience on the order, payment and fulfilment flow. The sentence in section 1 describes TypeScript, Node.js, e-commerce backends and GraphQL, and does not mention Vendure. By the condition as written the qualification is not yet shown. (Update: the owner has now added one, see section 1 and 7.1b.) The owner can add one sentence of concrete Vendure experience (for example a project built or run on Vendure) or decide that the condition is met on other grounds. Because the project owner is also the person accepting the qualification, I recommend a second person, or a concrete artifact, to support it; this is a recommendation, not a requirement.
 2. *Authorship of the answers.* The sheet header says "drafted for review (to be reviewed and submitted by the journey owner)" and the answers cite many Vendure internals in a uniform style. The rule is that the journey owner writes the answers in their own words and no assistant drafts them. I cannot tell who drafted the text. Please confirm in writing that the answers are yours, checked by you against Vendure, so the attestation stays true.
 
 **7.1a Owner reply, 2026-12-09.** The owner confirmed and added to the request in 7.1. Recorded: (1) authorship: the owner confirms the answers are theirs (point 2 of 7.1 is answered by this reply). (2) qualification: the owner will add a sentence of Vendure experience, but **no such sentence has been provided yet**, so point 1 of 7.1 is still open. I have not written or suggested its content. When the owner supplies it, it goes into section 1 in their words.
+
+**7.1b Qualification, status after the added sentence.** The owner states local, non-production use of Vendure to study the order, payment and fulfilment flow, and states no production or project work. Condition 8.3 asks for hands-on Vendure experience (built, run or maintained a project, or contributed to core). "Installed and ran locally" is run experience, at the light end. I do not decide whether it meets 8.3: the project owner decides, and I keep my recommendation of an independent check (a second Vendure-aware person, or a concrete artifact such as the local setup or notes). The qualification is therefore **stated, not yet accepted**. I did not see any trace of the local Vendure run in this environment (Bun is not installed here and no Vendure install exists outside the sparse clone), which is consistent with a run on another machine and is not evidence either way.
 
 **7.2 Claims checked against the pinned source (read only).**
 
