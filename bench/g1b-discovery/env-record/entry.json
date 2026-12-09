@@ -1,0 +1,4 @@
+{"J1-S1":"ShopOrderResolver.addItemToOrder","J1-S2a":"ShopOrderResolver.setOrderShippingAddress","J1-S2b":"ShopOrderResolver.setOrderShippingMethod","J1-S3":"ShopOrderResolver.transitionOrderToState","J1-S4":"ShopOrderResolver.addPaymentToOrder",
+"J2-S1":"ShopAuthResolver.registerCustomerAccount","J2-S2":"ShopAuthResolver.verifyCustomerAccount","J2-S3":"ShopAuthResolver.login","J2-S4a":"ShopAuthResolver.requestPasswordReset","J2-S4b":"ShopAuthResolver.resetPassword",
+"J3-S1":"OrderResolver.settlePayment","J3-S2":"OrderResolver.addFulfillmentToOrder","J3-S3":"OrderResolver.transitionFulfillmentToState","J3-S4":"OrderResolver.cancelOrder","J3-S5":"OrderResolver.refundOrder",
+"J4-S1":"ShopOrderResolver.applyCouponCode","J4-S2":"ShopOrderResolver.adjustOrderLine","J4-S3":"ShopOrderResolver.removeOrderLine","J4-S4":"ShopOrderResolver.removeCouponCode"}

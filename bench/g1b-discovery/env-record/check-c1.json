@@ -1,0 +1,151 @@
+{
+  "note": "Environment-state record for C1, S4, S5; not a verdict.",
+  "tsconfig": "<downloads>/g1b-env/vendure/packages/core/build/tsconfig.build.json",
+  "programFiles": 715,
+  "c1": {
+    "J1-S1": {
+      "symbol": "ShopOrderResolver.addItemToOrder",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:332"
+      ]
+    },
+    "J1-S2a": {
+      "symbol": "ShopOrderResolver.setOrderShippingAddress",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:147"
+      ]
+    },
+    "J1-S2b": {
+      "symbol": "ShopOrderResolver.setOrderShippingMethod",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:259"
+      ]
+    },
+    "J1-S3": {
+      "symbol": "ShopOrderResolver.transitionOrderToState",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:315"
+      ]
+    },
+    "J1-S4": {
+      "symbol": "ShopOrderResolver.addPaymentToOrder",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:482"
+      ]
+    },
+    "J2-S1": {
+      "symbol": "ShopAuthResolver.registerCustomerAccount",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-auth.resolver.ts:110"
+      ]
+    },
+    "J2-S2": {
+      "symbol": "ShopAuthResolver.verifyCustomerAccount",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-auth.resolver.ts:133"
+      ]
+    },
+    "J2-S3": {
+      "symbol": "ShopAuthResolver.login",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-auth.resolver.ts:65"
+      ]
+    },
+    "J2-S4a": {
+      "symbol": "ShopAuthResolver.requestPasswordReset",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-auth.resolver.ts:196"
+      ]
+    },
+    "J2-S4b": {
+      "symbol": "ShopAuthResolver.resetPassword",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-auth.resolver.ts:211"
+      ]
+    },
+    "J3-S1": {
+      "symbol": "OrderResolver.settlePayment",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/admin/order.resolver.ts:85"
+      ]
+    },
+    "J3-S2": {
+      "symbol": "OrderResolver.addFulfillmentToOrder",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/admin/order.resolver.ts:105"
+      ]
+    },
+    "J3-S3": {
+      "symbol": "OrderResolver.transitionFulfillmentToState",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/admin/order.resolver.ts:187"
+      ]
+    },
+    "J3-S4": {
+      "symbol": "OrderResolver.cancelOrder",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/admin/order.resolver.ts:115"
+      ]
+    },
+    "J3-S5": {
+      "symbol": "OrderResolver.refundOrder",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/admin/order.resolver.ts:125"
+      ]
+    },
+    "J4-S1": {
+      "symbol": "ShopOrderResolver.applyCouponCode",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:452"
+      ]
+    },
+    "J4-S2": {
+      "symbol": "ShopOrderResolver.adjustOrderLine",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:395"
+      ]
+    },
+    "J4-S3": {
+      "symbol": "ShopOrderResolver.removeOrderLine",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:422"
+      ]
+    },
+    "J4-S4": {
+      "symbol": "ShopOrderResolver.removeCouponCode",
+      "status": "found",
+      "locations": [
+        "<downloads>/g1b-env/vendure/packages/core/src/api/resolvers/shop/shop-order.resolver.ts:467"
+      ]
+    }
+  },
+  "s5": {
+    "distDirectoryExists": false,
+    "e2eSpecOrDistFilesInProgram": [],
+    "count": 0
+  },
+  "s4": {
+    "importsSeen": 5901,
+    "unresolved": 0,
+    "unresolvedVendureCommon": 0,
+    "sample": []
+  }
+}

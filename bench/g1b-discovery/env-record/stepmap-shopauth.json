@@ -1,0 +1,5 @@
+{"Shop auth & accounts > customer account creation with deferred password > register a new account without password":["J2-S1"],
+"Shop auth & accounts > customer account creation with deferred password > verification succeeds with password and correct token":["J2-S2"],
+"Registration without email verification > can login after registering":["J2-S3"],
+"Shop auth & accounts > password reset > requestPasswordReset sends reset token":["J2-S4a"],
+"Shop auth & accounts > password reset > resetPassword works with valid token":["J2-S4b"]}
