@@ -28,7 +28,7 @@ for (const p of String(a.selected).split(",")) {
   for (const s of d.selected) {
     const at = s.symbol.lastIndexOf("@");
     const name = s.symbol.slice(0, at).split(".").pop(); const line = Number(s.symbol.slice(at + 1));
-    const hit = g.functions.find((f) => f.file === s.file && f.name === name && f.start === line);
+    const hit = g.functions.find((f) => f.file === s.file && f.name === name && line >= f.start && line <= f.bodyStart);
     rows.push({ step, file: s.file, symbol: s.symbol, found: !!hit, hopsFromEntrypoint: hit && dist.has(hit.id) ? dist.get(hit.id) : null, unresolvedCallsInCallerChainNote: "calls through interfaces or dispatch are not crossed" });
   }
 }
