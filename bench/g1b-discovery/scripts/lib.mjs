@@ -1,0 +1,119 @@
+// Shared helpers for the G1b preparation scripts. No ImpactGraph import. Node built-ins only.
+// NOT RUN, NOT TESTED beyond a syntax check. Written 2026-12-10 for the DRAFT scope lock (bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md).
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+export const sha256 = (s) => createHash("sha256").update(s).digest("hex");
+export const ordinalCompare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+export const normalizeLf = (s) => s.split("\r\n").join("\n");
+
+// Gate seeds reserved by the owner (DECISIONS item u). Exploratory mode must NOT use them (scope lock 8.4, S13, U21).
+export const RESERVED_GATE_SEEDS = { "must-reach": 20261210, "change-draw": 20261211 };
+
+export const ALGORITHM_TEXT =
+  "mulberry32(seed as unsigned 32-bit); candidates sorted by (file, symbol) with ordinal string comparison; " +
+  "partial Fisher-Yates: for i in 0..k-1, j = i + floor(rand() * (n - i)), swap(i, j); take the first k.";
+
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function partialShuffle(list, k, rand) {
+  const a = list.slice();
+  const n = Math.min(k, a.length);
+  for (let i = 0; i < n; i++) {
+    const j = i + Math.floor(rand() * (a.length - i));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a.slice(0, n);
+}
+
+export function sortCandidates(list) {
+  return list.slice().sort((x, y) => ordinalCompare(x.file, y.file) || ordinalCompare(x.symbol, y.symbol));
+}
+
+export function args(argv = process.argv.slice(2)) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith("--")) out[key] = true;
+      else { out[key] = next; i++; }
+    } else out._.push(a);
+  }
+  return out;
+}
+
+export function readJson(p) { return JSON.parse(readFileSync(p, "utf8")); }
+
+// Refuses to overwrite: results are never overwritten (scope lock 11).
+export function writeNew(p, text) {
+  if (existsSync(p)) throw new Error(`refusing to overwrite existing file: ${p}`);
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, text.endsWith("\n") ? text : text + "\n", { flag: "wx" });
+}
+
+// ---- source map VLQ decoding (no dependency) ----
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const B64IDX = new Map([...B64].map((c, i) => [c, i]));
+
+function decodeVlqSegment(seg) {
+  const out = [];
+  let shift = 0, value = 0;
+  for (const ch of seg) {
+    const d = B64IDX.get(ch);
+    if (d === undefined) throw new Error("bad base64 vlq char " + ch);
+    const cont = d & 32;
+    value += (d & 31) << shift;
+    if (cont) { shift += 5; continue; }
+    const neg = value & 1;
+    value >>= 1;
+    out.push(neg ? -value : value);
+    shift = 0; value = 0;
+  }
+  return out;
+}
+
+// Returns an array indexed by generated line (0-based) of sorted segments [genCol, srcIdx, srcLine0, srcCol, nameIdx?].
+export function decodeMappings(mappings) {
+  const lines = [];
+  let srcIdx = 0, srcLine = 0, srcCol = 0, nameIdx = 0;
+  for (const lineStr of mappings.split(";")) {
+    const segs = [];
+    let genCol = 0;
+    if (lineStr.length) {
+      for (const s of lineStr.split(",")) {
+        const v = decodeVlqSegment(s);
+        genCol += v[0];
+        if (v.length >= 4) {
+          srcIdx += v[1]; srcLine += v[2]; srcCol += v[3];
+          const seg = [genCol, srcIdx, srcLine, srcCol];
+          if (v.length >= 5) { nameIdx += v[4]; seg.push(nameIdx); }
+          segs.push(seg);
+        }
+      }
+    }
+    lines.push(segs);
+  }
+  return lines;
+}
+
+// Nearest segment at or before genCol on genLine; returns {srcIdx, line (1-based), col (0-based)} or null.
+export function originalPosition(decoded, genLine0, genCol) {
+  const segs = decoded[genLine0];
+  if (!segs || !segs.length) return null;
+  let best = null;
+  for (const s of segs) { if (s[0] <= genCol) best = s; else break; }
+  if (!best) return null;
+  return { srcIdx: best[1], line: best[2] + 1, col: best[3] };
+}

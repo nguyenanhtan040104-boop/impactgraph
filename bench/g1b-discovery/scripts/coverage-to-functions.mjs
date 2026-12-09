@@ -1,0 +1,202 @@
+// Turns the V8 coverage files of ONE journey run (written with coverage-hook.mjs) into per-step sets of executed, source-mapped functions,
+// and computes the source-map checks I3a and I3b of the scope lock (6.3 and 6.6). No ImpactGraph import. NOT RUN: written for the DRAFT lock.
+// Usage:
+//   node coverage-to-functions.mjs --coverage-dir DIR --meta meta.jsonl --scope-root <abs>/packages/core/src --journey J1
+//        --step-map stepmap.json --i3-seed N --out run-J1-r1.json
+// stepmap.json: { "<test name or prefix>": ["J1-S1", ...] } matched with name === key or name.startsWith(key).
+// --i3-seed: the seed for the 30-function I3a sample, fixed by the owner BEFORE running (U15). The run writes a new file only.
+// UNVERIFIED assumptions (checked by the dry run): V8 "source-map-cache" is present and its `data` is the parsed source map;
+// vite-node/swc source maps list sources as absolute paths or paths relative to the script. Anything that cannot be resolved is
+// reported as unmapped with a reason, never guessed.
+import { readFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+
+const a = args();
+for (const need of ["coverage-dir", "meta", "scope-root", "journey", "step-map", "i3-seed", "out"]) if (a[need] === undefined) throw new Error(`missing --${need}`);
+const scopeRoot = resolve(a["scope-root"]);
+const norm = (p) => resolve(p).split("\\").join("/").toLowerCase();
+const scopeNorm = norm(scopeRoot) + "/";
+const inScope = (p) => norm(p).startsWith(scopeNorm);
+const rel = (p) => relative(scopeRoot, p).split("\\").join("/");
+const stepMap = readJson(a["step-map"]);
+const stepsOfTest = (name) => {
+  const hit = new Set();
+  for (const [k, v] of Object.entries(stepMap)) if (name === k || name.startsWith(k)) for (const s of v) hit.add(s);
+  return [...hit];
+};
+
+// ---- TypeScript side: function-like nodes of a source file, cached ----
+const fnCache = new Map();
+function functionNodes(path) {
+  if (fnCache.has(path)) return fnCache.get(path);
+  let out = null;
+  try {
+    const sf = ts.createSourceFile(path, normalizeLf(readFileSync(path, "utf8")), ts.ScriptTarget.Latest, true);
+    out = [];
+    const nameOf = (n) => {
+      if (ts.isConstructorDeclaration(n)) return "constructor";
+      if (n.name) return n.name.getText(sf);
+      const p = n.parent;
+      if (p && (ts.isVariableDeclaration(p) || ts.isPropertyAssignment(p) || ts.isPropertyDeclaration(p)) && p.name) return p.name.getText(sf);
+      return "";
+    };
+    const visit = (n) => {
+      if (ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n) || ts.isArrowFunction(n) || ts.isFunctionExpression(n) ||
+          ts.isConstructorDeclaration(n) || ts.isGetAccessorDeclaration(n) || ts.isSetAccessorDeclaration(n)) {
+        const start = sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
+        const bodyStart = n.body ? sf.getLineAndCharacterOfPosition(n.body.getStart(sf)).line + 1 : start;
+        const cls = ts.isConstructorDeclaration(n) && n.parent && n.parent.name ? n.parent.name.getText(sf) : null;
+        out.push({ name: nameOf(n), start, bodyStart, className: cls });
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  } catch { out = null; }
+  fnCache.set(path, out);
+  return out;
+}
+const cleanV8Name = (n) => n.replace(/^(get|set|async|static) /, "");
+function classify(path, line, v8Name) {
+  const nodes = functionNodes(path);
+  if (!nodes) return "source-unreadable";
+  const name = cleanV8Name(v8Name);
+  const at = nodes.filter((n) => n.start <= line && line <= n.bodyStart);
+  if (!at.length) return "no-function-node-at-line";
+  return at.some((n) => n.name === name || (n.name === "constructor" && (name === "constructor" || name === n.className))) ? "exact" : "name-mismatch";
+}
+
+// ---- coverage side ----
+const metaRows = readFileSync(a.meta, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const lineStarts = new Map(); // script url -> cumulative offsets
+const decodedMaps = new Map(); // script url -> {decoded, sources}
+function prepare(cache, url) {
+  const c = cache?.[url];
+  if (!c || !c.lineLengths) return { reason: "no-source-map-cache-entry" };
+  if (!lineStarts.has(url)) {
+    const starts = []; let acc = 0;
+    for (const len of c.lineLengths) { starts.push(acc); acc += len + 1; }
+    lineStarts.set(url, starts);
+  }
+  if (!decodedMaps.has(url)) {
+    let m = c.data;
+    if (typeof m === "string") { try { m = JSON.parse(m); } catch { m = null; } }
+    decodedMaps.set(url, m && m.mappings && !m.sections ? { decoded: decodeMappings(m.mappings), sources: m.sources ?? [], root: m.sourceRoot ?? "" } : null);
+  }
+  const dm = decodedMaps.get(url);
+  return dm ? { starts: lineStarts.get(url), dm } : { reason: "source-map-unusable" };
+}
+function offsetToLineCol(starts, off) {
+  let lo = 0, hi = starts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= off) lo = mid; else hi = mid - 1; }
+  return { line0: lo, col: off - starts[lo] };
+}
+function sourcePath(dm, srcIdx, scriptPath) {
+  let s = dm.sources[srcIdx];
+  if (s === undefined) return null;
+  if (dm.root) s = dm.root.endsWith("/") ? dm.root + s : dm.root + "/" + s;
+  if (s.startsWith("file:")) return fileURLToPath(s);
+  return isAbsolute(s) ? resolve(s) : resolve(dirname(scriptPath), s);
+}
+const groupOf = (relPath) => relPath.split("/").slice(0, 2).join("/");
+
+function processEntry(row) {
+  const mapped = new Map(); // key -> {file,line,name,status}
+  const unmapped = []; // {file,name,reason,cause}
+  let wrappers = 0;
+  for (const f of row.files) {
+    const doc = JSON.parse(readFileSync(join(a["coverage-dir"], f), "utf8"));
+    for (const script of doc.result ?? []) {
+      if (!script.url.startsWith("file:")) continue;
+      let scriptPath; try { scriptPath = fileURLToPath(script.url); } catch { continue; }
+      const prep = prepare(doc["source-map-cache"], script.url);
+      for (const fn of script.functions) {
+        if (!(fn.ranges?.length && fn.ranges[0].count > 0)) continue;
+        const start = fn.ranges[0].startOffset;
+        const scriptInScope = inScope(scriptPath);
+        if (start === 0) { if (scriptInScope) wrappers++; continue; } // module wrapper / top-level script function
+        let orig = null, reason = prep.reason ?? null;
+        if (!reason) {
+          const { line0, col } = offsetToLineCol(prep.starts, start);
+          const p = originalPosition(prep.dm.decoded, line0, col);
+          if (!p) reason = "no-segment-at-position";
+          else { const sp = sourcePath(prep.dm, p.srcIdx, scriptPath); orig = sp ? { path: sp, line: p.line } : null; if (!orig) reason = "source-index-unresolved"; }
+        }
+        if (orig && inScope(orig.path)) {
+          const status = classify(orig.path, orig.line, fn.functionName);
+          const r = rel(orig.path);
+          mapped.set(`${r}:${orig.line}:${fn.functionName}`, { file: r, line: orig.line, name: fn.functionName, status });
+        } else if (scriptInScope || (orig && inScope(orig.path))) {
+          // unmapped in-scope function: objective test of I3b, no function-like node with this name in the script's own file
+          const nodes = functionNodes(scriptPath);
+          const nm = cleanV8Name(fn.functionName);
+          let cause;
+          if (!nodes) cause = "cannot-test-source-unreadable";
+          else if (nm === "") cause = "anonymous-needs-review";
+          else cause = nodes.some((n) => n.name === nm) ? "src-written-candidate" : "tool-generated-no-source-counterpart";
+          unmapped.push({ file: rel(scriptPath), name: fn.functionName, reason: reason ?? "mapped-outside-scope", cause });
+        }
+      }
+    }
+  }
+  return { mapped, unmapped, wrappers };
+}
+
+// ---- aggregate per step and gap bucket ----
+const steps = {}; // step -> {mapped:Map, unmapped:Map}
+const gap = new Map();
+const unmappedAll = new Map();
+let entries = 0, wrapperTotal = 0;
+const addTo = (m, e) => { for (const [k, v] of e.mapped) m.mapped.set(k, v); for (const u of e.unmapped) m.unmapped.set(`${u.file}:${u.name}:${u.cause}`, u); };
+for (const row of metaRows) {
+  entries++;
+  const e = processEntry(row);
+  wrapperTotal += e.wrappers;
+  for (const u of e.unmapped) unmappedAll.set(`${u.file}:${u.name}:${u.cause}`, u);
+  if (row.phase === "gap") { for (const [k, v] of e.mapped) gap.set(k, v); continue; }
+  for (const s of stepsOfTest(row.name)) { steps[s] ??= { mapped: new Map(), unmapped: new Map() }; addTo(steps[s], e); }
+}
+
+const stepOut = {};
+for (const [s, v] of Object.entries(steps)) {
+  const mappedN = v.mapped.size, unmappedN = v.unmapped.size;
+  const byGroup = {};
+  for (const m of v.mapped.values()) (byGroup[groupOf(m.file)] ??= { mapped: 0, unmapped: 0 }).mapped++;
+  for (const u of v.unmapped.values()) (byGroup[groupOf(u.file)] ??= { mapped: 0, unmapped: 0 }).unmapped++;
+  stepOut[s] = {
+    mappedCount: mappedN, unmappedInScopeCount: unmappedN,
+    unmappedShare_u: mappedN + unmappedN ? unmappedN / (mappedN + unmappedN) : null,
+    byFileGroup: byGroup,
+    mapped: [...v.mapped.keys()].sort(),
+    unmapped: [...v.unmapped.values()],
+  };
+}
+
+// I3a: seeded sample of 30 mapped functions over the whole run; all must be status "exact" (30 of 30).
+const allMapped = new Map();
+for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);
+const pool = sortCandidates([...allMapped.entries()].map(([k, m]) => ({ file: m.file, symbol: `${m.name}@${m.line}`, key: k, status: m.status })));
+const sample = partialShuffle(pool, 30, mulberry32(Number(a["i3-seed"])));
+const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, notExact: sample.filter((x) => x.status !== "exact") };
+i3a.pass30of30 = sample.length === 30 && i3a.exact === 30;
+// whole-run status counts (reported, not a pass criterion)
+const statusCounts = {};
+for (const m of allMapped.values()) statusCounts[m.status] = (statusCounts[m.status] ?? 0) + 1;
+// I3b: causes of unmapped in-scope functions
+const causeCounts = {};
+for (const u of unmappedAll.values()) causeCounts[u.cause] = (causeCounts[u.cause] ?? 0) + 1;
+
+const result = {
+  note: "Reachability evidence only. Written by coverage-to-functions.mjs for the DRAFT G1b scope lock; this is a source-map and execution record, not an impact label.",
+  journey: a.journey, scopeRoot: scopeRoot.split("\\").join("/"), metaEntries: entries,
+  metaSha256: sha256(readFileSync(a.meta, "utf8")),
+  moduleWrapperFunctionsSkipped: wrapperTotal,
+  setupBucket: { mappedCount: gap.size, mapped: [...gap.keys()].sort() },
+  steps: stepOut,
+  i3a, mappedStatusCounts: statusCounts,
+  i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
+};
+writeNew(a.out, JSON.stringify(result, null, 2));
+console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
