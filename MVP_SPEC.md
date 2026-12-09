@@ -384,7 +384,7 @@ empty; ignored files are never counted):
 | Tracked files modified, unstaged, staged or both | Analyzed using the **disk content**. `snapshot.kind = "worktree-dirty"`. Counts of modified and staged files are reported. If a path's staged content differs from its disk content, the report carries warning `index-differs-from-disk` for that path. |
 | Deleted or renamed tracked files | Analyzed from disk (the file is absent or at the new path). Counted. |
 | Untracked, non-ignored files | Included as whole-file additions. Counted. Non-TypeScript untracked files appear in `unmappedChanges`. |
-| Ignored files | Not part of the diff and not part of the digest. They can still be read by the Program if the tsconfig includes them; such files are listed in `snapshot.ignoredInputs` count. |
+| Ignored files | Never part of the diff or of the dirty counts. If the tsconfig includes one, the Program reads it and it is part of `inputDigest` like any other source file of the Program. |
 | `--head HEAD` (or a SHA) with a dirty tree | Exit 3: "working tree has N uncommitted changes; use --head WORKTREE or commit or stash". A dirty analysis is never labeled as a commit. |
 | Submodules | Not analyzed; changes inside are reported as unmapped. |
 
@@ -395,7 +395,7 @@ empty; ignored files are never counted):
   "kind": "commit | worktree-dirty",
   "baseRef": "origin/main", "baseSha": "...", "mergeBaseSha": "...", "headSha": "...",
   "dirty": false,
-  "dirtySummary": { "modified": 0, "staged": 0, "deleted": 0, "renamed": 0, "untracked": 0, "ignoredInputs": 0 },
+  "dirtySummary": { "modified": 0, "staged": 0, "deleted": 0, "renamed": 0, "untracked": 0 },
   "inputDigest": "sha256:...",
   "dependencyFingerprint": "sha256:... | null"
 }
@@ -789,8 +789,8 @@ Rules that the example does not show:
   stronger tests and has no journey links. A journey link whose impact is `unknown` is listed with `usedForRanking: false`
   and never used for ranking. `impactEdges` is null when the impact chain is truncated by `maxDepth`. The test path is not
   truncated by `maxDepth`. `testsRecommended` is the number of entries; a project without tests gives 0.
-- **`snapshot`** is the record of 3.7. In 0.1 `dirtySummary` has `modified`, `staged`, `deleted`, `renamed` and `untracked`
-  but not `ignoredInputs`, which is not implemented. `inputDigest` and `dependencyFingerprint` are set by `analyze`.
+- **`snapshot`** is the record of 3.7. `dirtySummary` has `modified`, `staged`, `deleted`, `renamed` and `untracked`.
+  `inputDigest` and `dependencyFingerprint` are set by `analyze`.
 - **`display`** holds the names and the `file:line` of each edge printed in the text and HTML renderings, so that
   `impactgraph report` can re-render a saved report without re-analyzing. It is not part of the stable contract and may
   change in any release.
