@@ -133,7 +133,7 @@ J5 is not part of this lock and is not added later to rescue S2 or after any res
 
 ### Journey ownership
 
-J1 to J4 are **proposed only**. They become a declaration when a Vendure domain expert (journey owner, section 8.1) confirms every step name, the exact resolver symbols (including the J1-S2 names still marked UNVERIFIED), and checks that each entrypoint symbol is in the TypeScript Program (check C1). I wrote the tables from reading code, so by the plan's own rule ("declared by someone who knows the application") they are a proposal, not a declaration.
+J1 to J4 were drafted by me from reading code and are now declared by the journey owner (answers accepted 2026-12-09, step list R3, see the verification status below). Still open: C1, the compiler check that every entrypoint symbol is in the TypeScript Program.
 
 ### Journey verification status (U14a)
 
