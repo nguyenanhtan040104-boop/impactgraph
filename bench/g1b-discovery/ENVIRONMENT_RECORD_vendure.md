@@ -20,7 +20,10 @@ Date: 2026-12-10. Authorized by the owner for the environment step only (environ
 
 ## e2e
 - `shop-auth` spec, three runs without coverage: 50/50 passed each time, 23 to 32 s.
-- Full e2e suite (131 specs): NOT run yet.
+- Full e2e suite, no coverage, Windows, sql.js default: 131 spec files, 128 passed, 1 skipped, **2 failed**; 2600 tests passed, 10 failed, 25 skipped; 462 s (`env-record/full-e2e-log.txt`).
+  - `cache-service-redis.e2e-spec.ts`: 9 of 18 failed (tag invalidation assertions, for example expected undefined, received a value). The spec's own availability check found a Redis at 127.0.0.1:6379, so it ran; whose Redis that is was not examined.
+  - `custom-fields.e2e-spec.ts`: 1 of 122 failed (`validation > invalid datetime`, "Should have thrown").
+  - Both failed again when run alone (9/18 and 1/122), so they are not caused by parallel files. No cause was determined. The journey specs (`shop-auth`, `shop-order`, `order`, `order-promotion`) are not affected.
 
 ## M-a dry run on `shop-auth` only (5 of 19 steps, journey J2), three coverage runs
 - The hook (`coverage-hook.mjs`, copied unchanged, config copy `env-record/vitest.cov.config.mts`, kept outside the Vendure tree) produced one coverage file per phase: 102 meta entries per run for 50 tests; `NODE_V8_COVERAGE` survived the vitest pool.
@@ -32,5 +35,13 @@ Date: 2026-12-10. Authorized by the owner for the environment step only (environ
 - Finding: the J2-S4b step map entry (`resetPassword works with valid token`) also executes `login` and `logout`, because the test body calls them. Step purity must be reviewed per test before must-reach selection.
 - Setup bucket: 1194 functions in run 1.
 
+## M-a dry run, J1/J3/J4 (exploratory; three runs per spec; step maps in `env-record/stepmap-J*.json`, loop in `run-cov.sh`)
+- Specs: `shop-order` (J1 steps plus J4-S2, J4-S3), `order` (J3), `order-promotion` (J4-S1, J4-S4). All tests passed in all nine runs. The setup bucket is per spec, not per journey, so J4 is split across two specs.
+- **I3a did not reach 30/30 in any of the nine runs**: J1 29, 27, 28; J3 28, 29, 29; J4 29, 27, 26 (runs 1, 2, 3). The not-exact samples seen in run 1 were arrow functions inside decorators (`__decorate.eager`, `__decorate.onDelete`, name-mismatch) and a getter (`common/nestjs-graphql-internals.ts:14`, no function node at the line). Not tuned, not re-drawn.
+- I3b: J1 and J3 zero unmapped in-scope functions; J4 26 (12 anonymous needs-review, 8 tool-generated with no source counterpart, 6 src-written candidates).
+- I4: tests with a differing delta across the three runs: J1 83 of 104, J3 76 of 95, J4 73 of 73, mostly 1 to 3 functions.
+- Candidates per step after intersection of three runs and removal of the setup bucket (before any draw): J1-S1 0, J1-S2a 0, J1-S2b 2, J1-S3 33, J1-S4 56, J4-S2 6, J4-S3 23, J3-S1 24, J3-S2 63, J3-S3 53, J3-S4 16, J3-S5 33, J4-S1 38, J4-S4 23. J1-S1 and J1-S2a have none because everything their tests execute also runs in the setup bucket of the spec.
+- Open for the owner: how to match decorator arrow functions in the mapping (the I3a rule is 30/30), and what to do with steps that have 0 candidates (another representative test, another setup-bucket definition, or not evaluable).
+
 ## Not done
-Remaining 14 steps' step maps, J1/J3/J4 coverage (their specs: shop-order, order, order-promotion, fulfillment), I2, U15a threshold, full e2e baseline, pools, draw, labeling, analyzer, M4/M5.
+I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2e step maps were chosen by me (one clean test per step) and not reviewed by anyone.

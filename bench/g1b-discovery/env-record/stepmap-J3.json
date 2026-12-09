@@ -1,0 +1,5 @@
+{"Orders resolver > payments > settlePayment succeeds, onStateTransitionStart called":["J3-S1"],
+"Orders resolver > fulfillment > creates the first fulfillment":["J3-S2"],
+"Orders resolver > fulfillment > transitions the first fulfillment from created to Shipped":["J3-S3"],
+"Orders resolver > cancellation by orderId > cancel from ArrangingPayment state":["J3-S4"],
+"Orders resolver > refunds > creates a Refund to be manually settled":["J3-S5"]}

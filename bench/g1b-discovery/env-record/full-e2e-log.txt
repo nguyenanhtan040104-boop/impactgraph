@@ -1,0 +1,1189 @@
+$ cross-env PACKAGE=core vitest --config ../../e2e-common/vitest.config.mts --run
+
+ RUN  v3.2.4 <downloads>/g1b-env/vendure/packages/core
+
+
+
+
+
+
+
+
+ ✓ e2e/shop-order.e2e-spec.ts (104 tests) 31967ms
+   ✓ Shop orders > ordering as anonymous user > OrderLine customFields > adding a second item after adjusting custom field adds new OrderLine  502ms
+   ✓ Shop orders > ordering as anonymous user > stockOnHand check works with multiple order lines with different custom fields  458ms
+   ✓ Shop orders > ordering as anonymous user > adjustOrderLine handles stockOnHand correctly with multiple order lines with different custom fields when out of stock  1127ms
+   ✓ Shop orders > ordering as anonymous user > adjustOrderLine handles stockOnHand correctly with multiple order lines with different custom fields  376ms
+   ✓ Shop orders > ordering as anonymous user > adds a successful payment and transitions Order state  431ms
+   ✓ Shop orders > ordering as anonymous user > sets OrderLine.featuredAsset to that of ProductVariant if defined  375ms
+   ✓ Shop orders > ordering as authenticated user > logging out and back in again resumes the last active order  528ms
+   ✓ Shop orders > ordering as authenticated user > payment > transitions to the ArrangingPayment state  346ms
+   ✓ Shop orders > ordering as authenticated user > orderByCode > immediately after Order is placed > throws error for another user's Order  445ms
+   ✓ Shop orders > ordering as authenticated user > orderByCode > 3 hours after the Order has been placed > still works when authenticated as owner  469ms
+   ✓ Shop orders > order merging > merges guest order with no existing order  548ms
+   ✓ Shop orders > order merging > merges guest order with existing order  745ms
+   ✓ Shop orders > order merging > does not merge when logging in to a different account (issue #263)  418ms
+   ✓ Shop orders > order merging > does not merge when logging back to other account (issue #263)  558ms
+   ✓ Shop orders > order merging > handles merging when an existing order has OrderLines  1245ms
+   ✓ Shop orders > validation of product variant availability > errors when transitioning to ArrangingPayment with deleted variant  434ms
+   ✓ Shop orders > edge cases > hydrating Order in the ShippingEligibilityChecker does not break order modification  446ms
+ ✓ e2e/order-promotion.e2e-spec.ts (74 tests | 1 skipped) 37301ms
+   ✓ Promotions applied to Orders > default PromotionConditions > minimumOrderAmount  479ms
+   ✓ Promotions applied to Orders > default PromotionConditions > atLeastNWithFacets with discountOnItemWithFacets reads each variant once per request  559ms
+   ✓ Promotions applied to Orders > default PromotionConditions > customerGroup  1941ms
+   ✓ Promotions applied to Orders > default PromotionActions > orderFixedDiscount > does not result in negative total when shipping is included  467ms
+   ✓ Promotions applied to Orders > default PromotionActions > discountOnItemWithFacets > prices exclude tax  466ms
+   ✓ Promotions applied to Orders > default PromotionActions > discountOnItemWithFacets > prices include tax  510ms
+   ✓ Promotions applied to Orders > default PromotionActions > productsPercentageDiscount > prices include tax  311ms
+   ✓ Promotions applied to Orders > default PromotionActions > freeShipping > prices exclude tax  609ms
+   ✓ Promotions applied to Orders > default PromotionActions > freeShipping > prices include tax  446ms
+   ✓ Promotions applied to Orders > default PromotionActions > freeShipping > shipping discounts get correctly removed  401ms
+   ✓ Promotions applied to Orders > default PromotionActions > multiple promotions simultaneously > prices exclude tax  370ms
+   ✓ Promotions applied to Orders > default PromotionActions > multiple promotions simultaneously > prices include tax  391ms
+   ✓ Promotions applied to Orders > per-customer usage limit > guest customer > allows initial usage  811ms
+   ✓ Promotions applied to Orders > per-customer usage limit > signed-in customer > allows initial usage  986ms
+   ✓ Promotions applied to Orders > per-customer usage limit > signed-in customer > returns error result when usage exceeds limit  557ms
+   ✓ Promotions applied to Orders > per-customer usage limit > signed-in customer > removes couponCode from order when logging in after code applied  578ms
+   ✓ Promotions applied to Orders > per-customer usage limit > signed-in customer > cancelled orders do not count against usage limit  619ms
+   ✓ Promotions applied to Orders > usage limit > guest customer > allows initial usage  451ms
+   ✓ Promotions applied to Orders > usage limit > signed-in customer > allows initial usage  642ms
+   ✓ Promotions applied to Orders > usage limit > signed-in customer > returns error result when usage exceeds limit  389ms
+   ✓ Promotions applied to Orders > usage limit > signed-in customer > cancelled orders do not count against usage limit  608ms
+   ✓ Promotions applied to Orders > usage limit for auto-applied promotions (no coupon code) > usageLimit > auto-applies promotion on first order  618ms
+   ✓ Promotions applied to Orders > usage limit for auto-applied promotions (no coupon code) > perCustomerUsageLimit > auto-applies promotion on first order for signed-in customer  701ms
+   ✓ Promotions applied to Orders > usage limit for auto-applied promotions (no coupon code) > perCustomerUsageLimit > does not auto-apply promotion after per-customer limit is reached  372ms
+   ✓ Promotions applied to Orders > usage limit for auto-applied promotions (no coupon code) > perCustomerUsageLimit > still auto-applies for a different customer  709ms
+   ✓ Promotions applied to Orders > promotion which applies no discount > is not added to the Order and does not consume a usage  655ms
+   ✓ Promotions applied to Orders > item promotion with minimumOrderAmount condition > keeps the same discounts on every recalculation through to payment  683ms
+ ✓ e2e/product.e2e-spec.ts (103 tests) 38477ms
+   ✓ Product resolver > products list query > resolves the same facetValues on the list as on a single product, ordered by id  366ms
+   ✓ Product resolver > product mutation > variants > after update, the updatedAt should be modified  1057ms
+ ✓ e2e/order.e2e-spec.ts (96 tests) 39530ms
+   ✓ Orders resolver > payments > settlePayment fails  985ms
+   ✓ Orders resolver > payments > settlePayment succeeds, onStateTransitionStart called  1245ms
+   ✓ Orders resolver > cancellation by orderId > cancel from AddingItems state  962ms
+   ✓ Orders resolver > cancellation by orderId > cancel from ArrangingPayment state  1309ms
+   ✓ Orders resolver > cancellation by orderId > cancel from PaymentAuthorized state with cancelShipping: true  1620ms
+   ✓ Orders resolver > cancellation by OrderLine > cannot cancel from ArrangingPayment state  310ms
+   ✓ Orders resolver > refunds > cannot refund from PaymentAuthorized state  421ms
+   ✓ Orders resolver > refunds > can add another refund if the first one fails  1008ms
+   ✓ Orders resolver > refunds > passes correct amount to createRefund function after cancellation  1071ms
+   ✓ Orders resolver > payment cancellation > cancelling payment calls the method's cancelPayment handler  739ms
+   ✓ Orders resolver > payment cancellation > cancellation failure  889ms
+   ✓ Orders resolver > multiple payments > manual call to settlePayment works with multiple payments  792ms
+   ✓ Orders resolver > updating order customer > set up order  841ms
+   ✓ Orders resolver > issues > get an Order with a deleted ShippingMethod  592ms
+   ✓ Orders resolver > issues > allows multiple refunds of same OrderLine  770ms
+   ✓ Orders resolver > issues > resolves deleted Product of OrderLine ProductVariants  949ms
+   ✓ Orders resolver > issues > creates correct history entries and results in correct state when manually adding payment to order  659ms
+   ✓ Orders resolver > issues > correctly transitions order & fulfillment on partial fulfillment being shipped  516ms
+ ✓ e2e/shop-auth.e2e-spec.ts (50 tests) 40151ms
+   ✓ Shop auth & accounts > customer account creation with deferred password > login fails before verification  898ms
+   ✓ Shop auth & accounts > customer account creation with deferred password > verification succeeds with password and correct token  404ms
+   ✓ Shop auth & accounts > customer account creation with up-front password > register a new account with password  446ms
+   ✓ Shop auth & accounts > customer account creation with up-front password > login fails before verification  368ms
+   ✓ Shop auth & accounts > password reset > resetPassword works with valid token  1349ms
+   ✓ Shop auth & accounts > password reset before verification > resetPassword also performs verification  676ms
+   ✓ Shop auth & accounts > password reset before verification > can log in with new password  347ms
+   ✓ Shop auth & accounts > updating emailAddress > return error result if password is incorrect  837ms
+   ✓ Shop auth & accounts > updating emailAddress > return error result email address already in use  855ms
+   ✓ Shop auth & accounts > updating emailAddress > return error result if the email address belongs to a guest Customer  2350ms
+   ✓ Shop auth & accounts > updating emailAddress > triggers event with token  814ms
+   ✓ Shop auth & accounts > updating emailAddress > cannot login with new email address before verification  362ms
+   ✓ Shop auth & accounts > updating emailAddress > can login with new email address after verification  390ms
+   ✓ Shop auth & accounts > updating emailAddress > cannot login with old email address after verification  345ms
+   ✓ Registration without email verification > register a new account with password  309ms
+   ✓ Registration without email verification > can login after registering  355ms
+   ✓ Registration without email verification > can login case insensitive  357ms
+   ✓ Registration without email verification > normalizes customer & user email addresses  396ms
+   ✓ Updating email address without email verification > updates email address  728ms
+   ✓ Updating email address without email verification > normalizes updated email address  700ms
+   ✓ Updating email address without email verification > return error result when the email address belongs to a guest Customer  795ms
+ ✓ e2e/custom-field-relations.e2e-spec.ts (92 tests) 40347ms
+   ✓ Custom field relations > entity-specific implementation > Address entity > shop createCustomerAddress  480ms
+   ✓ Custom field relations > entity-specific implementation > Address entity > order shippingAddress resolves relation custom fields without throwing  538ms
+   ✓ Custom field relations > deleting a Collection referenced by a relation custom field > keeps the variants of the collection when the delete fails  973ms
+   ✓ Custom field relations > deleting a Collection referenced by a relation custom field > keeps the variants of the parent when deleting a descendant fails  736ms
+ ✓ e2e/stock-control.e2e-spec.ts (49 tests | 1 skipped) 46619ms
+   ✓ Stock control > sales > creates Cancellations & adjusts stock when cancelling a Fulfillment  1383ms
+   ✓ Stock control > saleable stock level > edge cases > zero saleable stock  449ms
+   ✓ Stock control > saleable stock level > edge cases > negative saleable stock  465ms
+   ✓ Stock control > saleable stock level > edge cases > adjustOrderLine when saleable stock changes to zero  302ms
+   ✓ Stock control > saleable stock level > edge cases > cancelling an Order only creates Releases for OrderItems that have actually been allocated  860ms
+   ✓ Stock control > OrderLines with same variant but different custom fields > correctly allocates stock  910ms
+   ✓ Stock control > stockAllocated is clamped at 0, stockOnHand is not > allocates 3 by completing an order  709ms
+   ✓ Stock control > going out of stock after being added to order > prevents checkout if no saleable stock  1636ms
+   ✓ Stock control > stock shortfall detection when stock depleted between checkout and settlement > emits StockShortfallEvent and does not oversell when stock is depleted before settlement  1374ms
+   ✓ Stock control > shortfall attribution with lines from multiple orders > attributes each shortfall to the order that the line belongs to  1501ms
+   ✓ Stock control > allocation outside a transaction > createAllocationsForOrderLines works with a non-transactional context  499ms
+   ✓ Stock control > untracked variant without a StockLevel > does not publish a StockShortfallEvent  493ms
+   ✓ Stock control > releasing an OrderLine allocated at two StockLocations > cancelling one unit at a time releases each unit from the location which holds it  892ms
+   ✓ Stock control > releasing an OrderLine allocated at two StockLocations > a single cancellation spanning both locations records the quantity released at each  715ms
+   ✓ Stock control > releasing an OrderLine allocated at two StockLocations > a later cancellation releases what is left after an earlier one spanned both locations  742ms
+   ✓ Stock control > releasing an OrderLine allocated at two StockLocations > modifyOrder releases each removed unit from the location which holds it  836ms
+ ✓ e2e/product-channel.e2e-spec.ts (40 tests | 1 skipped) 47299ms
+   ✓ ChannelAware Products and ProductVariants > assigning Product to Channels > throws if attempting to assign Product to channel to which the admin has no access  482ms
+   ✓ ChannelAware Products and ProductVariants > assigning Product to Channels > assigns Product to Channel and applies price factor  655ms
+   ✓ ChannelAware Products and ProductVariants > assigning Product to Channels > assigns Product without variants to Channel  449ms
+   ✓ ChannelAware Products and ProductVariants > assigning Product to Channels > removes Product from Channel  481ms
+   ✓ ChannelAware Products and ProductVariants > assigning Product to Channels > querying an Order with a variant that was since removed from the channel  543ms
+   ✓ ChannelAware Products and ProductVariants > assigning ProductVariant to Channels > throws if attempting to assign ProductVariant to channel to which the admin has no access  445ms
+   ✓ ChannelAware Products and ProductVariants > assigning ProductVariant to Channels > assigns ProductVariant to Channel and applies price factor  552ms
+   ✓ ChannelAware Products and ProductVariants > assigning ProductVariant to Channels > does not assign ProductVariant to same channel twice  322ms
+   ✓ ChannelAware Products and ProductVariants > assigning ProductVariant to Channels > removes ProductVariant but not Product from Channel  371ms
+   ✓ ChannelAware Products and ProductVariants > assigning ProductVariant to Channels > removes ProductVariant and Product from Channel  353ms
+   ✓ ChannelAware Products and ProductVariants > creating a new variant for a product already assigned to another channel > respects permissions: throws if user lacks UpdateCatalog on a target channel  926ms
+   ✓ ChannelAware Products and ProductVariants > creating a new variant for a product already assigned to another channel > does not leave an orphaned variant after a permission-denied create  446ms
+   ✓ ChannelAware Products and ProductVariants > cross-channel ProductVariant deletion protection > a second-channel admin cannot delete a variant that lives only in the default channel  310ms
+   ✓ ChannelAware Products and ProductVariants > cross-channel ProductVariant deletion protection > the variant still exists after the cross-channel delete attempt  325ms
+   ✓ ChannelAware Products and ProductVariants > cross-channel ProductVariant deletion protection > the variant can still be deleted from its own (default) channel  340ms
+   ✓ ChannelAware Products and ProductVariants > cross-channel ProductVariant deletion protection > a channel-scoped product delete still cascades to a variant removed from that channel  1368ms
+   ✓ ChannelAware Products and ProductVariants > cross-channel ProductVariant deletion protection > deleting an unknown variant id throws rather than reporting DELETED  360ms
+ ✓ e2e/collection.e2e-spec.ts (92 tests) 51574ms
+   ✓ Collection resolver > updateCollection > updates with assets  1663ms
+   ✓ Collection resolver > moveCollection > re-evaluates Collection contents on move  372ms
+   ✓ Collection resolver > filters > facetValue filter > photo AND pear  472ms
+   ✓ Collection resolver > filters > facetValue filter > photo OR pear  413ms
+   ✓ Collection resolver > filters > facetValue filter > bell OR pear in computers  378ms
+   ✓ Collection resolver > filters > variantName filter > contains operator  323ms
+   ✓ Collection resolver > filters > variantName filter > startsWith operator  365ms
+   ✓ Collection resolver > filters > variantName filter > endsWith operator  476ms
+   ✓ Collection resolver > filters > variantName filter > doesNotContain operator  469ms
+   ✓ Collection resolver > filters > variantName filter > nested variantName filter  756ms
+   ✓ Collection resolver > filters > variantId filter > contains expects variants  401ms
+   ✓ Collection resolver > filters > productId filter > contains expects variants  384ms
+   ✓ Collection resolver > filters > re-evaluation of contents on changes > updates contents when Product is updated  594ms
+   ✓ Collection resolver > filters > re-evaluation of contents on changes > updates contents when ProductVariant is updated  481ms
+   ✓ Collection resolver > filters > re-evaluation of contents on changes > correctly filters when ProductVariant and Product both have matching FacetValue  448ms
+   ✓ Collection resolver > filters > filter inheritance > filter inheritance of nested collections (issue #158)  368ms
+   ✓ Collection resolver > filters > filter inheritance > child collection with no inheritance  505ms
+   ✓ Collection resolver > filters > filter inheritance > grandchild collection with inheritance (root -> no inherit -> inherit  379ms
+   ✓ Collection resolver > productVariants list > does not list variants from deleted products  538ms
+   ✓ Collection resolver > productVariants list > does not list deleted variants  427ms
+   ✓ Collection resolver > productVariants list > does not list disabled variants in Shop API  458ms
+   ✓ Collection resolver > productVariants list > does not list variants of disabled products in Shop API  379ms
+   ✓ Collection resolver > combining an AND-ed and an OR-ed filter > does not duplicate variants pulled in by the OR-ed filter when they have multiple translations  1893ms
+   ✓ Collection resolver > list query does not scale with Channel count > returns the same rows when the Collections are assigned to a second Channel  2185ms
+   ✓ Collection resolver > AND-ed variantName filters can match different translations of a variant  676ms
+
+
+
+
+
+
+ ❯ e2e/custom-fields.e2e-spec.ts (69 tests | 1 failed) 21630ms
+   ✓ Custom fields > creates a database index for an indexed custom field 7ms
+   ✓ Custom fields > globalSettings.serverConfig.customFieldConfig 48ms
+   ✓ Custom fields > globalSettings.serverConfig.entityCustomFields 32ms
+   ✓ Custom fields > dashboard: false field is still queryable via Admin API 21ms
+   ✓ Custom fields > dashboard: false field is still queryable via Shop API 20ms
+   ✓ Custom fields > ui.dashboard: false field is still writable via Admin API 64ms
+   ✓ Custom fields > get nullable with no default 20ms
+   ✓ Custom fields > get entity with localeString only 18ms
+   ✓ Custom fields > get fields with default values 29ms
+   ✓ Custom fields > update non-nullable field 140ms
+   ✓ Custom fields > throws on attempt to update readonly field 126ms
+   ✓ Custom fields > throws on attempt to update readonly field when no other custom fields defined 18ms
+   ✓ Custom fields > throws on attempt to create readonly field 13ms
+   ✓ Custom fields > string length allows long strings 43ms
+   ✓ Custom fields > string length allows long localeStrings 37ms
+   ✓ Custom fields > validation > invalid string 11ms
+   ✓ Custom fields > validation > invalid string option 11ms
+   ✓ Custom fields > validation > valid string option 25ms
+   ✓ Custom fields > validation > nullable string option with null 17ms
+   ✓ Custom fields > validation > invalid localeString 6ms
+   ✓ Custom fields > validation > invalid int 6ms
+   ✓ Custom fields > validation > invalid float 7ms
+   × Custom fields > validation > invalid datetime 76ms
+     → expected 'Should have thrown' to deeply equal StringContaining{…}
+   ✓ Custom fields > validation > invalid validate function with string 8ms
+   ✓ Custom fields > validation > invalid validate function with localized string 6ms
+   ✓ Custom fields > validation > invalid list field 9ms
+   ✓ Custom fields > validation > valid list field 25ms
+   ✓ Custom fields > validation > can inject providers into list field validation fn 24ms
+   ✓ Custom fields > validation > can inject providers into validation fn 20ms
+   ✓ Custom fields > validation > supports async validation fn 16ms
+   ✓ Custom fields > validation > supports validation of relation types 15ms
+   ✓ Custom fields > validation > handles well graphql internal fields 41ms
+   ✓ Custom fields > validation > validation of OrderLine custom fields > addItemToOrder 120ms
+   ✓ Custom fields > validation > validation of OrderLine custom fields > adjustOrderLine 56ms
+   ✓ Custom fields > public access > non-public throws for Shop API 9ms
+   ✓ Custom fields > public access > publicly accessible via Shop API 10ms
+   ✓ Custom fields > public access > internal throws for Shop API 9ms
+   ✓ Custom fields > public access > internal throws for Admin API 8ms
+   ✓ Custom fields > public access > does not leak private fields via JSON type 11ms
+   ✓ Custom fields > public access > does not return non-public custom fields of shipping and payment method quotes 164ms
+   ✓ Custom fields > public access > does not return internal custom fields in the Admin API 16ms
+   ✓ Custom fields > public access > returns an empty object as the JSON customFields of an entity without custom fields 14ms
+   ✓ Custom fields > sort & filter > can sort by custom fields 33ms
+   ✓ Custom fields > sort & filter > can sort by localeString custom fields 16ms
+   ✓ Custom fields > sort & filter > can sort by localeText custom fields 16ms
+   ✓ Custom fields > sort & filter > can filter by custom fields 18ms
+   ✓ Custom fields > sort & filter > can filter by localeString custom fields 14ms
+   ✓ Custom fields > sort & filter > can filter by custom list fields 29ms
+   ✓ Custom fields > sort & filter > cannot sort by custom list fields 10ms
+   ✓ Custom fields > sort & filter > cannot filter by internal field in Admin API 8ms
+   ✓ Custom fields > sort & filter > cannot filter by internal field in Shop API 10ms
+   ✓ Custom fields > product on productVariant entity > is translated 50ms
+   ✓ Custom fields > unique constraint > setting unique value works 39ms
+   ✓ Custom fields > unique constraint > setting conflicting value fails 226ms
+   ✓ Custom fields > on ProductVariantPrice 58ms
+   ✓ Custom fields > persists custom fields when creating a new ProductVariantPrice 66ms
+   ✓ Custom fields > setting custom fields directly via a service method > OrderService.addItemToOrder warns on unknown custom field 110ms
+   ✓ Custom fields > setting custom fields directly via a service method > OrderService.addItemToOrder does not warn on known custom field 74ms
+   ✓ Custom fields > setting custom fields directly via a service method > OrderService.addItemToOrder warns on multiple unknown custom fields 65ms
+   ✓ Custom fields > setting custom fields directly via a service method > OrderService.addItemToOrder does not warn when no custom fields are provided 113ms
+   ✓ Custom fields > setting custom fields directly via a service method > warns on unknown custom field in ProductTranslation entity 26ms
+   ✓ Custom fields > setting custom fields directly via a service method > does not warn when Translation has a valid custom field 36ms
+   ✓ Custom fields > Role entity > createRole persists the custom field 79ms
+   ✓ Custom fields > Role entity > role query returns the custom field 29ms
+   ✓ Custom fields > Role entity > updateRole updates the custom field 180ms
+   ✓ Custom fields > Role entity > updating other fields leaves the custom field intact 33ms
+   ✓ Custom fields > Role entity > can filter the roles list by a custom field 66ms
+   ✓ Custom fields > Role entity > can sort the roles list by a custom field 161ms
+   ✓ Custom fields > Role entity > updateRole can set a custom field back to null 105ms
+ ✓ e2e/list-query-builder.e2e-spec.ts (113 tests) 21982ms
+ ✓ e2e/order-modification.e2e-spec.ts (88 tests) 72080ms
+   ✓ Order modification > wet run > addItems  1125ms
+   ✓ Order modification > wet run > adjustOrderLines up  778ms
+   ✓ Order modification > wet run > adjustOrderLines down  636ms
+   ✓ Order modification > wet run > adjustOrderLines with changed customField value  716ms
+   ✓ Order modification > wet run > adjustOrderLines handles quantity correctly  674ms
+   ✓ Order modification > wet run > surcharge positive  531ms
+   ✓ Order modification > wet run > surcharge negative  781ms
+   ✓ Order modification > wet run > update updateShippingAddress, recalculate shipping  726ms
+   ✓ Order modification > wet run > update updateShippingAddress, do not recalculate shipping  700ms
+   ✓ Order modification > wet run > update Order customFields  642ms
+   ✓ Order modification > correct additional payment when discounts applied  840ms
+   ✓ Order modification > correct price calculations when prices include tax > without promotion  737ms
+   ✓ Order modification > correct price calculations when prices include tax > with promotion  793ms
+   ✓ Order modification > refund handling when promotions are active on order > refunds correct amount when order-level promotion applied  865ms
+   ✓ Order modification > refund handling when promotions are active on order > issue 1865 > refund handling when order-level promotion becomes invalid on modification  458ms
+   ✓ Order modification > updating stock levels > updates stock when increasing quantity before fulfillment  869ms
+   ✓ Order modification > updating stock levels > updates stock when increasing quantity after fulfillment  401ms
+   ✓ Order modification > updating stock levels > updates stock when adding item before fulfillment  1106ms
+   ✓ Order modification > updating stock levels > updates stock when removing item after fulfillment  981ms
+   ✓ Order modification > couponCode handling > correct refund for free shipping couponCode  504ms
+   ✓ Order modification > couponCode handling > adjustOrderLines empty quantity with discounts  1197ms
+   ✓ Order modification > payment handling with multiple modifications   > should handle manual payment after multiple modifications  916ms
+   ✓ Order modification > cancelling an order with a line added by a modification > order with discounts can still be read after cancellation  1372ms
+   ✓ Order modification > reducing OrderLine quantity below orderPlacedQuantity keeps the discount ratio (#5127) > modifyOrder: reducing quantity via order modification keeps the 50% discount  964ms
+   ✓ Order modification > reducing OrderLine quantity below orderPlacedQuantity keeps the discount ratio (#5127) > cancelOrder: partially cancelling a line keeps the 50% discount ratio on the remaining units  902ms
+   ✓ Order modification > reducing OrderLine quantity below orderPlacedQuantity keeps the discount ratio (#5127) > modifyOrder: order-level discount split survives reducing one line of a multi-line order  1279ms
+   ✓ Order modification > reducing OrderLine quantity below orderPlacedQuantity keeps the discount ratio (#5127) > cancelOrder: order-level discount split survives partially cancelling one line of a multi-line order  755ms
+   ✓ Order modification > OrderLine custom field defaults and validation > applies the default to a null field in addItems  642ms
+   ✓ Order modification > OrderLine custom field defaults and validation > keeps a null field null in adjustOrderLines  975ms
+   ✓ Order modification > OrderLine custom field defaults and validation > rejects an invalid value in addItems  1214ms
+   ✓ Order modification > OrderLine custom field defaults and validation > rejects an invalid value in adjustOrderLines  909ms
+   ✓ Order modification > OrderLine custom field defaults and validation > accepts the whole customFields object of an added line, readonly field included  812ms
+   ✓ Order modification > OrderLine custom field defaults and validation > accepts an unchanged readonly field in adjustOrderLines  772ms
+   ✓ Order modification > OrderLine custom field defaults and validation > accepts a stale readonly field in cancelOrder lines  712ms
+   ✓ Order modification > OrderLine custom field defaults and validation > rejects a changed readonly field in adjustOrderLines  533ms
+
+ ✓ e2e/customer.e2e-spec.ts (42 tests | 1 skipped) 27886ms
+   ✓ Customer resolver > customer resolver resolves User  817ms
+   ✓ Customer resolver > orders > lists that user's orders  484ms
+   ✓ Customer resolver > creation > creates a verified Customer  341ms
+   ✓ Customer resolver > creation > normalizes email address on creation  346ms
+   ✓ Customer resolver > update > updates the associated User email address  348ms
+   ✓ Customer resolver > update > normalizes email address on update  324ms
+   ✓ Customer resolver > verifyCustomerAccount > verifies an unverified customer, sets the password and clears the pending token  727ms
+   ✓ Customer resolver > verifyCustomerAccount > emits an AccountVerifiedEvent for the customer  340ms
+   ✓ Customer resolver > verifyCustomerAccount > is refused without the UpdateCustomer permission  1103ms
+   ✓ Customer resolver > verifyCustomerAccount > customer who registered with a password > verifies without a password, keeping the one chosen at registration  378ms
+
+ ✓ e2e/default-search-plugin.e2e-spec.ts (110 tests) 75889ms
+   ✓ Default search plugin > shop api > omits facetValues of private facets  570ms
+   ✓ Default search plugin > admin api > updating the index > updates index when ProductVariants are changed  586ms
+   ✓ Default search plugin > admin api > updating the index > updates index when ProductVariants are deleted  632ms
+   ✓ Default search plugin > admin api > updating the index > updates index when a Product is changed  510ms
+   ✓ Default search plugin > admin api > updating the index > updates index when a Product is deleted  573ms
+   ✓ Default search plugin > admin api > updating the index > updates index when a Collection is changed  975ms
+   ✓ Default search plugin > admin api > updating the index > updates index when a Collection created  818ms
+   ✓ Default search plugin > admin api > updating the index > updates affecting more than 50 variants > updates index for all variants when a Collection with more than 50 variants is created  903ms
+   ✓ Default search plugin > admin api > updating the index > updates affecting more than 50 variants > updates index for all variants of a single updateProductVariants call  1382ms
+   ✓ Default search plugin > admin api > updating the index > updates affecting more than 50 variants > updates index for all variants when a Product with more than 50 variants is disabled  902ms
+   ✓ Default search plugin > admin api > updating the index > updates index when a taxRate is changed  564ms
+   ✓ Default search plugin > admin api > updating the index > asset changes > updates index when asset focalPoint is changed  466ms
+   ✓ Default search plugin > admin api > updating the index > asset changes > updates index when asset deleted  364ms
+   ✓ Default search plugin > admin api > updating the index > asset changes > updates index when asset is added to a ProductVariant  475ms
+   ✓ Default search plugin > admin api > updating the index > does not include deleted ProductVariants in index  339ms
+   ✓ Default search plugin > admin api > updating the index > when grouped, enabled is true if at least one variant is enabled  508ms
+   ✓ Default search plugin > admin api > updating the index > when grouped, enabled is false if all variants are disabled  566ms
+   ✓ Default search plugin > admin api > updating the index > when grouped, enabled is false if product is disabled  418ms
+   ✓ Default search plugin > admin api > updating the index > enabled status survives reindex  629ms
+   ✓ Default search plugin > admin api > updating the index > price range omits disabled variant  599ms
+   ✓ Default search plugin > admin api > updating the index > very long Product descriptions no not cause indexing to fail  807ms
+   ✓ Default search plugin > admin api > updating the index > very long multibyte Product descriptions do not cause indexing to fail  1024ms
+   ✓ Default search plugin > admin api > Synthetic index items > creates synthetic index item for Product with no variants  786ms
+   ✓ Default search plugin > admin api > Synthetic index items > removes synthetic index item once a variant is created  422ms
+   ✓ Default search plugin > admin api > duplicate index writes > indexes a second Product with no variants without failing the update job  598ms
+   ✓ Default search plugin > admin api > duplicate index writes > reindex converges to identical results when run twice  1492ms
+   ✓ Default search plugin > admin api > channel handling > assign product to channel  2119ms
+   ✓ Default search plugin > admin api > channel handling > removing product from channel  823ms
+   ✓ Default search plugin > admin api > channel handling > assign product variant to channel  677ms
+   ✓ Default search plugin > admin api > channel handling > removing product variant from channel  729ms
+   ✓ Default search plugin > admin api > channel handling > updating product affects current channel  598ms
+   ✓ Default search plugin > admin api > channel handling > removing from channel with multiple languages  3589ms
+   ✓ Default search plugin > admin api > channel handling > updating product from a channel without a language updates that language in other channels  2028ms
+ ✓ e2e/authentication-strategy.e2e-spec.ts (37 tests) 29594ms
+   ✓ AuthenticationStrategy > email address case of external logins > is not hidden by a guest Customer with the same email address  304ms
+   ✓ AuthenticationStrategy > email address case of external logins > rejects linking an unverified login whose email address differs only in case  455ms
+   ✓ AuthenticationStrategy > email address case of external logins > saves the email address in lowercase when only the case differs  315ms
+   ✓ AuthenticationStrategy > email address case of external logins > keeps a pending email address change when only the case differs  1051ms
+   ✓ AuthenticationStrategy > native auth > allows login for an email address which is shared by a previously-deleted Customer  1068ms
+   ✓ No NativeAuthStrategy on Shop API > can log in to Admin API  339ms
+ ✓ e2e/stock-level-concurrency.e2e-spec.ts (12 tests | 5 skipped) 19475ms
+
+ ✓ e2e/shipping-method.e2e-spec.ts (21 tests) 25380ms
+   ✓ ShippingMethod resolver > shipping line removal on channel unassign > historical orders still resolve shipping method after unassignment  562ms
+   ✓ ShippingMethod resolver > shipping line removal - additional scenarios > recalculates every affected active order in a channel, not just the first  443ms
+   ✓ ShippingMethod resolver > shipping line removal - additional scenarios > only recalculates the channel it was unassigned from, preserving currency  423ms
+   ✓ ShippingMethod resolver > shipping line removal - additional scenarios > recalculates promotion-adjusted totals after unassignment  332ms
+ ✓ e2e/custom-field-secret.e2e-spec.ts (30 tests) 36722ms
+   ✓ secret custom fields > a ReadSecret holder round-trips the plaintext value on update  390ms
+   ✓ secret custom fields > a non-ReadSecret admin gets the placeholder, but non-secret fields are visible  376ms
+   ✓ secret custom fields > submitting the placeholder on update preserves the stored secret  807ms
+   ✓ secret custom fields > submitting a new value on update replaces the stored secret  352ms
+   ✓ secret custom fields > passes the owning entity (not the customFields wrapper) to the SecretAccessStrategy  324ms
+   ✓ secret custom fields > preserves a secret custom field edited via updateActiveAdministrator (alias input)  1214ms
+   ✓ secret custom fields > rejects the placeholder value on create  389ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > updates submitting the placeholder preserve the stored secret > inline-fragment updateProduct  814ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > updates submitting the placeholder preserve the stored secret > named-fragment updateActiveAdministrator  852ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > updates submitting the placeholder preserve the stored secret > inline-fragment updateActiveAdministrator  653ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > updates submitting an explicit value replace the stored secret > inline-fragment updateProduct  613ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > updates submitting an explicit value replace the stored secret > named-fragment updateActiveAdministrator  758ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > creates > named-fragment createProduct rejects the placeholder  427ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > creates > inline-fragment createProduct rejects the placeholder  353ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > creates > named-fragment createProduct with an explicit value stores the secret  660ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > sibling create and update fields do not affect each other > createProduct then updateProduct: the update placeholder is preserved  1167ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > sibling create and update fields do not affect each other > createProduct then updateActiveAdministrator: the update placeholder is preserved  1088ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > sibling create and update fields do not affect each other > updateActiveAdministrator then createProduct: the create placeholder is still rejected  707ms
+   ✓ secret custom fields > fragment-wrapped and multi-field mutations > sibling create and update fields do not affect each other > createProduct then updateProduct: the create placeholder is still rejected  694ms
+   ✓ secret custom fields > creates and updates through other input types > shop order lines > adjustOrderLine with the placeholder preserves the stored secret  510ms
+   ✓ secret custom fields > creates and updates through other input types > draft order lines > addItemToDraftOrder rejects the placeholder  356ms
+   ✓ secret custom fields > creates and updates through other input types > draft order lines > adjustDraftOrderLine with the placeholder preserves the stored secret  776ms
+   ✓ secret custom fields > creates and updates through other input types > modifyOrder order lines > addItems rejects the placeholder  336ms
+   ✓ secret custom fields > creates and updates through other input types > modifyOrder order lines > adjustOrderLines with the placeholder preserves the stored secret  772ms
+   ✓ secret custom fields > creates and updates through other input types > plugin mutations with their own input types > a plugin create rejects the placeholder  368ms
+   ✓ secret custom fields > creates and updates through other input types > plugin mutations with their own input types > a plugin create with an explicit value stores the secret  449ms
+   ✓ secret custom fields > creates and updates through other input types > plugin mutations with their own input types > a plugin update with the placeholder preserves the stored secret  468ms
+
+ ✓ e2e/facet.e2e-spec.ts (42 tests) 28177ms
+
+
+
+
+ ✓ e2e/order-line-custom-fields.e2e-spec.ts (27 tests) 23134ms
+   ✓ OrderLine Custom Fields > addItemToOrder > can add order line with custom fields  303ms
+   ✓ OrderLine Custom Fields > mutations which nest OrderLineCustomFieldsInput in another input type > draft orders > adjustDraftOrderLine with the whole customFields object > accepts null for a field the administrator cannot read, and keeps the stored value  873ms
+   ✓ OrderLine Custom Fields > mutations which nest OrderLineCustomFieldsInput in another input type > draft orders > adjustDraftOrderLine with the whole customFields object > accepts null for a field the administrator cannot read when adding a line  991ms
+   ✓ OrderLine Custom Fields > mutations which nest OrderLineCustomFieldsInput in another input type > draft orders > adjustDraftOrderLine with the whole customFields object > rejects a value for a field the administrator cannot read  383ms
+ ✓ e2e/sso-account-takeover.e2e-spec.ts (38 tests | 3 skipped) 50511ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > hashes the supplied password on both branches, so registration time is not an oracle  737ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > attacker cannot log in natively after registering a password against the SSO account  933ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > a second registration re-issues the token so the mailbox owner is not locked out  683ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > a re-registration does not overwrite the profile of an existing unverified account  553ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > a password-less verify does not activate the attacker credential (one-click phishing blocked)  305ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > only the mailbox owner can activate a native password, via the verification token  929ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > re-registration against the activated account cannot reset the password  756ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > login gate refuses a native credential that still carries a verification token (backstop)  794ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > a verified account with a leftover verification token can still log in  1975ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > the external carve-out does not let an unverified native credential log in  798ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > an unverified SSO-only victim gets a fresh token on every registration, never a password  1040ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > the mailbox owner can claim the account via password reset (recovery path)  1740ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: true > an admin can activate a credential registered against an SSO account, discarding the registered password  1399ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > hashes the supplied password on both branches, so registration time is not an oracle  698ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > attacker cannot log in natively after registering a password against the SSO account  939ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > a second registration re-issues the token so the mailbox owner is not locked out  628ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > a password-less verify does not activate the attacker credential (one-click phishing blocked)  326ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > only the mailbox owner can activate a native password, via the verification token  1362ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > re-registration against the activated account cannot reset the password  945ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > login gate refuses a native credential that still carries a verification token (backstop)  673ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > a verified account with a leftover verification token can still log in  2261ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > with verification switched off an unverified native credential is still a normal login  930ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > an unverified SSO-only victim gets a fresh token on every registration, never a password  1141ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > the mailbox owner can claim the account via password reset (recovery path)  1817ms
+   ✓ SSO account-takeover protection (GHSA-wr5h-x3x6-4h23), requireVerification: false > an admin can activate a credential registered against an SSO account, discarding the registered password  1516ms
+ ✓ e2e/product-option.e2e-spec.ts (29 tests) 20023ms
+
+ ✓ e2e/duplicate-entity.e2e-spec.ts (38 tests) 25520ms
+   ✓ Duplicating entities > cannot duplicate if lacking permissions  358ms
+   ✓ Duplicating entities > errors thrown in duplicator cause ErrorResult  452ms
+   ✓ Duplicating entities > errors thrown cause all DB changes to be rolled back  544ms
+   ✓ Duplicating entities > returns ID of new entity  463ms
+   ✓ Duplicating entities > default entity duplicators > Product duplicator > variant prices are duplicated  324ms
+   ✓ Duplicating entities > default entity duplicators > Product duplicator > variant prices are duplicated on a channel specific basis  1135ms
+   ✓ Duplicating entities > default entity duplicators > Product duplicator > tax categories are duplicated  322ms
+
+ ✓ e2e/import.e2e-spec.ts (5 tests) 24405ms
+   ✓ Import resolver > imports products  1881ms
+   ✓ Import resolver > imports products with multiple languages  1327ms
+   ✓ Import resolver > imports products with shared option groups  1672ms
+   ✓ Import resolver > imports facets and variantFacets when re-importing into a new channel  1125ms
+   ✓ Import resolver > asset urls > imports assets with url paths  1120ms
+
+ ✓ e2e/session-api-type-binding.e2e-spec.ts (33 tests) 27395ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > an Admin-API-authenticated administrator still has full access  409ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > a session created before this column existed is rejected by the Admin API  387ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > an Admin-minted session is still accepted on the Shop API  426ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > a session created by a REST route for the Shop API is rejected by the Admin API  304ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > an Admin-minted session is accepted on a REST route  490ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > API-Key sessions > works on the Admin API  338ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > API-Key sessions > is still usable on the Shop API  339ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > API-Key sessions > is exempt from the Admin API check when it has no recorded apiType  300ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > API-Key created from a Shop API context > works on the Shop API it was created from  364ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > API-Key created from a Shop API context > is refused by the Admin API  353ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > the API an API-Key belongs to > a key created outside the request-response cycle records shop and is refused by the Admin API  631ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > the API an API-Key belongs to > a key created from a REST context records shop, the API whose strategy hashed it  308ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > the API an API-Key belongs to > rotating a Shop API key from the Admin API keeps it a Shop API key  1692ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > the API an API-Key belongs to > recovering the session of an Admin API key on the Shop API keeps it an Admin API key  1365ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > native login on the Shop API cannot resolve an administrator account  697ms
+   ✓ session API type binding (GHSA-5fpx-9m35-w745) > escalation shapes > a strategy on the Shop API only which resolves an administrator > cannot log in natively on the Admin API, because the User has no password  578ms
+ ✓ e2e/entity-hydrator.e2e-spec.ts (29 tests) 24786ms
+   ✓ Entity hydration > hydration of OrderLine ProductVariantPrices > Create order with 3 items  606ms
+   ✓ Entity hydration > Preserves ordering when merging arrays of relations  447ms
+ ✓ e2e/slug.e2e-spec.ts (35 tests) 21933ms
+ ✓ e2e/assign-to-channel-source-scope.e2e-spec.ts (22 tests) 39453ms
+   ✓ assign-to-channel source Channel scoping > attacker cannot see the victim entities to begin with  513ms
+   ✓ assign-to-channel source Channel scoping > assignProductsToChannel cannot pull in a Product from another Channel  761ms
+   ✓ assign-to-channel source Channel scoping > assignProductVariantsToChannel cannot pull in a ProductVariant from another Channel  443ms
+   ✓ assign-to-channel source Channel scoping > assignCollectionsToChannel cannot pull in a Collection from another Channel  358ms
+   ✓ assign-to-channel source Channel scoping > assignFacetsToChannel cannot pull in a Facet from another Channel  362ms
+   ✓ assign-to-channel source Channel scoping > assignProductOptionGroupsToChannel cannot pull in a ProductOptionGroup from another Channel  360ms
+   ✓ assign-to-channel source Channel scoping > assignPaymentMethodsToChannel cannot pull in a PaymentMethod from another Channel  346ms
+   ✓ assign-to-channel source Channel scoping > assignShippingMethodsToChannel cannot pull in a ShippingMethod from another Channel  352ms
+   ✓ assign-to-channel source Channel scoping > assignStockLocationsToChannel cannot pull in a StockLocation from another Channel  366ms
+   ✓ assign-to-channel source Channel scoping > a Channel-scoped admin can assign an entity visible in their active Channel to another Channel  643ms
+   ✓ assign-to-channel source Channel scoping > assigns only the ids visible in the active Channel when the input mixes both  574ms
+   ✓ assign-to-channel source Channel scoping > a Channel-scoped admin can remove an entity visible in their active Channel from another Channel  538ms
+   ✓ assign-to-channel source Channel scoping > removeProductsFromChannel is a no-op for an entity not visible in the active Channel  711ms
+   ✓ assign-to-channel source Channel scoping > removeProductVariantsFromChannel is a no-op for an entity not visible in the active Channel  860ms
+   ✓ assign-to-channel source Channel scoping > removeCollectionsFromChannel is a no-op for an entity not visible in the active Channel  780ms
+   ✓ assign-to-channel source Channel scoping > removeFacetsFromChannel is a no-op for an entity not visible in the active Channel  729ms
+   ✓ assign-to-channel source Channel scoping > removeProductOptionGroupsFromChannel is a no-op for an entity not visible in the active Channel  602ms
+   ✓ assign-to-channel source Channel scoping > removePaymentMethodsFromChannel is a no-op for an entity not visible in the active Channel  717ms
+   ✓ assign-to-channel source Channel scoping > removeShippingMethodsFromChannel is a no-op for an entity not visible in the active Channel  846ms
+   ✓ assign-to-channel source Channel scoping > removeStockLocationsFromChannel is a no-op for an entity not visible in the active Channel  713ms
+   ✓ assign-to-channel source Channel scoping > SuperAdmin in the default Channel can still assign entities to another Channel  746ms
+   ✓ assign-to-channel source Channel scoping > removeProductsFromChannel removes a variant which is no longer in the active Channel  1531ms
+
+ ✓ e2e/asset.e2e-spec.ts (28 tests) 21916ms
+   ✓ Asset resolver > createAssets > errors if the filesize is too large  622ms
+
+ ✓ e2e/settings-store.e2e-spec.ts (21 tests) 28186ms
+   ✓ SettingsStore system > Global scoped fields > should return same global value from different contexts  776ms
+   ✓ SettingsStore system > User scoped fields > should store separate values per user  1185ms
+   ✓ SettingsStore system > Channel scoped fields > should store separate values per channel  507ms
+   ✓ SettingsStore system > User and channel scoped fields > should store separate values per user per channel  1121ms
+   ✓ SettingsStore system > Bulk operations > should get multiple values  408ms
+   ✓ SettingsStore system > Bulk operations > should set multiple values  400ms
+   ✓ SettingsStore system > Complex data types > should handle JSON objects  385ms
+   ✓ SettingsStore system > Validation > should validate values according to field config  351ms
+   ✓ SettingsStore system > Readonly fields > should prevent modification of readonly fields  347ms
+   ✓ SettingsStore system > Permission handling > should reject users without required permissions  1191ms
+   ✓ SettingsStore system > Permission handling > should allow users with required permissions  401ms
+   ✓ SettingsStore system > Invalid key handling > should gracefully handle getting invalid keys  492ms
+   ✓ SettingsStore system > Invalid key handling > should gracefully handle setting invalid keys  377ms
+   ✓ SettingsStore system > Bulk operations with mixed keys > should handle bulk get with one valid, one invalid key  343ms
+   ✓ SettingsStore system > Bulk operations with mixed keys > should handle bulk set with one valid, one invalid key  358ms
+   ✓ SettingsStore system > Bulk operations with mixed keys > should handle bulk operations with permission-restricted keys  754ms
+
+
+
+ ✓ e2e/payment-method.e2e-spec.ts (17 tests) 21608ms
+ ✓ e2e/draft-order.e2e-spec.ts (18 tests) 26550ms
+   ✓ Draft Orders resolver > adjustDraftOrderLine is not accessible to anonymous users  460ms
+   ✓ Draft Orders resolver > custom does not see draft orders in history  461ms
+   ✓ Draft Orders resolver > perCustomerUsageLimit on draft orders > promotion stays applied across repeated draft order updates  361ms
+ ✓ e2e/asset-channel.e2e-spec.ts (33 tests) 28698ms
+   ✓ ChannelAware Assets > Delete asset from all channels as superadmin  382ms
+   ✓ Product related assets > updating assets in channel2 > keeps the assets of other channels  440ms
+   ✓ Product related assets > updating assets in channel2 > preserves the order of the assets in other channels  569ms
+   ✓ Product related assets > updating assets in channel2 > places an asset added in channel2 after the assets of other channels  571ms
+   ✓ Product related assets > updating assets in channel2 > reorders the assets of channel2 around the assets of other channels  614ms
+   ✓ Product related assets > updating assets in channel2 > clears the featured asset in all channels with featuredAssetId: null  391ms
+   ✓ Product related assets > updating assets in channel2 > keeps the assets of other channels of a ProductVariant  536ms
+   ✓ Product related assets > updating assets in channel2 > keeps the assets of other channels of a Collection  609ms
+   ✓ Product related assets > updating assets in channel2 > keeps the featured asset of another channel when all assets are removed  603ms
+   ✓ Product related assets > updating assets in channel2 > clears the featured asset of channel2 when all assets are removed  513ms
+
+
+
+
+ ✓ e2e/order-child-channel-scope.e2e-spec.ts (25 tests) 31863ms
+   ✓ Order child entity channel scoping > a Channel B administrator cannot act on Channel A order children > leaves the Channel A order state untouched  410ms
+   ✓ Order child entity channel scoping > a Channel B administrator cannot act on Channel A customer notes > leaves the Channel A customer note untouched  346ms
+   ✓ Order child entity channel scoping > positive controls > the Channel B administrator can settle a payment on a Channel B order  412ms
+   ✓ Order child entity channel scoping > positive controls > the SuperAdmin in the default channel can still refund the Channel A order  446ms
+   ✓ Order child entity channel scoping > positive controls > the Channel B administrator can add, update and delete a note on a Channel B customer  466ms
+ ✓ e2e/stock-location.e2e-spec.ts (18 tests) 23443ms
+   ✓ Stock location > multi channel > channelId cache invalidation (#3324) > saleable stock disappears once the StockLocation is removed from the channel  378ms
+ ✓ e2e/refund-destination.e2e-spec.ts (18 tests) 27159ms
+
+
+ ✓ e2e/role.e2e-spec.ts (31 tests) 24481ms
+   ✓ Role resolver > role escalation > limited admin can create Administrator with permissions it itself has  339ms
+   ✓ Role resolver > roles query > should return only visible roles with correct pagination  376ms
+
+ ✓ e2e/active-order-strategy.e2e-spec.ts (22 tests) 25867ms
+   ✓ custom ActiveOrderStrategy > activeOrder with valid input  551ms
+   ✓ custom ActiveOrderStrategy > activeOrder with invalid input  408ms
+   ✓ custom ActiveOrderStrategy > activeOrder with invalid condition  430ms
+
+
+ ✓ e2e/order-recalculation.e2e-spec.ts (8 tests) 44083ms
+   ✓ OrderRecalculationStrategy > recalculates changed variant price on read  460ms
+   ✓ OrderRecalculationStrategy — checkout gate > refuses ArrangingPayment when chosen shipping method is ineligible  587ms
+   ✓ OrderRecalculationStrategy — checkout gate > recalculates prices and allows transition when shipping method is eligible  489ms
+   ✓ OrderRecalculationStrategy — shipping promotions on read > clears shipping discounts on read after a shipping promotion is disabled  480ms
+ ✓ e2e/order-process.e2e-spec.ts (14 tests) 25281ms
+   ✓ Order process > CustomOrderProcess > allows addPaymentToOrder from a custom state  384ms
+
+ ✓ e2e/administrator.e2e-spec.ts (27 tests) 29794ms
+   ✓ Administrator resolver > createAdministrator  415ms
+   ✓ Administrator resolver > updateAdministrator  407ms
+   ✓ Administrator resolver > updateAdministrator throws with invalid roleId  468ms
+   ✓ Administrator resolver > deleted admin cannot log in  1010ms
+   ✓ Administrator resolver > can create a new admin with same email as a deleted admin  334ms
+   ✓ Administrator resolver > new admin with re-used email can log in  780ms
+   ✓ Administrator resolver > activeAdministrator  359ms
+   ✓ Administrator resolver > activeAdministrator resolves nested role channels  395ms
+   ✓ Administrator resolver > supports case-sensitive admin identifiers  691ms
+   ✓ Administrator resolver > password reset > requestPasswordReset silently succeeds with a Customer email address  732ms
+   ✓ Administrator resolver > password reset > resetPassword returns error result with a Customer token  436ms
+   ✓ Administrator resolver > password reset > resetPassword works with valid token and signs the Administrator in  1017ms
+   ✓ Administrator resolver > active administrator avatar > allows the owner to upload, replace and remove system profile media  2717ms
+ ✓ e2e/seller-custom-fields.e2e-spec.ts (20 tests) 18579ms
+
+ ✓ e2e/custom-field-struct.e2e-spec.ts (16 tests) 18970ms
+
+ ✓ e2e/product-prices.e2e-spec.ts (15 tests) 23793ms
+   ✓ Product prices > ProductVariantPriceUpdateStrategy > onPriceCreated() is called when a new price is created  467ms
+
+
+ ✓ e2e/promotion.e2e-spec.ts (22 tests) 19946ms
+
+ ✓ e2e/api-key-authz.e2e-spec.ts (19 tests) 29911ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > rotateApiKey > blocks a UpdateApiKey-only admin from rotating a higher-privileged key  459ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > rotateApiKey > does not destroy the original secret when a rotate is refused  1796ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > rotateApiKey > still allows rotating a key whose permissions the caller fully holds  701ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > blocks renaming a higher-privileged key  405ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > blocks stripping the roles of a higher-privileged key  360ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > leaves the higher-privileged key intact after blocked attempts  364ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > still allows updating a key whose permissions the caller fully holds  370ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > blocks raising a manageable key to roles the caller does not hold  383ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > updateApiKey > leaves the manageable key at its original roles after a blocked raise  357ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > deleteApiKeys > blocks deleting a higher-privileged key  373ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > deleteApiKeys > leaves the higher-privileged key readable after a blocked delete  419ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > deleteApiKeys > reports a hidden key the same as a non-existent one  539ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > deleteApiKeys > still allows deleting a key whose permissions the caller fully holds  432ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > create (impersonation path) > allows binding a key to a User whose permissions the caller fully holds  391ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > read visibility > hides a higher-privileged key from the apiKey(id) query  427ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > read visibility > lists the manageable keys but excludes higher-privileged ones  478ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > read visibility > hides a key holding both a visible and a hidden role from apiKey(id) and apiKeys  1196ms
+   ✓ API-key authorization (GHSA-37xp-mjp8-6f9x) > read visibility > still lets a SuperAdmin read the higher-privileged key  406ms
+warn 2:36 10/12/26 - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+warn 2:36 10/12/26 - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+ ✓ e2e/shop-catalog.e2e-spec.ts (24 tests) 25180ms
+   ✓ Shop catalog > collections > omits variants from disabled products  371ms
+   ✓ Shop catalog > collections > omits disabled product variants  490ms
+
+ ✓ e2e/channel.e2e-spec.ts (21 tests) 26890ms
+   ✓ Channels > customer has Authenticated permission on new channel  412ms
+   ✓ Channels > superadmin has permissions on channel created via channelService.create()  487ms
+   ✓ Channels > customer has Authenticated permission on channel created via channelService.create()  421ms
+   ✓ Channels > createAdministrator with second-channel-admin role  402ms
+   ✓ Channels > cannot create role on channel for which admin does not have CreateAdministrator permission  464ms
+   ✓ Channels > createRole with no channelId implicitly uses active channel  381ms
+   ✓ Channels > setting defaultLanguage > returns error result if languageCode not in availableLanguages  473ms
+   ✓ Channels > setting defaultLanguage > allows setting to an available language  496ms
+   ✓ Channels > deleteChannel  822ms
+   ✓ Channels > Fail to delete the default channel  418ms
+warn 2:36 10/12/26 - [StockLevelService] The configured database driver does not support row locking, so the saleable stock check cannot be held across the allocation which follows it. Concurrent checkouts of the same ProductVariant can still allocate more units than are in stock. This is expected on SQLite and SQL.js. Use PostgreSQL, MySQL or MariaDB in production. 
+
+warn 2:36 10/12/26 - [Vendure Server] The SearchService should be overridden by an appropriate search plugin. 
+
+
+ ✓ e2e/job-data-session-leak.e2e-spec.ts (7 tests) 21141ms
+   ✓ Serialized RequestContext in job data > send-email job data > cancelJob does not return secrets to a DeleteSettings administrator  785ms
+warn 2:37 10/12/26 - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+warn 2:37 10/12/26 - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should skip if productId column does not exist
+The productId column on product_option_group does not exist. Skipping data migration (already completed?).
+
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should populate join tables from productId FK column
+Successfully migrated ProductOptionGroup data to new join tables.
+
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should be idempotent when called twice
+Successfully migrated ProductOptionGroup data to new join tables.
+
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should be idempotent when called twice
+Successfully migrated ProductOptionGroup data to new join tables.
+
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should assign orphaned option groups to default channel
+Successfully migrated ProductOptionGroup data to new join tables.
+
+stdout | e2e/migrate-product-option-groups.e2e-spec.ts > migrateProductOptionGroupData() > should inherit channel assignments from multi-channel products
+Successfully migrated ProductOptionGroup data to new join tables.
+
+
+ ✓ e2e/migrate-product-option-groups.e2e-spec.ts (5 tests) 17988ms
+
+ ✓ e2e/administrator-visibility.e2e-spec.ts (22 tests) 22898ms
+   ✓ Administrator visibility > administrator scoped to a single Channel > createAdministrator succeeds with a Role of its own Channel  352ms
+   ✓ Administrator visibility > administrator scoped to a single Channel > leaves the Administrator of the other Channel in place  337ms
+ ✓ e2e/entity-access-control.e2e-spec.ts (29 tests) 24901ms
+   ✓ EntityAccessControlStrategy > SuperAdmin (unrestricted) > sees all products via list query  401ms
+   ✓ EntityAccessControlStrategy > SuperAdmin (unrestricted) > can access any product by ID, including those with id > 5  361ms
+   ✓ EntityAccessControlStrategy > SuperAdmin (unrestricted) > sees all products via raw repository find (getRepository Proxy path)  413ms
+   ✓ EntityAccessControlStrategy > SuperAdmin (unrestricted) > sees all products via createQueryBuilder (QueryBuilder Proxy path)  370ms
+   ✓ EntityAccessControlStrategy > canAccess denial > returns ForbiddenError when user lacks required permissions  1027ms
+   ✓ EntityAccessControlStrategy > canAccess behavior > canAccess is called once per request (AuthGuard hook)  371ms
+   ✓ EntityAccessControlStrategy > canAccess behavior > each request gets its own isolated cache entry (WeakMap isolation)  415ms
+
+ ✓ e2e/stock-control-multi-location.e2e-spec.ts (10 tests) 20771ms
+   ✓ Stock control (multi-location) > stock movements > creates Allocations according to StockLocationStrategy  925ms
+ ✓ e2e/settings-store-rw-permissions.e2e-spec.ts (17 tests) 27796ms
+   ✓ Settings Store Read/Write Permissions > Separate read/write permissions (object syntax) > user with read permission can read but not write  356ms
+   ✓ Settings Store Read/Write Permissions > Separate read/write permissions (object syntax) > user with write permission can write but not read  346ms
+   ✓ Settings Store Read/Write Permissions > Separate read/write permissions (object syntax) > user with both permissions can read and write  361ms
+   ✓ Settings Store Read/Write Permissions > Custom RwPermissionDefinition > user with custom read permission can only read  367ms
+   ✓ Settings Store Read/Write Permissions > Custom RwPermissionDefinition > user with custom write permission can only write  366ms
+   ✓ Settings Store Read/Write Permissions > Custom RwPermissionDefinition > user with both custom permissions can read and write  393ms
+   ✓ Settings Store Read/Write Permissions > Custom RwPermissionDefinition > user without custom permissions cannot access  355ms
+   ✓ Settings Store Read/Write Permissions > Multiple read permissions (OR logic) > user with one of the read permissions can read  351ms
+   ✓ Settings Store Read/Write Permissions > Multiple read permissions (OR logic) > user with the other read permission can also read  369ms
+   ✓ Settings Store Read/Write Permissions > Multiple read permissions (OR logic) > user with write permission can write  339ms
+   ✓ Settings Store Read/Write Permissions > Backward compatibility > user without required permission cannot read or write  399ms
+   ✓ Settings Store Read/Write Permissions > Backward compatibility > user with required permission can read and write  379ms
+   ✓ Settings Store Read/Write Permissions > Public read with restricted write > authenticated user can read but not write  390ms
+   ✓ Settings Store Read/Write Permissions > Public read with restricted write > super admin can write  386ms
+   ✓ Settings Store Read/Write Permissions > Read-only fields with permissions > read-only field prevents writes even with correct permissions  366ms
+   ✓ Settings Store Read/Write Permissions > Read-only fields with permissions > user without read permission cannot read readonly field  349ms
+
+
+
+
+ ✓ e2e/duplicate-entity-channel-scope.e2e-spec.ts (11 tests) 22709ms
+   ✓ duplicateEntity channel scope > cannot duplicate an entity from another channel > Product  410ms
+   ✓ duplicateEntity channel scope > cannot duplicate an entity from another channel > Collection  385ms
+   ✓ duplicateEntity channel scope > cannot duplicate an entity from another channel > Facet  404ms
+   ✓ duplicateEntity channel scope > cannot duplicate an entity from another channel > Promotion  377ms
+   ✓ duplicateEntity channel scope > cannot duplicate an entity from another channel > no copies were created in channel B  442ms
+   ✓ duplicateEntity channel scope > duplication inside the caller channel still works > duplicates a Product which is assigned to the active channel  670ms
+   ✓ duplicateEntity channel scope > duplication inside the caller channel still works > the duplicated Product keeps its variants  413ms
+   ✓ duplicateEntity channel scope > variants which are not in the caller channel are not copied > duplicates only the variants assigned to the active channel  513ms
+   ✓ duplicateEntity channel scope > variants which are not in the caller channel are not copied > the copy has one variant fewer and omits the removed SKU  450ms
+   ✓ duplicateEntity channel scope > facet values which are not in the caller channel are not copied > duplicates only the values assigned to the active channel  412ms
+   ✓ duplicateEntity channel scope > facet values which are not in the caller channel are not copied > the copy has one value fewer and omits the channel A only code  376ms
+ ✓ e2e/database-transactions.e2e-spec.ts (14 tests | 3 skipped) 15201ms
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should skip if name column does not exist
+The name column on asset does not exist. Skipping data migration (already completed?).
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should skip if there are no assets to migrate, even without a default channel
+No asset rows with a name to migrate. Skipping asset translation data migration.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should populate asset_translation from name column
+Successfully migrated Asset name data to asset_translation table.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should be idempotent when called twice
+Successfully migrated Asset name data to asset_translation table.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should be idempotent when called twice
+Successfully migrated Asset name data to asset_translation table.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should use the default channel language code, not other channels
+Successfully migrated Asset name data to asset_translation table.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should skip assets with NULL names
+No asset rows with a name to migrate. Skipping asset translation data migration.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should handle partial migration (crash recovery)
+Successfully migrated Asset name data to asset_translation table.
+
+stdout | e2e/migrate-asset-translations.e2e-spec.ts > migrateAssetTranslationData() > should handle asset names with special characters
+Successfully migrated Asset name data to asset_translation table.
+
+
+ ✓ e2e/migrate-asset-translations.e2e-spec.ts (8 tests) 16948ms
+ ✓ e2e/order-merge.e2e-spec.ts (13 tests) 40478ms
+   ✓ Order merging > MergeOrdersStrategy adds new line  1138ms
+   ✓ Order merging > MergeOrdersStrategy uses guest quantity  987ms
+   ✓ Order merging > MergeOrdersStrategy accounts for customFields  1069ms
+   ✓ Order merging > UseGuestStrategy  1160ms
+   ✓ Order merging > UseGuestStrategy with conflicting lines  1134ms
+   ✓ Order merging > UseGuestIfExistingEmptyStrategy with empty existing  821ms
+   ✓ Order merging > UseGuestIfExistingEmptyStrategy with non-empty existing  1091ms
+   ✓ Order merging > UseExistingStrategy  1008ms
+   ✓ Order merging > does not throw FK error when merging with a cart with an existing session  800ms
+   ✓ Order merging > should preserve existing order and succeed login when merge fails mid-operation  957ms
+   ✓ Order merging > MergeOrdersStrategy preserves relation custom fields from guest order  1076ms
+   ✓ Order merging > MergeOrdersStrategy does not merge lines with different relation custom fields  1031ms
+   ✓ Order merging > MergeOrdersStrategy merges lines with the same relation custom field  975ms
+
+ ✓ e2e/order-multiple-shipping.e2e-spec.ts (8 tests) 23480ms
+   ✓ Multiple shipping orders > assigns shipping methods to correct order lines  383ms
+   ✓ Multiple shipping orders > modifyOrder refunds only the shipping of the removed method  1102ms
+   ✓ Multiple shipping orders > removes every shipping line when no shipping methods are set  383ms
+
+ ✓ e2e/config-arg-secret.e2e-spec.ts (29 tests) 28059ms
+   ✓ secret config args > a ReadSecret holder gets the plaintext value round-tripped on create  376ms
+   ✓ secret config args > provides the code and derived owner (entityType/field) to the strategy for a config arg  363ms
+   ✓ secret config args > a non-ReadSecret admin gets the redaction placeholder, but non-secret args are visible  386ms
+   ✓ secret config args > submitting the placeholder on update preserves the stored secret  741ms
+   ✓ secret config args > submitting a new value on update replaces the stored secret  361ms
+   ✓ secret config args > redacts a secret arg stored as legacy plaintext  1238ms
+   ✓ secret config args > rejects the placeholder value on create  408ms
+   ✓ secret config args > any configurable operation type (collection filter) > a ReadSecret holder sees the plaintext filter arg on create  416ms
+   ✓ secret config args > any configurable operation type (collection filter) > a non-ReadSecret admin gets the placeholder, but non-secret args are visible  370ms
+   ✓ secret config args > any configurable operation type (collection filter) > submitting the placeholder on update preserves the stored secret  735ms
+   ✓ secret config args > any configurable operation type (collection filter) > preserves each secret independently for duplicate operations of the same code  439ms
+
+ ✓ e2e/entity-event-update-state.e2e-spec.ts (12 tests) 18300ms
+   ✓ Entity event updated state > AdministratorEvent > setup: create role and administrator  370ms
+ ✓ e2e/order-cancel-refused-transition.e2e-spec.ts (10 tests) 21504ms
+   ✓ cancelOrder refused by an OrderProcess > leaves the Order lines untouched when the Cancelled transition is refused  1175ms
+   ✓ cancelOrder refused by an OrderProcess > runs the guards once, against the Order with the cancellation applied  639ms
+   ✓ cancelOrder refused by an OrderProcess > checks the transition against the shipping cancellation  670ms
+   ✓ cancelOrder refused by an OrderProcess > saves the changes onTransitionStart makes to the Order  591ms
+   ✓ cancelOrder refused by an OrderProcess > returns the refusal as an error result for an active Order  315ms
+
+ ✓ e2e/api-key.e2e-spec.ts (9 tests) 22519ms
+   ✓ ApiKey resolver > createApiKey  380ms
+   ✓ ApiKey resolver > rotateApiKey  743ms
+   ✓ ApiKey resolver > API-Key usage life cycle: Read, Rotate, Delete  1853ms
+   ✓ ApiKey resolver > HistoryEntry created via API-Key is attributed to the key owner  844ms
+   ✓ ApiKey resolver > API-Key session cannot update the owner Administrator via updateActiveAdministrator  1410ms
+
+
+
+ ✓ e2e/auth.e2e-spec.ts (18 tests) 25658ms
+   ✓ Authorization & permissions > admin permissions > Anonymous user > can attempt login  355ms
+   ✓ Authorization & permissions > admin permissions > Customer user > cannot login  673ms
+   ✓ Authorization & permissions > administrator and customer users with the same email address > can log in as an administrator  431ms
+   ✓ Authorization & permissions > administrator and customer users with the same email address > can log in as a customer  368ms
+   ✓ Authorization & permissions > administrator and customer users with the same email address > cannot log in as an administrator using a customer password  372ms
+   ✓ Authorization & permissions > administrator and customer users with the same email address > cannot log in as a customer using an administrator password  355ms
+   ✓ Authorization & permissions > protected field resolvers > protected field not resolved without permissions  406ms
+   ✓ Authorization & permissions > protected field resolvers > protected field is resolved with permissions  398ms
+   ✓ Authorization & permissions > protected field resolvers > protects against deep query data leakage  589ms
+
+ ✓ e2e/session-management.e2e-spec.ts (17 tests) 33209ms
+   ✓ Session caching > populates the cache on login  535ms
+   ✓ Session caching > sets fresh data after TTL expires  2081ms
+   ✓ Session caching > active order transactions > allows a payment retry after the checkout transaction rolls back  558ms
+   ✓ Session expiry > session does not expire with continued use  4618ms
+   ✓ Session expiry > session expires when not used for longer than sessionDuration  4137ms
+
+ ✓ e2e/customer-channel.e2e-spec.ts (15 tests) 20195ms
+   ✓ ChannelAware Customers > Shop API > assigns authenticated customers to the channels they visit  422ms
+   ✓ ChannelAware Customers > Shop API > handles concurrent assignments to a new channel  489ms
+ ✓ e2e/shipping-method-eligibility.e2e-spec.ts (9 tests) 22883ms
+   ✓ ShippingMethod eligibility > default behavior > Does not run checkers before a ShippingMethod is assigned to Order  748ms
+ ✓ e2e/payment-process.e2e-spec.ts (10 tests) 23292ms
+ ✓ e2e/order-taxes.e2e-spec.ts (5 tests) 19387ms
+
+
+
+ ✓ e2e/order-split-shipping.e2e-spec.ts (4 tests) 25089ms
+   ✓ Order splitting with a default-Channel-only ShippingMethod > sets up a seller Channel with a product  428ms
+   ✓ Order splitting with a default-Channel-only ShippingMethod > places an Order using a ShippingMethod which is only in the default Channel  821ms
+   ✓ Order splitting with a default-Channel-only ShippingMethod > a default-Channel shipping Promotion does not discount the seller Order  799ms
+ ✓ e2e/order-channel.e2e-spec.ts (9 tests) 25042ms
+   ✓ Channelaware orders > loads the translations and the Channel prices of the variants on the order lines  456ms
+ ✓ e2e/promotion-side-effects.e2e-spec.ts (5 tests) 21468ms
+
+ ✓ e2e/custom-field-permissions.e2e-spec.ts (11 tests) 28175ms
+   ✓ Custom field permissions > readProductUpdateProductAdmin can read public and updateProduct custom fields  385ms
+   ✓ Custom field permissions > readProductUpdateCustomerAdmin can read public and updateCustomer custom fields  410ms
+   ✓ Custom field permissions > superadmin can read all custom fields  402ms
+   ✓ Custom field permissions > superadmin can update all custom fields  528ms
+   ✓ Custom field permissions > readProductUpdateProductAdmin can update updateProduct custom field  485ms
+   ✓ Custom field permissions > readProductUpdateProductAdmin cannot update superadminField  461ms
+   ✓ Custom field permissions > readProductUpdateCustomerAdmin cannot update updateProductField  391ms
+   ✓ Custom field permissions > relation id fields > relation id field is masked without the required permission  442ms
+
+ ✓ e2e/translations.e2e-spec.ts (13 tests) 14860ms
+
+
+
+ ✓ e2e/channel-update-delete-scope.e2e-spec.ts (10 tests) 23031ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > blocks updating a Channel the Role is not scoped to  494ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > blocks deleting a Channel the Role is not scoped to  369ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > blocks the bulk deleteChannels mutation when one id is out of scope  409ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > blocks updating a Channel the Role covers without the UpdateChannel permission  417ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > leaves both Channels intact after the blocked attempts  383ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > allows updating the Channel the Role is scoped to  430ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > allows deleting the Channel the Role is scoped to  1000ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > allows updating another Channel when the Role covers both  421ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > allows a SuperAdmin to update any Channel  440ms
+   ✓ Channel update and delete permissions are scoped to the target Channel > allows a SuperAdmin to delete any Channel  449ms
+
+ ✓ e2e/zone.e2e-spec.ts (14 tests) 19180ms
+
+ ✓ e2e/custom-field-default-values.e2e-spec.ts (8 tests) 19096ms
+ ✓ e2e/shop-customer.e2e-spec.ts (17 tests) 25243ms
+   ✓ Shop customers > logged in Customer > updatePassword return error result with incorrect current password  344ms
+   ✓ Shop customers > logged in Customer > updatePassword works  1051ms
+ ✓ e2e/order-interceptor.e2e-spec.ts (14 tests) 23514ms
+   ✓ Order interceptor > willAddItemToOrder  300ms
+
+
+ ✓ e2e/order-multi-vendor-promotion.e2e-spec.ts (6 tests) 25465ms
+   ✓ Multi-vendor order promotions > setup sellers  915ms
+   ✓ Multi-vendor order promotions > assign products to sellers  347ms
+   ✓ Multi-vendor order promotions > adds items from both sellers and sets shipping methods  811ms
+   ✓ Multi-vendor order promotions > completing checkout splits the order  532ms
+ ✓ e2e/entity-id-strategy.e2e-spec.ts (14 tests) 23690ms
+
+
+
+ ✓ e2e/guest-checkout-strategy.e2e-spec.ts (7 tests) 23849ms
+   ✓ GuestCheckoutStrategy > when already logged in  434ms
+
+
+ ✓ e2e/populate.e2e-spec.ts (8 tests) 27996ms
+   ✓ populate() function > populating default channel > populates products  459ms
+   ✓ populate() function > populating a non-default channel > populates products  421ms
+   ✓ populate() function > clashing option names > populates variants & options  582ms
+ ✓ e2e/fulfillment-process.e2e-spec.ts (5 tests) 23493ms
+
+
+
+ ✓ e2e/customer-group.e2e-spec.ts (15 tests) 20033ms
+
+
+
+ ✓ e2e/stock-control-default-location.e2e-spec.ts (3 tests) 24525ms
+   ✓ Stock control (DefaultStockLocationStrategy) > does not oversell when two Orders pass the stock check for the last unit  2748ms
+   ✓ Stock control (DefaultStockLocationStrategy) > allocates as far as a negative outOfStockThreshold permits  977ms
+   ✓ Stock control (DefaultStockLocationStrategy) > allocates the full quantity for a variant which does not track inventory  872ms
+
+ ❯ e2e/cache-service-redis.e2e-spec.ts (18 tests | 9 failed) 22448ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > get returns undefined for non-existent key 27ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets a key 3ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets an object value 3ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets an array value 2ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets an array of objects 2ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > deletes a key 3ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets a key with ttl  1511ms
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > sets a key with sub-second ttl  1514ms
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates by single tag 21ms
+     → expected 'value1' to be undefined
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates by multiple tags 7ms
+     → expected 'value1' to be undefined
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates many by multiple tags 5ms
+     → expected 'data' to be undefined
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates a large number of keys by tag 37ms
+     → expected 'value0' to be undefined
+   ✓ CacheService with RedisCachePlugin > Redis Cache Tests > invalid ttls should not set key 1ms
+   × CacheService with RedisCachePlugin > Redis Cache Tests > prunes expired keys from a tag set 27ms
+     → expected +0 to be 50 // Object.is equality
+   × CacheService with RedisCachePlugin > Redis Cache Tests > expires a tag set with its longest-lived key 4ms
+     → expected -2 to be greater than 4000
+   × CacheService with RedisCachePlugin > Redis Cache Tests > shortens a tag set expiry when its longest-lived key is re-set with a shorter ttl 3ms
+     → expected -2 to be greater than 5000
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates keys tagged in the legacy SET format 6ms
+     → expected 'value' to be undefined
+   × CacheService with RedisCachePlugin > Redis Cache Tests > invalidates a tag larger than one batch 426ms
+     → expected +0 to be 2500 // Object.is equality
+ ✓ e2e/default-scheduler-plugin.e2e-spec.ts (7 tests) 30426ms
+   ✓ Default scheduler plugin > hold window blocks repeat scheduled execution; clears after the window  5213ms
+   ✓ Default scheduler plugin > manual trigger bypasses the hold window (cron path stays blocked)  340ms
+ ✓ e2e/entity-serialization.e2e-spec.ts (8 tests) 24748ms
+   ✓ Entity serialization > serialize Order  858ms
+ ✓ e2e/csrf-prevention.e2e-spec.ts (12 tests) 18520ms
+   ✓ apiOptions.csrfPrevention > allows a normal application/json login  426ms
+   ✓ apiOptions.csrfPrevention > allows a form content type when the client sends Apollo-Require-Preflight  372ms
+
+ ✓ e2e/order-multi-vendor.e2e-spec.ts (6 tests) 24930ms
+   ✓ Multi-vendor orders > setup sellers  879ms
+   ✓ Multi-vendor orders > adds items and sets shipping methods  716ms
+   ✓ Multi-vendor orders > completing checkout splits order  687ms
+ ✓ e2e/order-fulfillment.e2e-spec.ts (5 tests) 19732ms
+ ✓ e2e/money-strategy.e2e-spec.ts (6 tests) 18423ms
+
+
+
+ ✓ e2e/job-queue.e2e-spec.ts (9 tests | 8 skipped) 25404ms
+ ✓ e2e/plugin.e2e-spec.ts (16 tests) 21842ms
+   ✓ Plugins > REST plugins > permission-restricted route forbidden allowed  372ms
+
+
+ ✓ e2e/default-search-plugin/default-search-plugin-sort-by.e2e-spec.ts (8 tests) 23251ms
+
+
+
+ ✓ e2e/job-queue-in-memory-admin-api.e2e-spec.ts (6 tests) 21001ms
+   ✓ JobQueue with InMemoryJobQueueStrategy > updates() emits until the job completes  605ms
+ ✓ e2e/custom-permissions.e2e-spec.ts (15 tests) 19400ms
+ ✓ e2e/asset-custom-fields.e2e-spec.ts (6 tests) 20644ms
+
+ ✓ e2e/order-cancel-shipping.e2e-spec.ts (2 tests) 26684ms
+   ✓ cancelOrder with cancelShipping using a taxed shipping method > channel.pricesIncludeTax = true (the buggy branch) > cancelShipping zeroes both shipping and shippingWithTax  1012ms
+   ✓ cancelOrder with cancelShipping using a taxed shipping method > channel.pricesIncludeTax = false (regression protection) > cancelShipping zeroes both shipping and shippingWithTax  1237ms
+ ✓ e2e/job-queue-concurrency.e2e-spec.ts (2 tests | 1 skipped) 19428ms
+ ✓ e2e/customer-channel-assignment-strategy.e2e-spec.ts (6 tests) 25778ms
+   ✓ CustomerChannelAssignmentStrategy > lets an authenticated non-member operate on a no-autojoin channel without persisting membership  411ms
+   ✓ CustomerChannelAssignmentStrategy > auto-joins the customer on an open channel  496ms
+   ✓ CustomerChannelAssignmentStrategy > re-evaluates per channel when the active channel changes mid-session  443ms
+   ✓ default channel is never gated > still authenticates on the default channel under a never-assign strategy  496ms
+
+ ✓ e2e/order-changed-price-handling.e2e-spec.ts (5 tests) 25876ms
+   ✓ ChangedPriceHandlingStrategy > unitPriceChangeSinceAdded starts as 0  418ms
+ ✓ e2e/administrator-update-privesc-guard.e2e-spec.ts (4 tests) 27894ms
+   ✓ AdministratorService.update privilege-escalation guard > blocks a non-SuperAdmin from resetting the SuperAdmin password  1485ms
+   ✓ AdministratorService.update privilege-escalation guard > leaves the SuperAdmin credentials intact after a blocked attempt  1249ms
+   ✓ AdministratorService.update privilege-escalation guard > allows a non-SuperAdmin with sufficient permissions to update a lower-privileged administrator  1164ms
+   ✓ AdministratorService.update privilege-escalation guard > allows a SuperAdmin to update another administrator  602ms
+
+ ↓ e2e/migrate-from-empty.e2e-spec.ts (1 test | 1 skipped)
+
+
+ ✓ e2e/tax-category.e2e-spec.ts (8 tests) 30098ms
+ ✓ e2e/relations-decorator.e2e-spec.ts (6 tests) 31924ms
+ ✓ e2e/custom-field-register-customer.e2e-spec.ts (3 tests) 31320ms
+
+
+
+ ✓ e2e/error-handler-strategy.e2e-spec.ts (3 tests) 22527ms
+   ✓ ErrorHandlerStrategy > invokes the worker handler  337ms
+
+
+ ✓ e2e/localization.e2e-spec.ts (5 tests) 26169ms
+ ✓ e2e/collection-filters-transaction.e2e-spec.ts (2 tests) 37363ms
+   ✓ Collection filters and transactions > applies the filters when the transaction commits promptly  482ms
+   ✓ Collection filters and transactions > applies the filters when the transaction is slow to commit  1037ms
+
+ ✓ e2e/parallel-transactions.e2e-spec.ts (3 tests) 23740ms
+   ✓ Parallel transactions > does not fail on many concurrent, slow transactions  496ms
+   ✓ Parallel transactions > does not deadlock on concurrent creating ProductVariants  681ms
+ ✓ e2e/order-item-price-calculation-strategy.e2e-spec.ts (4 tests) 32255ms
+
+ ✓ e2e/global-settings.e2e-spec.ts (7 tests) 28377ms
+
+ ✓ e2e/configurable-operation.e2e-spec.ts (3 tests) 25512ms
+
+
+ ✓ e2e/default-search-plugin/default-search-plugin-currency.e2e-spec.ts (4 tests) 24680ms
+ ✓ e2e/job-data-serialized-context.e2e-spec.ts (2 tests) 22503ms
+ ✓ e2e/tax-rate.e2e-spec.ts (6 tests) 20727ms
+
+
+
+
+ ✓ e2e/collection-filters-error-handling.e2e-spec.ts (2 tests) 25338ms
+   ✓ Collection filters error handling > completes the job when the filters apply successfully  753ms
+   ✓ Collection filters error handling > fails the job when the filters cannot be applied  399ms
+ ✓ e2e/country.e2e-spec.ts (6 tests) 21671ms
+ ✓ e2e/middleware.e2e-spec.ts (4 tests) 20591ms
+   ✓ route-scoped beforeListen middleware (#5028) > parses JSON bodies on the shop API  473ms
+   ✓ route-scoped beforeListen middleware (#5028) > parses JSON bodies on the route-scoped admin API  520ms
+
+
+
+ ✓ e2e/apollo-server-plugin.e2e-spec.ts (3 tests) 20925ms
+ ✓ e2e/default-search-plugin-uuids.e2e-spec.ts (2 tests) 35636ms
+ ✓ e2e/lifecycle.e2e-spec.ts (4 tests) 24042ms
+   ✓ lifecycle hooks for configurable objects > strategy > runs destroy  1777ms
+   ✓ lifecycle hooks for configurable objects > configurable operation > runs destroy  1755ms
+
+ ✓ e2e/cache-service-in-memory.e2e-spec.ts (14 tests) 19562ms
+
+ ✓ e2e/disable-last-login-update.e2e-spec.ts (2 tests) 23695ms
+   ✓ authOptions.disableLastLoginUpdate (default false) > updates User.lastLogin on successful login  455ms
+   ✓ authOptions.disableLastLoginUpdate (true) > does not update User.lastLogin on successful login  373ms
+ ✓ e2e/cache-service-default.e2e-spec.ts (14 tests) 17088ms
+   ✓ CacheService with DefaultCachePlugin (sql) > invalidates a large number of keys by tag  397ms
+ ✓ e2e/tag.e2e-spec.ts (5 tests) 14860ms
+
+
+
+ ✓ e2e/entity-prefix.e2e-spec.ts (1 test) 12052ms
+ ✓ e2e/entity-uuid-strategy.e2e-spec.ts (1 test) 13513ms
+ ✓ e2e/fast-importer.e2e-spec.ts (1 test) 22774ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates by single tag
+AssertionError: expected 'value1' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"value1"
+
+ ❯ invalidatesBySingleTag e2e/fixtures/cache-service-shared-tests.ts:108:52
+    106|     await cacheService.invalidateTags(['tag1.1']);
+    107| 
+    108|     expect(await cacheService.get('taggedKey1.1')).toBeUndefined();
+       |                                                    ^
+    109|     expect(await cacheService.get('taggedKey1.2')).toBe('value2');
+    110| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates by multiple tags
+AssertionError: expected 'value1' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"value1"
+
+ ❯ invalidatesByMultipleTags e2e/fixtures/cache-service-shared-tests.ts:121:52
+    119|     await cacheService.invalidateTags(['tag2.1', 'tag2.2']);
+    120| 
+    121|     expect(await cacheService.get('taggedKey2.1')).toBeUndefined();
+       |                                                    ^
+    122|     expect(await cacheService.get('taggedKey2.2')).toBeUndefined();
+    123| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates many by multiple tags
+AssertionError: expected 'data' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"data"
+
+ ❯ invalidatesManyByMultipleTags e2e/fixtures/cache-service-shared-tests.ts:134:52
+    132|     await cacheService.invalidateTags(['tag3.2', 'tag3.4']);
+    133| 
+    134|     expect(await cacheService.get('taggedKey3.1')).toBeUndefined();
+       |                                                    ^
+    135|     expect(await cacheService.get('taggedKey3.2')).toBeUndefined();
+    136|     expect(await cacheService.get('taggedKey3.3')).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates a large number of keys by tag
+AssertionError: expected 'value0' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"value0"
+
+ ❯ invalidatesALargeNumberOfKeysByTag e2e/fixtures/cache-service-shared-tests.ts:148:57
+    146| 
+    147|     for (let i = 0; i < 100; i++) {
+    148|         expect(await cacheService.get(`taggedKey${i}`)).toBeUndefined(…
+       |                                                         ^
+    149|     }
+    150| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > prunes expired keys from a tag set
+AssertionError: expected +0 to be 50 // Object.is equality
+
+- Expected
++ Received
+
+- 50
++ 0
+
+ ❯ e2e/cache-service-redis.e2e-spec.ts:145:47
+    143|                 await cacheService.set(`churn-key${i}`, 'value', { ttl…
+    144|             }
+    145|             expect(await redis.zcard(tagKey)).toBe(50);
+       |                                               ^
+    146|             // Keep the tag set alive, so that the fresh write prunes …
+    147|             await redis.pexpire(tagKey, 5000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > expires a tag set with its longest-lived key
+AssertionError: expected -2 to be greater than 4000
+ ❯ e2e/cache-service-redis.e2e-spec.ts:162:26
+    160| 
+    161|             const pttl = await redis.pttl(tagKey);
+    162|             expect(pttl).toBeGreaterThan(4000);
+       |                          ^
+    163|             expect(pttl).toBeLessThanOrEqual(5000);
+    164|         });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > shortens a tag set expiry when its longest-lived key is re-set with a shorter ttl
+AssertionError: expected -2 to be greater than 5000
+ ❯ e2e/cache-service-redis.e2e-spec.ts:170:46
+    168|             const tagKey = 'vendure-cache:ztag:shortened-tag';
+    169|             await cacheService.set('shortened-key', 'value', { tags: […
+    170|             expect(await redis.pttl(tagKey)).toBeGreaterThan(5000);
+       |                                              ^
+    171| 
+    172|             await cacheService.set('shortened-key', 'value', { ttl: 10…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates keys tagged in the legacy SET format
+AssertionError: expected 'value' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"value"
+
+ ❯ e2e/cache-service-redis.e2e-spec.ts:191:55
+    189| 
+    190|             expect(await cacheService.get('legacy-key')).toBeUndefined…
+    191|             expect(await cacheService.get('new-key')).toBeUndefined();
+       |                                                       ^
+    192|             expect(await redis.exists(legacyTagKey, 'vendure-cache:zta…
+    193|         });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  e2e/cache-service-redis.e2e-spec.ts > CacheService with RedisCachePlugin > Redis Cache Tests > invalidates a tag larger than one batch
+AssertionError: expected +0 to be 2500 // Object.is equality
+
+- Expected
++ Received
+
+- 2500
++ 0
+
+ ❯ e2e/cache-service-redis.e2e-spec.ts:203:71
+    201|             await redis.mset(legacyKeys.flatMap(key => [key, JSON.stri…
+    202|             await redis.sadd('vendure-cache:tag:large-tag', ...legacyK…
+    203|             expect(await redis.zcard('vendure-cache:ztag:large-tag')).…
+       |                                                                       ^
+    204| 
+    205|             await cacheService.invalidateTags(['large-tag']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  e2e/custom-fields.e2e-spec.ts > Custom fields > validation > invalid datetime
+AssertionError: expected 'Should have thrown' to deeply equal StringContaining{…}
+ ❯ e2e/utils/assert-throws-with-message.ts:14:33
+     12|         } catch (err: any) {
+     13|             const messageString = typeof message === 'function' ? mess…
+     14|             expect(err.message).toEqual(expect.stringContaining(messag…
+       |                                 ^
+     15|         }
+     16|     };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  2 failed | 128 passed | 1 skipped (131)
+      Tests  10 failed | 2600 passed | 25 skipped (2635)
+   Start at  02:33:37
+   Duration  462.41s (transform 12.11s, setup 0ms, collect 1393.82s, tests 3439.87s, environment 58ms, prepare 43.77s)
+
+error: script "e2e" exited with code 1
+
+real	7m43.787s
+user	0m0.015s
+sys	0m0.229s
+exit=1
