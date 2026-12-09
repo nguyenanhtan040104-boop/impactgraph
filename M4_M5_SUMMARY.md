@@ -96,3 +96,6 @@ Added README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG, two i
 - `test/graph-schema.test.ts` validates the files `analyze` wrote for `fixtures/shop` (all node kinds except type, enum and variable, and every edge type except `extends`, were asserted present), `fixtures/depth` and a project covering four unresolved reasons, checks id order, and rejects ten kinds of drift. The shared validator moved to `test/helpers/jsonschema.ts`.
 - Not covered by a real graph in these tests: node kinds `type`, `enum`, `variable`; edge type `extends`; unresolved reasons `dynamic-callee` and `unresolved-symbol`. The schema allows them from the TypeScript types in `src/graph/model.ts`, not from observed output. The same validator limit applies: not cross-checked with Ajv.
 - The schema does not check that an edge's `from` and `to` exist in `nodes` or that an excerpt equals the source text; AC-14 tests do the latter.
+
+# Spec section 8 (2026-12-10)
+MVP_SPEC section 8 was rewritten to match the implementation (DECISIONS row af); the earlier note that the spec was not amended no longer applies. Remaining mismatch: section 3.7 still lists `ignoredInputs` in `dirtySummary`, which the code does not produce. Either implement it or delete it from 3.7; not decided.

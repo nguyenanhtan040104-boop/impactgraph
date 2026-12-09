@@ -714,42 +714,90 @@ Message form: `error[J007] .impactgraph/journeys/checkout.yml:9: entrypoint "Pay
 
 ## 8. Report (`report.json`)
 
+`report.json` is described by `schemas/report.schema.json` (JSON Schema 2020-12, no additional properties), and the graph it
+refers to by `schemas/graph.schema.json`. Both are checked against real output by the test suite. Keys are written sorted
+at every depth, and no timestamp or absolute path appears. The example below is abridged: one journey impact and one test,
+and the `display` block is elided.
+
 ```json
 {
   "schemaVersion": "0.1",
-  "meta": { "tool": "impactgraph", "toolVersion": "0.1.0", "typescriptVersion": "5.x" },
+  "graph": "graph.json",
+  "meta": { "tool": "impactgraph", "toolVersion": "0.1.0", "typescriptVersion": "6.0.3" },
   "snapshot": { "...": "see 3.7" },
-  "summary": { "changedSymbols": 2, "cosmeticChanges": 1,
-               "stepSummary": { "confirmed": 1, "strongly_supported": 0, "potential": 0, "unknown": 1, "no-evidence": 6 },
-               "testsRecommended": 3, "unresolvedSites": 4 },
-  "changes": [ { "symbol": "sym:...", "cosmetic": false, "evidence": [] } ],
-  "unmappedChanges": [ { "file": "package.json", "reason": "not-typescript-source" } ],
+  "analysis": { "maxDepth": 12, "completenessMaxSymbols": 10000 },
+  "summary": { "changedSymbols": 1, "cosmeticChanges": 0,
+               "stepSummary": { "confirmed": 1, "strongly_supported": 0, "potential": 0, "unknown": 0, "no-evidence": 4 },
+               "testsRecommended": 2, "unresolvedSites": 3, "unresolvedSitesTruncated": false },
+  "changes": [ { "symbol": "sym:src/util/money.ts#roundCurrency", "file": "src/util/money.ts",
+                 "module": false, "cosmetic": false, "evidence": [] } ],
+  "unmappedChanges": [ { "file": "package.json", "reason": "build-config" } ],
   "journeyImpacts": [
     { "journey": "checkout", "step": "calculate_total", "criticality": "high",
-      "changedSymbol": "sym:...#roundCurrency", "level": "confirmed",
-      "distance": 1,
-      "bestPath": { "level": "confirmed", "distance": 1, "flow": [ { "edge": "e:calls:...#against", "hop": "confirmed" } ] },
-      "truncated": false,
-      "bestWithinLimit": null,
-      "completeness": { "unresolvedDownstream": 0, "reasons": {} } }
+      "entrypoint": "sym:src/pricing/pricing-service.ts#PricingService.calculate",
+      "changedSymbol": "sym:src/util/money.ts#roundCurrency",
+      "level": "confirmed", "distance": 1,
+      "bestPath": { "level": "confirmed", "distance": 1,
+                    "flow": [ { "edge": "e:calls:...", "flowEdge": "e:calls:...#against", "direction": "against",
+                                "hop": "confirmed", "reason": "resolved-single-declaration" },
+                              { "edge": "e:entrypoint:...", "flowEdge": "e:entrypoint:...#against", "direction": "against",
+                                "hop": "confirmed", "reason": "declared-and-resolved" } ] },
+      "truncated": false, "bestWithinLimit": null, "weakEvidence": [],
+      "completeness": { "unresolvedSites": 0, "byReason": {}, "reachableSymbols": 5, "truncated": false,
+                        "limit": 10000, "notCounted": [ "structural-implementations", "object-literal-implementations",
+                                                         "decorators", "framework-routing", "top-level-module-code" ] } }
   ],
-  "tests": [ { "id": "test:...", "rank": 1,
-               "sortKey": { "level": "confirmed", "criticality": "high", "exercisesStep": false, "distance": 2 },
-               "testPath": { "level": "confirmed", "distance": 2, "flow": [] },
-               "journeyLinks": [ { "journey": "checkout", "step": "calculate_total", "criticality": "high",
-                                   "criticalityEvidence": { "file": ".impactgraph/journeys/checkout.yml", "line": 3 },
-                                   "impactLevel": "confirmed", "impactEdges": [ "e:calls:..." ] } ] } ],
-  "limitations": [ "deleted-and-renamed-symbols-not-traced", "coverage-not-provided", "history-not-used",
-                   "interface-change-not-propagated-to-implementations",
-                   "object-literal-implementations-not-linked", "object-literal-method-attribution", "readonly-function-property-assumed-fixed", "single-tsconfig" ],
-  "graph": "graph.json"
+  "tests": [
+    { "id": "test:test/pricing.test.ts", "rank": 1, "changedSymbol": "sym:src/util/money.ts#roundCurrency",
+      "sortKey": { "level": "confirmed", "criticality": "high", "exercisesStep": true, "distance": 2 },
+      "testPath": { "level": "confirmed", "distance": 2, "flow": [] },
+      "weakEvidence": [],
+      "journeyLinks": [ { "journey": "checkout", "step": "calculate_total", "criticality": "high",
+                          "criticalityEvidence": { "file": ".impactgraph/journeys/checkout.yml", "line": 4 },
+                          "changedSymbol": "sym:src/util/money.ts#roundCurrency",
+                          "impactLevel": "confirmed", "impactEdges": [ "e:calls:..." ], "testEdges": [ "e:calls:..." ],
+                          "usedForRanking": true, "exercisesStep": true } ] } ],
+  "limitations": [ "coverage-not-provided", "deleted-and-renamed-symbols-not-traced", "history-not-used",
+                   "interface-change-not-propagated-to-implementations", "object-literal-implementations-not-linked",
+                   "object-literal-method-attribution", "readonly-function-property-assumed-fixed", "single-tsconfig" ],
+  "display": { "nodes": { "sym:...": "roundCurrency" }, "edges": { "e:calls:...": { "type": "calls", "from": "sym:...", "to": "sym:...", "at": "src/pricing/pricing-service.ts:13", "reason": "resolved-single-declaration" } } }
 }
 ```
 
-Every id in the report resolves in `graph.json`. `limitations` is always present and never
-empty in the MVP. `unmappedChanges` lists every changed file that is not part of the
-TypeScript Program, with a reason; a change to `tsconfig*.json`, `package.json` or a lockfile
-adds the limitation `build-config-changed`. Nothing changed is dropped silently.
+Rules that the example does not show:
+
+- **Every declared step has a `journeyImpacts` row.** A step with no path has `level: "no-evidence"`, `changedSymbol`,
+  `distance` and `bestPath` null, `truncated: false`, and its `completeness`. A missing row would read as "checked and clear".
+  Rows are sorted by journey, then step; the row for a step shows the best result across all changed symbols (strongest
+  level, then shortest distance, then changed id).
+- **`distance` does not count the final `entrypoint` hop** (4.2), but `bestPath.flow` lists it, so a distance-1 path has two
+  flow entries. `criticality` is `high`, `medium`, `low` or `unspecified`.
+- **Truncation (4.2.1).** When the distance exceeds `analysis.maxDepth`: `truncated: true`, `bestPath: null`,
+  `flowOmittedReason: "distance-exceeds-maxDepth"`, and `bestWithinLimit` carries the strongest path within the limit, or
+  null. `level` and `distance` stay the global values.
+- **`completeness` has the shape of 4.3.1**, with `notCounted` listing what is never counted. `summary.unresolvedSites` is
+  the size of the union over all steps, never a sum, and `unresolvedSitesTruncated` marks it as a lower bound.
+- **`weakEvidence`** lists the weak reasons (4.5) on the best path: `module-level-change`, `import-only`, `mocked-module`.
+- **`changes`** lists every changed symbol, and a changed module as a `file:` id with `module: true`; cosmetic changes are
+  listed with `cosmetic: true` and are not searched (AC-09). `evidence` is always empty in 0.1.
+- **`unmappedChanges`** lists every changed file that is not part of the TypeScript Program, with a reason (`not-typescript-source`,
+  `declaration-file`, `build-config`, `lockfile`, `submodule`, `binary`, `impactgraph-input`, `non-source-file`,
+  `not-in-program`). A change to a `build-config` or `lockfile` file adds the limitation `build-config-changed`. Nothing
+  changed is dropped silently.
+- **`tests`** follows 5.1 and 5.2. `sortKey.criticality` is `high`, `medium`, `low`, `unspecified` or `none` (no used journey
+  link). A test is a test file; its id is `test:<path>`. A test reached only through `unknown` hops is listed after all
+  stronger tests and has no journey links. A journey link whose impact is `unknown` is listed with `usedForRanking: false`
+  and never used for ranking. `impactEdges` is null when the impact chain is truncated by `maxDepth`. The test path is not
+  truncated by `maxDepth`. `testsRecommended` is the number of entries; a project without tests gives 0.
+- **`snapshot`** is the record of 3.7. In 0.1 `dirtySummary` has `modified`, `staged`, `deleted`, `renamed` and `untracked`
+  but not `ignoredInputs`, which is not implemented. `inputDigest` and `dependencyFingerprint` are set by `analyze`.
+- **`display`** holds the names and the `file:line` of each edge printed in the text and HTML renderings, so that
+  `impactgraph report` can re-render a saved report without re-analyzing. It is not part of the stable contract and may
+  change in any release.
+- **`limitations`** is always present and never empty in the MVP.
+
+Every id in the report resolves in `graph.json`, which is the bound graph: it also holds the `journey:`, `step:` and
+`test:` nodes and the `entrypoint`, `step_of` and `tests` edges, and carries the `snapshot`.
 
 ## 9. Acceptance criteria
 
