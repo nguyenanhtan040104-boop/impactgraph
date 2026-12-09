@@ -78,3 +78,9 @@ Test run: 191 of 191 pass.
 
 ## M9 follow-up
 Owner decision (DECISIONS row ae): the CLI steps in `test/workflow.test.ts` are the definition-of-done test, in place of the unrecorded nine steps of the original brief. Still open: the workflow has never run on GitHub, `IMPACTGRAPH_SOURCE` must be set, and Linux and macOS CI has not run.
+
+# M10 summary (2026-12-10)
+Added README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG, two issue templates and a PR template. Nothing is published and no version is tagged.
+- Verified: a fresh `git clone` of the committed repository, `npm ci`, `npm run build`, then the README quick start run literally (copy of `examples/shop` into a new git repo, edit `roundCurrency`, `journey validate` exit 0, `analyze --fail-on confirmed` exit 1 with CONFIRMED on `checkout / calculate_total`, `explain`). Done once, on Windows with Git Bash and Node 22.20.0.
+- NOT verified: macOS and Linux (the plan's "three OSes" requirement is therefore open), and a clone from a real remote (the repository has no remote).
+- Owner must fill in: the security and conduct contact address in `SECURITY.md` (deliberately left empty, no address was invented), the `<repository-url>` in README, and whether the README status wording is acceptable. Version strings: `package.json` says 0.0.0 while the tool reports 0.1.0.
