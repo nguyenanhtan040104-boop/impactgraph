@@ -24,7 +24,8 @@
     "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json && tsc --noEmit -p fixtures/depth/tsconfig.json"
   },
   "dependencies": {
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.7"

@@ -5,7 +5,7 @@ import { edgeId, sha256, TOOL_VERSION, cmp, type Graph, type GraphNode, type Gra
 export interface DeclaredAt { file: string; line: number; col: number; text: string }
 
 export interface StepSpec { name: string; entrypoint: string; entrypointAt: DeclaredAt; nameAt: DeclaredAt }
-export interface JourneySpec { id: string; criticality?: string; steps: StepSpec[] }
+export interface JourneySpec { id: string; criticality?: string; /** Where `criticality` is declared (used as evidence by M6 ranking). */ criticalityAt?: DeclaredAt; steps: StepSpec[] }
 
 const provenance: Provenance = { provider: "journey-binding", providerVersion: TOOL_VERSION, method: "declared" };
 

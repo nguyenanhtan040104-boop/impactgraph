@@ -18,3 +18,8 @@ export * from "./graph/journeys.js";
 export * from "./ts/edges.js";
 export * from "./impact/flow.js";
 export * from "./impact/completeness.js";
+export * from "./journey/load.js";
+export * from "./journey/config.js";
+export * from "./journey/init.js";
+export * from "./journey/validate.js";
+export { closestMatches, editDistance } from "./util/closest.js";
