@@ -1,0 +1,21 @@
+# Changelog
+
+Format: newest first. No version has been released or published.
+
+## Unreleased (0.1.0 in preparation)
+
+- M0 skeleton: Node 22, strict TypeScript, `node:test`, Apache-2.0, CI matrix for Linux, macOS and Windows.
+- M1 Git and snapshot layer: refs, merge base, status, hunks, untracked files, dirty-tree rules, `inputDigest`.
+- M2 symbol index: symbols with stable ids, hunk to changed-symbol mapping, cosmetic-change detection.
+- M3 graph and flow engine: edges with evidence and provenance, unresolved sites with reasons, canonical `graph.json`,
+  two-phase flow search, `maxDepth` as a reporting limit, completeness.
+- M4 journeys: YAML and JSON loader, validation J001 to J009, entrypoint resolution with suggestions, `init`,
+  `journey validate`, `schemas/journey.schema.json`. Adds the `yaml` dependency (ISC).
+- M5 impact report: journey impacts per step, truncation wording, completeness and weak-evidence wording.
+- M6 tests: test detection, `tests` edges, mocked-module cap, journey links, `exercisesStep`, ranking.
+- M7 CLI: `analyze`, `report`, `explain`, `--fail-on`, exit codes, `inputDigest` and `dependencyFingerprint`.
+- M8 reports: terminal summary per spec 1.1 and a single-file accessible HTML report.
+- M9 sample: `examples/shop`, a pull-request workflow and an end-to-end CLI workflow test.
+- M10 release preparation: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG and templates.
+
+Validation gates G1a, G1b and G2 are separate from this list and are the owner's decisions.
