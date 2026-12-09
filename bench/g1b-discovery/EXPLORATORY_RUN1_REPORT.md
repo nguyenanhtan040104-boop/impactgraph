@@ -58,7 +58,20 @@ Listed with chains in the session and summarized in DECISIONS row al. Candidate 
 | C17 `GlobalSettings.constructor` | 4 | ORM hydration for stock checks |
 | C29 `PromotionAction.constructor` | 4 (J4) | Configured action instances read at evaluation |
 
-Cause classes are not assigned. Most rows depend on framework dispatch or ORM hydration, which the lock's dispatch catalog (9.2) names as expected `unknown` or `no-evidence`; whether each is a true static limit or an extractor defect was not examined. Of these 72, 48 are labeled `unsure` (C05, C06, C17, C19, C21, C29); C01 (5) and C02 (19) are not.
+What the analyzer graph of each run shows (read from graph.json of run 1; names only, no source text; an observation, not a cause classification):
+
+| Change | Incoming edges of the changed symbol in the graph | Consequence |
+|---|---|---|
+| C02 | calls from AuthGuard.canActivate and TransactionInterceptor.intercept only | No edge from any resolver to the guard or interceptor (framework-invoked) |
+| C19 | references_type from GraphqlValueTransformer members only | No edge from a resolver to that class (Apollo plugin hook) |
+| C05 | calls from AdministratorService.create, ensure-style bootstrap methods and ExternalAuthenticationService.createAdministratorAndUser | ORM hydration is not an edge |
+| C06 | declaration edge only (no callers) | ORM hydration is not an edge |
+| C17 | one call from GlobalSettingsService.initGlobalSettings | ORM hydration is not an edge |
+| C29 | calls from the constructors of the three PromotionAction subclasses only | The instances are created in configuration code outside any function (reported by the analyzer as "top-level-module-code", never counted) |
+| C21 | references_type from CustomFieldsValidationSubscriber and CustomFieldRelationService.getRelationPathsInInput | 7 steps reach the second one; the other 12 do not |
+| C01 | 16 references (resolvers and others) | The 5 missed steps do not read it in the resolver; the guard path is framework-invoked (not traced edge by edge) |
+
+Reading: for C02, C19, C05, C06, C17 and C29 the missing chain matches the documented non-counted dispatch kinds (framework routing, decorators, top-level module code) and ORM instantiation. Candidate class: true static limit, not an extractor defect, on the observation that the relevant edge does not exist in the graph. This is the labeler's reading, not independent, and the underlying impact labels are themselves `unsure` for all of them except C01 and C02. C21 and C01 were not examined further. Of these 72, 48 are labeled `unsure` (C05, C06, C17, C19, C21, C29); C01 (5) and C02 (19) are not.
 
 ### 3.3 Other observations
 - All 76 cosmetic pairs are no-evidence; the analyzer recognized the edits as cosmetic.
