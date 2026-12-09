@@ -74,3 +74,10 @@ I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2
   - `J3-S1` contains J1-S2a, J1-S2b, J1-S3, J1-S4 and J2-S3 entrypoints; `J3-S4` contains J1-S1, J1-S2a, J1-S2b, J1-S3 and J2-S3. The chosen admin tests build their orders through the shop API inside the test body.
   - `J4-S3` contains J1-S1; `J4-S4` contains J4-S1; `J2-S4b` contains J2-S3 (login). The other 12 steps contain no foreign entrypoint.
   - Consequence: functions that really belong to another step become must-reach candidates for these five steps. This is a property of the step maps I chose (one test per step), not of the rules. Not corrected, not filtered; the owner decides (for example choosing other tests, or subtracting the deltas of the foreign steps). The draw already made used these candidates.
+
+## Repeated draw after U25 (same seeds; the first draw and its label sheet are SUPERSEDED)
+- Reason: the step-map correction changed the candidate lists and the "reached" set (my prefix matching had merged two tests for J4-S4; two steps got cleaner tests; J3-S1 and J4-S3 cross-subtracted). No test was re-run; the recorded per-test coverage was converted again (`g1b-env/cov5`). I3a is 30/30 in 12 of 12 runs (seed 7, one seed, rules written after seeing failures).
+- Candidate counts: J1-S1 233, S2a 145, S2b 205, S3 258, S4 246, J4-S2 170, J4-S3 36 (was 215), J2-S1 83, S2 56, S3 58, S4a 39, S4b 208, J3-S1 42 (was 476), S2 232, S3 235, S4 266, S5 174, J4-S1 206, J4-S4 181. Pools: leaf 286, middle 204, implementation 574, cosmetic 791, types 74, unrelated 2309.
+- Draw: seeds 20270101 (3 per step, 57 symbols) and 20270102 (30 changes, 570 sheet rows). 10 of the 30 changes are the same as in the first draw; 20 differ. Hashes in `env-record/draw-hashes-2.json`; the first draw is kept outside the repository in `g1b-env/superseded/` and its hashes stay in `env-record/draw-hashes.json`.
+- The current blind label sheet is `g1b-env/labeling2/EXPLORATORY-labels-blind.csv`. A sheet filled from the first draw does not apply.
+- Hop-distance: 46 of 57 symbols found, 16 with a path over resolved direct calls (1 to 7 hops), 41 none.
