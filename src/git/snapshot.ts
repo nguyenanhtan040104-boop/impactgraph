@@ -14,6 +14,9 @@ export interface Snapshot {
   dirty: boolean;
   dirtySummary?: DirtySummary;
   warnings: SnapshotWarning[];
+  /** sha256 over the analyzed inputs (MVP_SPEC 3.7). Set by the pipeline, which knows the loaded files. */
+  inputDigest?: string;
+  dependencyFingerprint?: string | null;
 }
 
 export interface SnapshotRequest {
@@ -21,6 +24,8 @@ export interface SnapshotRequest {
   baseRef: string;
   /** "WORKTREE" (default), "HEAD", or a ref that resolves to the checked-out commit. */
   head?: string;
+  /** Extra repo-relative paths (a custom --out inside the repository) that are not part of the snapshot. */
+  exclude?: string[];
 }
 
 export interface ResolvedSnapshot { snapshot: Snapshot; status: StatusEntry[] }
@@ -33,7 +38,7 @@ export function resolveSnapshot(req: SnapshotRequest): ResolvedSnapshot {
   const head = req.head ?? "WORKTREE";
   const headCommit = headSha(req.cwd);
   const baseSha = resolveCommit(req.cwd, req.baseRef);
-  const status = readStatus(req.cwd);
+  const status = readStatus(req.cwd, req.exclude);
   const dirty = status.length > 0;
 
   if (head !== "WORKTREE") {

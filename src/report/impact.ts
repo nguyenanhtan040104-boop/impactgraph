@@ -1,4 +1,8 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { AnalysisError } from "../errors.js";
+import { computeInputDigest, type DigestFile } from "../git/snapshot.js";
+import { sha256Hex } from "../util/text.js";
 import { repoRoot } from "../git/refs.js";
 import { resolveSnapshot, type Snapshot } from "../git/snapshot.js";
 import { diffAgainst, untrackedDiffs } from "../git/diff.js";
@@ -52,6 +56,8 @@ export interface JourneyImpact {
 
 export interface ImpactReport {
   schemaVersion: "0.1";
+  /** File name of the graph written beside this report. */
+  graph: string;
   meta: Graph["meta"];
   snapshot: Snapshot | null;
   analysis: { maxDepth: number; completenessMaxSymbols: number };
@@ -59,6 +65,8 @@ export interface ImpactReport {
     changedSymbols: number;
     cosmeticChanges: number;
     stepSummary: Record<StepLevel, number>;
+    /** Test detection is milestone M6; until then this is always 0 and `test-detection-not-implemented` is a limitation. */
+    testsRecommended: number;
     unresolvedSites: number;
     unresolvedSitesTruncated: boolean;
   };
@@ -74,6 +82,7 @@ const LIMITATIONS = [
   "coverage-not-provided", "deleted-and-renamed-symbols-not-traced", "history-not-used",
   "interface-change-not-propagated-to-implementations", "object-literal-implementations-not-linked",
   "object-literal-method-attribution", "readonly-function-property-assumed-fixed", "single-tsconfig",
+  "test-detection-not-implemented",
 ];
 
 const LEVEL_ORDER: StepLevel[] = ["confirmed", "strongly_supported", "potential", "unknown", "no-evidence"];
@@ -178,13 +187,14 @@ export function computeImpact(input: ComputeInput): ImpactReport {
 
   return {
     schemaVersion: "0.1",
+    graph: "graph.json",
     meta: bound.meta,
     snapshot: input.snapshot ?? null,
     analysis: { maxDepth, completenessMaxSymbols: input.completenessMaxSymbols },
     summary: {
       changedSymbols: entries.filter((e) => !e.cosmetic).length,
       cosmeticChanges: entries.filter((e) => e.cosmetic).length,
-      stepSummary, unresolvedSites: union.unresolvedSites, unresolvedSitesTruncated: union.truncated,
+      stepSummary, testsRecommended: 0, unresolvedSites: union.unresolvedSites, unresolvedSitesTruncated: union.truncated,
     },
     changes: entries.map((e) => ({ symbol: e.id, file: e.file, module: e.module, cosmetic: e.cosmetic, evidence: [] as never[] })),
     unmappedChanges: unmapped,
@@ -194,30 +204,50 @@ export function computeImpact(input: ComputeInput): ImpactReport {
   };
 }
 
-export interface AnalyzeOptions { cwd: string; baseRef: string; head?: string }
+export interface AnalyzeOptions { cwd: string; baseRef: string; head?: string; /** Repo-relative output directory inside the repository, excluded from the snapshot. */ exclude?: string[] }
+
+export interface FullAnalysis { report: ImpactReport; graph: Graph }
 
 /**
  * The pipeline for a repository: snapshot, project, graph, diff, change mapping, YAML journeys bound to the graph,
  * flow search. Journey errors stop the analysis (exit 2): an impact report over a half-valid journey set would hide steps.
  */
 export function analyzeRepository(opts: AnalyzeOptions): ImpactReport {
+  return analyzeFull(opts).report;
+}
+
+const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock"];
+
+export function analyzeFull(opts: AnalyzeOptions): FullAnalysis {
   const root = repoRoot(opts.cwd);
   const config = loadConfig(root);
-  const resolved = resolveSnapshot({ cwd: root, baseRef: opts.baseRef, ...(opts.head !== undefined ? { head: opts.head } : {}) });
+  const resolved = resolveSnapshot({ cwd: root, baseRef: opts.baseRef, ...(opts.head !== undefined ? { head: opts.head } : {}), ...(opts.exclude ? { exclude: opts.exclude } : {}) });
   const project = loadProject({ root, tsconfig: config.tsconfig, testPatterns: config.testPatterns });
   const index = buildIndex(project);
   const graph = extractGraph(project, index);
-  const diffs = [...diffAgainst(root, resolved.snapshot.mergeBaseSha), ...untrackedDiffs(root)];
+  const diffs = [...diffAgainst(root, resolved.snapshot.mergeBaseSha), ...untrackedDiffs(root, opts.exclude)];
   const changes = mapChanges(index, project, diffs, (p) => showFile(root, resolved.snapshot.mergeBaseSha, p));
   const loaded = loadJourneys(root, index);
   if (loaded.errors.length > 0) {
     throw new AnalysisError("JOURNEY", `${loaded.errors.length} journey error${loaded.errors.length === 1 ? "" : "s"}:\n` + loaded.errors.map(formatJourneyError).join("\n"),
       "run `impactgraph journey validate` and fix them");
   }
-  return computeImpact({
-    graph, journeys: loaded.specs, changes, unmapped: unmappedChanges(diffs, resolved.status), snapshot: resolved.snapshot,
+  // inputDigest (MVP_SPEC 3.7): program sources, the tsconfig, the config file and every journey file.
+  const digestFiles: DigestFile[] = project.files.map((f) => ({ path: f.path, content: f.sourceFile.text }));
+  for (const p of [config.tsconfig, ".impactgraph/config.yml", ...loaded.files]) {
+    if (existsSync(join(root, p))) digestFiles.push({ path: p, content: readFileSync(join(root, p)) });
+  }
+  const lock = LOCKFILES.find((l) => existsSync(join(root, l)));
+  const snapshot = {
+    ...resolved.snapshot,
+    inputDigest: computeInputDigest(digestFiles),
+    dependencyFingerprint: lock ? "sha256:" + sha256Hex(readFileSync(join(root, lock), "utf8").replace(/\r\n/g, "\n")) : null,
+  };
+  const report = computeImpact({
+    graph, journeys: loaded.specs, changes, unmapped: unmappedChanges(diffs, resolved.status), snapshot,
     maxDepth: config.maxDepth, completenessMaxSymbols: config.completenessMaxSymbols,
   });
+  return { report, graph: bindJourneys(graph, loaded.specs) };
 }
 
 // ---------------------------------------------------------------------------------------------------------

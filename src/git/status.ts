@@ -11,8 +11,12 @@ export interface StatusEntry {
 }
 
 /** Parse `git status --porcelain=v2 -z --untracked-files=all`. Ignored files are never listed. */
-export function readStatus(cwd: string): StatusEntry[] {
-  const raw = git(cwd, ["status", "--porcelain=v2", "-z", "--untracked-files=all"]);
+/** Generated output is never part of the analyzed snapshot: `.impactgraph/out` and any `extraExcludes` (repo-relative). */
+export const DEFAULT_EXCLUDES = [".impactgraph/out"];
+export const excludeSpecs = (extra: string[] = []): string[] => [".", ...[...DEFAULT_EXCLUDES, ...extra].map((p) => `:(exclude)${p}`)];
+
+export function readStatus(cwd: string, extraExcludes: string[] = []): StatusEntry[] {
+  const raw = git(cwd, ["status", "--porcelain=v2", "-z", "--untracked-files=all", "--", ...excludeSpecs(extraExcludes)]);
   const parts = raw.split("\0");
   const out: StatusEntry[] = [];
   for (let i = 0; i < parts.length; i++) {

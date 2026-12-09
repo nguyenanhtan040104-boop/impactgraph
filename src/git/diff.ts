@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { git } from "./run.js";
+import { excludeSpecs } from "./status.js";
 import { toPosix } from "../util/text.js";
 
 export interface Hunk {
@@ -112,8 +113,8 @@ export function diffAgainst(cwd: string, mergeBaseSha: string): FileDiff[] {
 }
 
 /** Untracked, non-ignored files as whole-file additions. */
-export function untrackedDiffs(cwd: string): FileDiff[] {
-  const raw = git(cwd, ["ls-files", "--others", "--exclude-standard", "-z"]);
+export function untrackedDiffs(cwd: string, extraExcludes: string[] = []): FileDiff[] {
+  const raw = git(cwd, ["ls-files", "--others", "--exclude-standard", "-z", "--", ...excludeSpecs(extraExcludes)]);
   const out: FileDiff[] = [];
   for (const p of raw.split("\0")) {
     if (!p) continue;

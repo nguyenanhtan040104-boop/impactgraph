@@ -25,3 +25,12 @@ Started on the owner's explicit instruction (DECISIONS row ad). Test run: 156 of
 - AC-07 (value-reference at step level) is covered by the M3 engine tests, not repeated here.
 - Entrypoint resolution uses the working tree's symbols, not the base commit's.
 - Running the analyzer on Vendure is a separate authorization and has not been done.
+
+# M7 summary (2026-12-10)
+- CLI: `analyze --base [--head] [--out] [--format]... [--fail-on]`, `report [--from] [--format] [--out]`, `explain <id> [--from]`. Exit codes 0, 1 (findings at or above `--fail-on`, never counting no-evidence), 2 (usage, config, journey), 3 (git and tsconfig errors).
+- `analyze` always writes `graph.json`, `report.json`, `report.html` (sorted keys, no timestamp, no absolute path); `--format` chooses what is printed.
+- `inputDigest` and `dependencyFingerprint` (MVP_SPEC 3.7) are now in the snapshot. `.impactgraph/out` and a custom in-repo `--out` are excluded from status and untracked diffs, otherwise a second run would see its own output as a dirty tree.
+- `explain` re-derives step chains from `graph.json` ignoring `maxDepth`; edge and node ids print evidence with `file:line` and excerpts. Test ids answer "not implemented (M6)".
+- `schemas/report.schema.json` is NOT written yet (see below).
+- Tests: `test/cli-analyze.test.ts`, 17 tests through the real CLI (AC-12 same-platform and CRLF, AC-13, AC-15, AC-16). AC-12 across Linux and macOS is not claimed: CI has not run there.
+- Known limits: `report.json` carries a `display` block (names for renderers) that is not in the spec's example; `tests` and `exercisesStep` wait for M6; `explain` for a truncated step shows the full chain but not a per-test chain.
