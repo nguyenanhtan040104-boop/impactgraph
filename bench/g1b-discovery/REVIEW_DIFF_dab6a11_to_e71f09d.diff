@@ -1,0 +1,179 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index a946488..a1961e9 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -55,6 +55,7 @@ my problem", not a large codebase. The target output is MVP_SPEC section 1.1.
+ | r | M3 review round 2: `require` was recognized by name only, so a local function, parameter or variable named `require` was read as a module loader; `readonly` was treated as fixed although a constructor may assign it; `completenessOf` accepted limit 0 or negative. | Global `require` means no symbol or only ambient declarations; shadowed names are ordinary calls. A readonly function property assigned in its own class is a `dynamic-callee`; the remaining assumption is a documented limitation, not a claim of immutability. `limit` must be a positive safe integer (usage error otherwise). | MVP_SPEC 3.5, 4.3.1, 8; ARCHITECTURE 5.2 |
+ | s | G1a first run (owner decision, P-A approved, P-B on hold): on fp-ts 458 calls through function-valued interface properties (`readonly alt: (...) => ...`) were `dynamic-callee`, while the same call through a method signature is class H. Both are a declared member whose implementation is chosen at runtime. | A call is class H when the callee symbol has exactly one declaration, that declaration is a `PropertySignature` directly in an `interface`, it is not optional, and the checker gives its type a call signature. Same edge as a method signature (`calls`, confirmed, `resolved-single-declaration`, note "declared member of an interface or abstract class"). Not generalized: object-literal members, type-literal members, class properties (abstract included), optional properties, merged or union-typed members with more than one declaration stay `dynamic-callee`. H is not an implementation: implementers that are object literals remain unlinked (limitation `object-literal-method-attribution` family), so a change to such an implementer does not reach callers. Thresholds, definitions of R/H/A/U and the denominator are unchanged; H is not counted as R. Evaluated only by a separately labelled run (`g1a-r2`); the original baselines stay the historical record. Tests: `test/g1a-interface-property.test.ts`. | MVP_SPEC 3.5; IMPLEMENTATION_PLAN 4.1 |
+ | t | **P-B pre-registered, NOT approved for implementation** (owner, 2026-12-06): 399 fp-ts call sites (84 alias declarations) reach a project function through a stable `const` alias and are `dynamic-callee`. | Pre-registered proposal in `bench/PROPOSAL_P-B.md`: call edge to the alias symbol (never jumping to the end of the chain), `strongly_supported`, reason `resolved-const-alias`, existing alias to target `references` edges kept; excludes casts, re-export hops, `let`/`var`, mutable receivers, methods, getters, classes, external targets, conditionals and chains over 3 links. Alias-bound is neither R nor H; gate metrics keep alias-bound sites inside U, a supplementary view shows them apart; no threshold or definition change. Owner decision Q1 (2026-12-06): wider reading, 83 aliases and 395 call sites are the scope (project function = function declaration or `const` bound to a function expression), strict reading (11 aliases, 50 sites) reported as a sub-view; no re-export hops, chain limit 3, edge to the alias symbol, `strongly_supported`. Q2 to Q4 stay as proposed (overload sets allowed, plain import bindings allowed, class `B` and counter `aliasBound`). Implementation still not approved; it waits for the independent review of the audit. Read-only evidence: audit of all 84 declarations and an in-memory simulation (335 of 350 target-to-caller pairs gain an explainable path). | MVP_SPEC 3.5, 3.6; IMPLEMENTATION_PLAN 4.1, 5 |
++| u | **G1b scope lock for Vendure core, owner decisions U1 to U16 (2026-12-06), document is still a DRAFT.** Review of `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` (draft commits 167c6b5, dab6a11). | (1) Reachability and user impact are separate: V8 coverage proves execution only; a pair is impacted only when an independent labeler documents the observable effect (`impact_basis`, and `chain` when not executed or dispatch is involved). IMPLEMENTATION_PLAN 4.2 definition amended to match (it previously made execution sufficient). (2) G1b-1 is a reachability recall, not a user-impact rate. (3) G1b-4c unit is the unrelated change: changes with at least one pair at `potential` or `unknown`, over the number of unrelated changes (at most 25%, that is at most 1 of 4); a change counts once. `unknown` counts as reported for G1b-4a and G1b-6; baseline B follows static imports only. (4) G1b-3 evaluable only with at least 30 unique confirmed pairs, 3 journeys, 10 changes. (5) G1b-D added, threshold 0, unit is the unique (change, journey, step) pair. (6) Minimum two-hop must-reach filter rejected; hop distance reported separately. (7) Seeds 20261210 (must-reach) and 20261211 (change draw). (8) Bun with frozen lockfile in a full pinned clone outside this repository; no Vendure source or excerpts committed. (9) Wait for M4 and M5; no bench-only analyzer driver (coverage collection may use existing tests or a minimal coverage-only helper that does not invoke ImpactGraph). (10) Per-step coverage by M-a with checks I1 to I4; journey-level fallback only by a separate pre-measurement amendment. (11) Review sample: at most 2 of 20 disagreements, `unsure` counts; labeler and second reviewer are different people. No numeric threshold changed. Nothing executed; no environment run authorized. | IMPLEMENTATION_PLAN 4.2; bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md |
+ | h | Byte determinism could fail across Windows and Linux checkouts (CRLF) | Hashes and excerpts normalize line endings; tested in AC-12 and AC-22 |
+ 
+ Note: prototype results (`tools/search_check_prototype.py`) are evidence about the algorithm only. AC-25, AC-26 and AC-27 are mandatory on the real engine and must not be dropped.
+@@ -74,7 +75,9 @@ Note: prototype results (`tools/search_check_prototype.py`) are evidence about t
+ 6. **Ground truth from runtime coverage is incomplete.** It records one scenario's executed
+    path, so it can under-count true impact (inflating apparent false positives) and cannot
+    show impact through paths the scenario never runs. The labeler may add documented
+-   static chains; this is a known soft spot of G1b.
++   static chains; this is a known soft spot of G1b. Since decision u, execution alone no longer
++   makes a pair impacted: the independent labeler must document the observable effect, and
++   coverage is used only as reachability evidence.
+ 7. **`node_modules` types are not hashed.** `dependencyFingerprint` (lockfile hash) is a
+    proxy only.
+ 8. **Competitor coverage is shallow.** I read READMEs and documentation, not source, and did
+@@ -98,6 +101,8 @@ Note: prototype results (`tools/search_check_prototype.py`) are evidence about t
+ |---|---|---|---|
+ | (empty) | Thresholds ratified | | filled when the owner approves |
+ | (empty) | G1a targets and seed | | |
++| (empty) | G1b scope lock approved | | draft only (commits 167c6b5, dab6a11, then this amendment); not approved |
++| (empty) | G1b seeds (20261210 must-reach, 20261211 change draw) | | proposed and owner-approved as values; recorded with algorithm hash before the draw |
+ | (empty) | G1b labels | | |
+ 
+ ## 7. Threshold change log
+@@ -105,3 +110,4 @@ Note: prototype results (`tools/search_check_prototype.py`) are evidence about t
+ | Date | Metric | Old | New | Reason | Results already seen | Approved by |
+ |---|---|---|---|---|---|---|
+ | (none) | | | | | | |
++| 2026-12-06 | G1b definitions only (no numeric change): G1b-4 split into 4a/4b/4c, G1b-3 evaluability minimum, G1b-D added, impacted definition made stricter | see IMPLEMENTATION_PLAN 4.2 | see item u | no | owner decision, before any G1b measurement |
+diff --git a/IMPLEMENTATION_PLAN.md b/IMPLEMENTATION_PLAN.md
+index 71592f8..c3918d2 100644
+--- a/IMPLEMENTATION_PLAN.md
++++ b/IMPLEMENTATION_PLAN.md
+@@ -1,6 +1,6 @@
+ # IMPLEMENTATION_PLAN
+ 
+-Status: revision 2 (owner review applied; see DECISIONS.md). Sizes are relative effort
++Status: revision 3 (owner review applied; section 4.2 amended 2026-12-06, see DECISIONS.md item u). Sizes are relative effort
+ (S, M, L), not calendar estimates. Acceptance IDs refer to MVP_SPEC.md section 9.
+ 
+ ## 1. Working rules for every milestone
+@@ -33,7 +33,7 @@ Status: revision 2 (owner review applied; see DECISIONS.md). Sizes are relative
+ | M10 | Release preparation | README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG, issue and PR templates, contributor guide. Nothing is published without owner approval. | Fresh-clone install and quick start verified on three OSes | M |
+ 
+ Order: M0, M1, M2, M3, **G1a**, M4, M5, **G1b**, M6, M7, **G2**, M8, M9, M10. Work on labels
+-and ground-truth drivers for G1b may start during M3 to M5, but only by people who do not
++and G1b ground-truth preparation, including coverage-only helpers (see 4.2), may start during M3 to M5, but only by people who do not
+ see tool output (section 3).
+ 
+ ## 3. Validation protocol (applies to G1a, G1b and G2)
+@@ -103,31 +103,49 @@ than a plain file-level import graph?
+   pre-registration rules; may be one of the G1a repositories if it has identifiable
+   user-facing flows) with at least 3 journeys of at least 3 steps, declared by someone who
+   knows the application.
+-- For each step, at least 3 **must-reach** symbols, verified by running the step's scenario
+-  (an existing test or a small driver) under function-level V8 coverage (for example with
+-  `c8`) and mapping to source through source maps.
++- For each step, at least 3 **must-reach** symbols (a reachability fact), found by running the step's scenario
++  under function-level V8 coverage (for example with `c8`) and mapping to source through
++  source maps. Coverage collection may use an existing test or a minimal coverage-only helper.
++  Such a helper must not invoke ImpactGraph, modify analyzer behavior, or introduce a separate
++  benchmark driver. Any helper must be documented and must preserve the pinned source scope.
+ - At least 30 labeled changes, committed with their content hash before the tool runs:
+   at least 8 edits to leaf utilities, 6 to middle-layer services, 4 to interface
+   implementations, 4 to types or interfaces, 4 cosmetic (comments or blanks only), 4
+   unrelated to any journey. Each label states which (journey, step) pairs are truly
+-  impacted. A pair is **impacted** if the changed symbol executes in the step's scenario or
+-  the labeler documents a resolved call chain the scenario does not exercise. Everything
+-  else is **not impacted**.
++  impacted. **Reachability and user impact are separate.** V8 coverage proves only that a
++  symbol executed in a scenario (reachability); it does not prove that changing it alters what
++  the user observes. A pair is **impacted** only if the independent labeler documents the
++  observable effect of the change at that step (`impact_basis`) and, when the symbol was not
++  executed in the scenario or any hop is dynamic dispatch, a resolved call chain (`chain`).
++  Execution alone never makes a pair impacted. Everything else is **not impacted**. A pair is a
++  unique (change, journey, step) triple. Full definitions: `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` 7.4 and 10.
+ 
+ **Metrics and thresholds (all must pass).**
+ 
+ | ID | Metric | Pass |
+ |---|---|---|
+-| G1b-1 | Strict recall: share of must-reach symbols reported at `strongly_supported` or `confirmed` for their step | at least 75% |
+-| G1b-2 | False-negative rate: labeled impacted pairs reported `no-evidence` | at most 5% |
+-| G1b-3 | Precision at `confirmed`: reported `confirmed` pairs that are labeled impacted | at least 95% |
+-| G1b-4 | False alarms: cosmetic changes with any journey impact reported; unrelated changes reported at `confirmed` or `strongly_supported`; unrelated changes reported at `potential` or `unknown` | cosmetic 0; unrelated at confirmed or strongly_supported 0; unrelated at potential or unknown at most 25% of the unrelated changes |
+-| G1b-5 | Unknown share: labeled impacted pairs reported only as `unknown` | at most 30% |
+-| G1b-6 | Baseline comparison. Baseline B marks step S affected by change c iff the file declaring S's entrypoint is, or transitively imports, the changed file (same TypeScript Program). ImpactGraph "reported" means any level. Compare precision and recall over all labeled changes | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
++| G1b-1 | Reachability recall (strict): share of selected must-reach (step, symbol) pairs whose symbol, taken as the changed symbol, is reported for its step at `strongly_supported` or `confirmed`. Reachability only; not a user-impact accuracy rate | at least 75% |
++| G1b-2 | False-negative rate: labeled impacted unique pairs with status `no-evidence`, over all labeled impacted unique pairs | at most 5% |
++| G1b-3 | Precision at `confirmed`: unique pairs reported `confirmed` that are labeled impacted, over all unique pairs reported `confirmed`. Evaluable only with at least 30 unique confirmed pairs, in at least 3 journeys, from at least 10 distinct changes; otherwise "not evaluable", never passed | at least 95% |
++| G1b-4a | Cosmetic changes (of the 4) with at least one pair reported at any level, `unknown` included | 0 |
++| G1b-4b | Unrelated changes (of the 4) with at least one pair reported `confirmed` or `strongly_supported` | 0 |
++| G1b-4c | Unrelated changes with at least one pair reported at `potential` or `unknown`, divided by the number of unrelated changes (the unit is the change, not the pair; a change counts once however many pairs it has) | at most 25% |
++| G1b-5 | Unknown share: labeled impacted unique pairs whose best level is `unknown`, over all labeled impacted unique pairs | at most 30% |
++| G1b-6 | Baseline comparison over all labeled unique pairs. Baseline B reports pair (change c, step S) iff the file declaring S's entrypoint is the changed file or transitively imports it through static `import` / `export ... from` declarations in the same TypeScript Program (dynamic `import()` and `require` not followed). ImpactGraph "reported" means any level, `unknown` included. Precision = TP/(TP+FP), recall = TP/(TP+FN) for both systems | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
++| G1b-D | Dispatch over-confidence: unique (change, journey, step) pairs whose path depends on dynamic dispatch (event bus, strategy, handler, state machine; catalog fixed before the run), reported `confirmed` or `strongly_supported` without a reviewer-verified static chain for each dispatch hop. Added by owner decision U5. Denominator: dispatch-dependent pairs reported at any level; "not evaluable" if it is 0 | 0 |
+ 
+ The report also lists every false positive and false negative with its evidence chain, so
+ the cause can be classified (extractor defect, true static limit, labeling error).
+ 
++**Amendment 2026-12-06 (owner decisions U4 to U16 for the Vendure G1b scope lock).** No numeric
++threshold above changed. Clarified before any measurement: (1) reachability is separated from
++user impact; G1b-1 is a reachability metric; (2) denominators, unique-pair deduplication and
++the unit of G1b-4c are fixed as written in the rows above; (3) G1b-3 gets an evaluability
++minimum; (4) G1b-D is added with threshold 0; (5) per-step coverage isolation must pass
++objective checks, and a journey-level fallback needs a separate owner-approved amendment
++before measurement; (6) G1b runs only after M4 and M5, through the official pipeline. Source
++of truth for formulas: `bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md` (draft until approved).
++
+ ### 4.3 G2: developer usefulness (after M7)
+ 
+ Three or more developers who are not the author. Each is observed; interventions are logged.
+diff --git a/bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md b/bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md
+index 17174b4..7346b96 100644
+--- a/bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md
++++ b/bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md
+@@ -203,6 +203,8 @@ If a step has fewer than 3 must-reach symbols after exclusions, it is reported w
+ 
+ ### 6.5 Independence
+ 
++Coverage collection may use the existing e2e tests or a minimal coverage-only helper (for example the vitest setup hook of M-a). Such a helper must not invoke ImpactGraph, modify analyzer behavior, or introduce a separate benchmark driver; it must be documented and must preserve the pinned source scope. This matches IMPLEMENTATION_PLAN 4.2 and does not relax S11 or U12, which forbid any substitute for the official analyzer pipeline.
++
+ Coverage and must-reach lists are produced before the analyzer runs on Vendure, by scripts that do not import ImpactGraph, and are committed with SHA-256.
+ 
+ ## 7. Labeled changes and expected impact
+@@ -232,7 +234,7 @@ A mechanical edit recipe kept as data: file, line range, operation (for example
+ 
+ ### 7.4 Expected impact: reachability and impact labeled separately
+ 
+-> Deviation from the plan text, by owner decision. IMPLEMENTATION_PLAN 4.2 defines a pair as impacted if the changed symbol executes in the step's scenario or the labeler documents a resolved call chain. The owner has ruled that execution alone must not make a pair impacted. This lock therefore uses the stricter definition below. The plan text and DECISIONS.md must be amended by the owner (U16) before the lock is final; this draft does not edit the plan.
++> Owner decision U16. IMPLEMENTATION_PLAN 4.2 originally defined a pair as impacted if the changed symbol executes in the step's scenario or the labeler documents a resolved call chain. The owner ruled that execution alone must not make a pair impacted. IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u were amended on 2026-12-06 to the stricter definition below, so the three documents now agree. No numeric threshold changed.
+ 
+ For every (change, journey, step) triple the label file has two independent columns:
+ 
+@@ -320,14 +322,14 @@ The catalog is fixed now. No new dispatch kind may be added after the analyzer h
+ | G1b-1 (reachability recall) | (must-reach (step, symbol) pairs whose symbol, as the changed symbol, is reported for its step at `strongly_supported` or `confirmed`) / (all selected must-reach (step, symbol) pairs) | selected unique (step, symbol) pairs | at least 75%. Not an impact-accuracy rate. |
+ | G1b-2 | `|{p in I : p has status no-evidence}| / |I|` | `|I|` | at most 5% |
+ | G1b-3 | `|{p reported at confirmed and p in I}| / |{p reported at confirmed}|` | unique pairs whose reported level is `confirmed` | at least 95%, **evaluable only if** at least 30 unique confirmed pairs, across at least 3 journeys, involving at least 10 distinct changes. Otherwise "not evaluable", never "passed". |
+-| G1b-4a | cosmetic changes with at least one pair reported (any level) | the 4 cosmetic changes | 0 |
++| G1b-4a | cosmetic changes with at least one pair reported at any level (`unknown` included) | the 4 cosmetic changes | 0 |
+ | G1b-4b | unrelated changes with at least one pair at `confirmed` or `strongly_supported` | the 4 unrelated changes | 0 |
+-| G1b-4c | unrelated changes whose best level across pairs is `potential` or `unknown` | the 4 unrelated changes | at most 25% (that is, at most 1 of 4) |
++| G1b-4c | (unrelated changes with at least one pair reported at `potential` or `unknown`) / (number of unrelated changes). The unit is the change, not the pair: a change counts once however many (journey, step) pairs it has, so no change weighs more than another. A change that also has a pair at `confirmed` or `strongly_supported` counts here and fails G1b-4b | the 4 unrelated changes | at most 25% (that is, at most 1 of 4) |
+ | G1b-5 | `|{p in I : best level is unknown}| / |I|` | `|I|` | at most 30% |
+ | G1b-6 | See 10.3 | all pairs `P` | ImpactGraph precision at least baseline precision plus 15 percentage points, and ImpactGraph recall at least baseline recall minus 2 percentage points |
+ | G1b-D | Section 9.3 | dispatch-dependent reported triples | numerator 0; not evaluable if the denominator is 0 |
+ 
+-"Cosmetic changes with any journey impact reported" in the plan is read here as: any level other than `no-evidence`, consistent with the plan's own G1b-6 statement that "reported means any level". The owner ratifies this reading (U13).
++"Cosmetic changes with any journey impact reported" in the plan is read here as: any level other than `no-evidence`, consistent with the plan's own G1b-6 statement that "reported means any level". The owner confirmed this reading (U13a, 2026-12-06): `unknown` counts as reported for G1b-4a and G1b-6, and baseline B follows static imports only.
+ 
+ ### 10.3 Baseline B
+ 
+@@ -395,6 +397,8 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
+ | U11 | At most 2 of 20 disagreements; unsure counts; more stops labeling | 8.2, S10 |
+ | U12 | Wait for M4 and M5; no bench-only driver | S11, 3.3 |
+ | U13 | Plan thresholds retained; denominators, deduplication and baseline B defined | 10 |
++| U13a | `unknown` is reported for G1b-4a and G1b-6; G1b-4c unit is the unrelated change; baseline B uses static imports only | 10.2, 10.3 |
++| U16 | IMPLEMENTATION_PLAN 4.2 and DECISIONS.md item u synchronized with sections 6.2, 7.4, 10 | 7.4 |
+ | U14 | J1 to J4 stay proposed until a Vendure domain expert confirms names and exact symbols; J3 cancel and refund split | 4 |
+ 
+ ### 13.2 Still open (needs the owner or other people; nothing here may be decided by me)
+@@ -404,8 +408,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
+ | U3a | Names of the journey owner, the independent labeler and the second reviewer. |
+ | U14a | A Vendure domain expert to confirm all journey steps and symbols, including the resolver method names marked UNVERIFIED in J1-S2, and to confirm each is in the TypeScript Program (check C1). |
+ | U15 | Tolerated unmapped-function share for source-map check I3, and the 30-function sample seed. I propose that every sampled mapped function must resolve; the unmapped share is only reported. |
+-| U16 | The owner amends IMPLEMENTATION_PLAN 4.2 and DECISIONS.md for the stricter "impacted" definition (7.4), and records seeds, formulas and the G1b-D addition. I have not edited the plan. |
+-| U13a | Ratify the readings in 10.2: "reported" includes `unknown` for G1b-4a and G1b-6; G1b-4c as at most 1 of 4 unrelated changes; baseline B follows static imports only (10.3). |
++| U20 | Owner approval of the amended IMPLEMENTATION_PLAN 4.2, DECISIONS.md item u and this draft as one consistent set. Until then none of the three is a lock. |
+ | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
+ | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
+ | U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |
