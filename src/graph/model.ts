@@ -35,6 +35,8 @@ export interface GraphNode {
   file?: string;
   range?: Range;
   role?: "source" | "test";
+  /** Test nodes only: project files this test file replaces with a mock (`jest.mock`, `vi.mock`, `mock.module`). Sorted. */
+  mocks?: string[];
   parent?: string;
   shapeMember?: boolean;
   /** Journey criticality, only on journey nodes, only when declared. */

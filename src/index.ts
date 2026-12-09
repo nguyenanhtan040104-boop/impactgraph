@@ -25,4 +25,6 @@ export * from "./journey/validate.js";
 export { closestMatches, editDistance } from "./util/closest.js";
 export * from "./report/impact.js";
 export * from "./report/explain.js";
+export * from "./ts/tests.js";
+export * from "./impact/tests.js";
 export * from "./report/output.js";

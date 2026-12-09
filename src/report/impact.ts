@@ -12,6 +12,8 @@ import { bindJourneys, type JourneySpec } from "../graph/journeys.js";
 import { cmp, STRENGTH, type Graph, type Level } from "../graph/model.js";
 import { buildFlow, stepImpacts, bestPerStep, type BestPath, type StepImpact } from "../impact/flow.js";
 import { completenessOf, unionCompleteness, COMPLETENESS_NOTE, type CompletenessDetail } from "../impact/completeness.js";
+import { rankTests, type RankedTest } from "../impact/tests.js";
+import { addTests } from "../ts/tests.js";
 import { loadConfig } from "../journey/config.js";
 import { formatJourneyError } from "../journey/load.js";
 import { loadJourneys } from "../journey/validate.js";
@@ -65,7 +67,6 @@ export interface ImpactReport {
     changedSymbols: number;
     cosmeticChanges: number;
     stepSummary: Record<StepLevel, number>;
-    /** Test detection is milestone M6; until then this is always 0 and `test-detection-not-implemented` is a limitation. */
     testsRecommended: number;
     unresolvedSites: number;
     unresolvedSitesTruncated: boolean;
@@ -73,6 +74,8 @@ export interface ImpactReport {
   changes: { symbol: string; file: string; module: boolean; cosmetic: boolean; evidence: never[] }[];
   unmappedChanges: UnmappedChange[];
   journeyImpacts: JourneyImpact[];
+  /** Tests ranked by MVP_SPEC 5.2. Empty when the project has no test files or no test reaches a changed symbol. */
+  tests: RankedTest[];
   limitations: string[];
   /** Names for every id the text and HTML renderings print. Not part of the stable schema. */
   display: { nodes: Record<string, string>; edges: Record<string, { type: string; from: string; to: string; at: string; reason: string }> };
@@ -82,7 +85,6 @@ const LIMITATIONS = [
   "coverage-not-provided", "deleted-and-renamed-symbols-not-traced", "history-not-used",
   "interface-change-not-propagated-to-implementations", "object-literal-implementations-not-linked",
   "object-literal-method-attribution", "readonly-function-property-assumed-fixed", "single-tsconfig",
-  "test-detection-not-implemented",
 ];
 
 const LEVEL_ORDER: StepLevel[] = ["confirmed", "strongly_supported", "potential", "unknown", "no-evidence"];
@@ -120,7 +122,8 @@ export function computeImpact(input: ComputeInput): ImpactReport {
   ].sort((a, b) => cmp(a.id, b.id));
   const searched = entries.filter((e) => !e.cosmetic && nodeIds.has(e.id)).map((e) => e.id);
 
-  const best = bestPerStep(stepImpacts(bound, flow, searched, maxDepth));
+  const allImpacts = stepImpacts(bound, flow, searched, maxDepth);
+  const best = bestPerStep(allImpacts);
   const entryOf = new Map<string, string>();
   for (const e of bound.edges) if (e.type === "entrypoint") entryOf.set(e.from, e.to);
 
@@ -158,6 +161,8 @@ export function computeImpact(input: ComputeInput): ImpactReport {
   }
   rows.sort((a, b) => cmp(a.journey, b.journey) || cmp(a.step, b.step));
   const union = unionCompleteness(bound, parts);
+  const critMap = new Map(journeys.map((j) => [j.id, { value: j.criticality ?? "unspecified", at: j.criticalityAt ? { file: j.criticalityAt.file, line: j.criticalityAt.line } : null }]));
+  const tests = rankTests({ graph: bound, flow, changed: searched, impacts: allImpacts, criticality: critMap });
 
   const unmapped = [...(input.unmapped ?? [])];
   for (const f of changes.notInProgram) if (!unmapped.some((u) => u.file === f)) unmapped.push({ file: f, reason: "not-in-program" });
@@ -185,6 +190,16 @@ export function computeImpact(input: ComputeInput): ImpactReport {
     }
   }
 
+  for (const tt of tests) {
+    touch(tt.id); touch(tt.changedSymbol);
+    for (const f of tt.testPath.flow) {
+      const e = edgeOf.get(f.edge)!;
+      touch(e.from); touch(e.to);
+      const ev = e.evidence[0];
+      edges[f.edge] = { type: e.type, from: e.from, to: e.to, at: ev ? `${ev.file}:${ev.range.start.line}` : "", reason: e.reason };
+    }
+  }
+
   return {
     schemaVersion: "0.1",
     graph: "graph.json",
@@ -194,11 +209,12 @@ export function computeImpact(input: ComputeInput): ImpactReport {
     summary: {
       changedSymbols: entries.filter((e) => !e.cosmetic).length,
       cosmeticChanges: entries.filter((e) => e.cosmetic).length,
-      stepSummary, testsRecommended: 0, unresolvedSites: union.unresolvedSites, unresolvedSitesTruncated: union.truncated,
+      stepSummary, testsRecommended: tests.length, unresolvedSites: union.unresolvedSites, unresolvedSitesTruncated: union.truncated,
     },
     changes: entries.map((e) => ({ symbol: e.id, file: e.file, module: e.module, cosmetic: e.cosmetic, evidence: [] as never[] })),
     unmappedChanges: unmapped,
     journeyImpacts: rows,
+    tests,
     limitations,
     display: { nodes, edges },
   };
@@ -224,7 +240,7 @@ export function analyzeFull(opts: AnalyzeOptions): FullAnalysis {
   const resolved = resolveSnapshot({ cwd: root, baseRef: opts.baseRef, ...(opts.head !== undefined ? { head: opts.head } : {}), ...(opts.exclude ? { exclude: opts.exclude } : {}) });
   const project = loadProject({ root, tsconfig: config.tsconfig, testPatterns: config.testPatterns });
   const index = buildIndex(project);
-  const graph = extractGraph(project, index);
+  const graph = addTests(project, index, extractGraph(project, index));
   const diffs = [...diffAgainst(root, resolved.snapshot.mergeBaseSha), ...untrackedDiffs(root, opts.exclude)];
   const changes = mapChanges(index, project, diffs, (p) => showFile(root, resolved.snapshot.mergeBaseSha, p));
   const loaded = loadJourneys(root, index);
@@ -292,7 +308,23 @@ export function truncationSentence(r: JourneyImpact, maxDepth: number): string {
 /** Changed symbol's own file, for the module-level sentence. */
 const fileOfModule = (id: string | null): string | null => (id !== null && id.startsWith("file:") ? id.slice(5) : null);
 
-export function flowLines(r: ImpactReport, p: BestPath): string[] {
+/** One line per journey link of a test, saying plainly when a link is shown but not used for ranking. */
+export function linkLine(l: RankedTest["journeyLinks"][number]): string {
+  const crit = l.criticalityEvidence ? `${l.criticality}, declared at ${l.criticalityEvidence.file}:${l.criticalityEvidence.line}` : l.criticality;
+  const note = l.usedForRanking ? "" : " (unknown link: shown, not used for ranking)";
+  return `${l.journey}/${l.step} (criticality ${crit}); impact ${l.impactLevel}${l.exercisesStep ? "; the test exercises this step" : ""}${note}`;
+}
+
+export function testLines(r: ImpactReport, t: RankedTest): string[] {
+  const nm = (id: string): string => r.display.nodes[id] ?? id;
+  const out = [`${t.rank}. ${nm(t.id)}: ${LEVEL_LABEL[t.sortKey.level]}, distance ${t.sortKey.distance}, from ${nm(t.changedSymbol)}; journey criticality ${t.sortKey.criticality}; exercises a step: ${t.sortKey.exercisesStep ? "yes" : "no"}`];
+  for (const w of t.weakEvidence) out.push(`   Weak evidence (${w}): ${weakSentence(w, null)}`);
+  for (const l of flowLines(r, t.testPath)) out.push(`   ${l}`);
+  for (const l of t.journeyLinks) out.push(`   journey link: ${linkLine(l)}`);
+  return out;
+}
+
+export function flowLines(r: ImpactReport, p: { flow: BestPath["flow"] }): string[] {
   const nm = (id: string): string => r.display.nodes[id] ?? id;
   return p.flow.map((f) => {
     const e = r.display.edges[f.edge];
@@ -336,6 +368,8 @@ export function renderText(r: ImpactReport): string {
     if (row.bestPath) for (const l of flowLines(r, row.bestPath)) out.push(`      ${l}`);
     out.push(`    Completeness: ${completenessSentence(row.completeness)}`);
   }
+  out.push("", `Tests to run first: ${r.tests.length} found${r.tests.length === 0 ? " (no test file reaches a changed symbol, or the project has no tests)" : ""}. Ranking uses tests-path level, journey criticality, whether the test exercises a step, and distance. Coverage is not provided and history is not used.`);
+  for (const t of r.tests) for (const l of testLines(r, t)) out.push(`  ${l}`);
   if (r.unmappedChanges.length > 0) {
     out.push("", "Changed files not mapped to TypeScript symbols:");
     for (const u of r.unmappedChanges) out.push(`  ${u.file} (${u.reason})`);
@@ -369,6 +403,8 @@ export function renderHtml(r: ImpactReport): string {
       + `<td><details><summary>Evidence</summary>${parts.join("")}</details></td></tr>`;
   });
   const banner = r.snapshot?.dirty ? `<p role="status"><strong>Analyzed uncommitted changes</strong> (working tree), not a commit.</p>` : "";
+  const testsHtml = `<h2>Tests to run first</h2><p>${r.tests.length} found. Coverage is not provided and history is not used.</p>`
+    + (r.tests.length ? `<ol>${r.tests.map((t) => `<li>${testLines(r, t).map((l) => e(l)).join("<br>")}</li>`).join("")}</ol>` : "");
   const unmapped = r.unmappedChanges.length
     ? `<h2>Changed files not mapped to TypeScript symbols</h2><ul>${r.unmappedChanges.map((u) => `<li>${e(u.file)} (${e(u.reason)})</li>`).join("")}</ul>` : "";
   return `<!doctype html>
@@ -379,6 +415,7 @@ export function renderHtml(r: ImpactReport): string {
 <h2>Journey impacts</h2>
 <table><thead><tr><th>Journey</th><th>Step</th><th>Criticality</th><th>Level</th><th>Distance</th><th>Changed</th><th>Detail</th></tr></thead>
 <tbody>${rows.join("\n")}</tbody></table>
+${testsHtml}
 ${unmapped}
 <h2>Limitations</h2><p>${e(r.limitations.join(", "))}</p>
 </main></body></html>

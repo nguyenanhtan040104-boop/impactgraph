@@ -126,7 +126,7 @@ test("--format json prints report.json and --format html prints one HTML documen
   assert.ok(existsSync(join(r.dir, ".impactgraph/out/report.html")));
 });
 
-test("AC-13: a project with no tests succeeds with testsRecommended 0 and states that test detection is not implemented", (t) => {
+test("AC-13: a project with no tests succeeds with testsRecommended 0 and says so in the text", (t) => {
   const { r, base } = shop(t);
   r.git("rm", "-rq", "test");
   r.git("commit", "-qm", "drop tests");
@@ -135,8 +135,8 @@ test("AC-13: a project with no tests succeeds with testsRecommended 0 and states
   assert.equal(v.status, 0, v.err);
   const rep = JSON.parse(readFileSync(join(r.dir, ".impactgraph/out/report.json"), "utf8")) as { summary: { testsRecommended: number }; limitations: string[] };
   assert.equal(rep.summary.testsRecommended, 0);
-  assert.ok(rep.limitations.includes("test-detection-not-implemented"));
   assert.ok(rep.limitations.includes("coverage-not-provided"));
+  assert.match(v.out, /Tests to run first: 0 found/);
   void base;
 });
 
@@ -246,15 +246,12 @@ test("AC-15: explain prints the chain for an edge, a step and a node; every id i
   assert.match(none.out, /no-evidence/);
 });
 
-test("explain on an unknown id exits 2 with a suggestion, and on a test id says tests are not implemented yet", (t) => {
+test("explain on an unknown id exits 2 with a suggestion", (t) => {
   const { r, base } = shop(t);
   assert.equal(cli(r.dir, "analyze", "--base", base).status, 0);
   const u = cli(r.dir, "explain", "step:checkout/process_paymen");
   assert.equal(u.status, 2);
   assert.match(u.err, /Did you mean "step:checkout\/process_payment"/);
-  const tt = cli(r.dir, "explain", "test:x");
-  assert.equal(tt.status, 2);
-  assert.match(tt.err, /M6/);
 });
 
 test("explain shows the full chain of a truncated result that analyze only describes", (t) => {
@@ -270,4 +267,18 @@ test("explain shows the full chain of a truncated result that analyze only descr
   const x = cli(r.dir, "explain", "step:depth/t");
   assert.match(x.out, /confirmed, distance 5/);
   assert.equal((x.out.match(/^\d+\. /gm) ?? []).length, 6);
+});
+
+test("AC-15: explain on a test id prints rank, sort key, the chain with evidence, and journey links; a test with no flow says so", (t) => {
+  const { r, base } = shop(t);
+  edit(r, "src/pricing/pricing-service.ts", "return roundCurrency(subtotal * (1 + this.taxRate));", "return roundCurrency(subtotal * (1 + this.taxRate) + 0);");
+  assert.equal(cli(r.dir, "analyze", "--base", base).status, 0);
+  const x = cli(r.dir, "explain", "test:test/pricing.test.ts");
+  assert.equal(x.status, 0, x.err);
+  assert.match(x.out, /rank 1: confirmed, distance 1/);
+  assert.match(x.out, /sort key: level confirmed, criticality high, exercisesStep true, distance 1/);
+  assert.match(x.out, /test\/pricing\.test\.ts:\d+ \(test-body\)/);
+  assert.match(x.out, /journey link checkout\/calculate_total: criticality high at \.impactgraph\/journeys\/checkout\.yml:3/);
+  const none = cli(r.dir, "explain", "test:test/receipt.test.ts");
+  assert.match(none.out, /not recommended/);
 });

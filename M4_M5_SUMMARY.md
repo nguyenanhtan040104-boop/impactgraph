@@ -34,3 +34,22 @@ Started on the owner's explicit instruction (DECISIONS row ad). Test run: 156 of
 - `schemas/report.schema.json` is NOT written yet (see below).
 - Tests: `test/cli-analyze.test.ts`, 17 tests through the real CLI (AC-12 same-platform and CRLF, AC-13, AC-15, AC-16). AC-12 across Linux and macOS is not claimed: CI has not run there.
 - Known limits: `report.json` carries a `display` block (names for renderers) that is not in the spec's example; `tests` and `exercisesStep` wait for M6; `explain` for a truncated step shows the full chain but not a per-test chain.
+
+# M6 summary (2026-12-10)
+Test run: 186 of 186 pass.
+- `src/ts/tests.ts` `addTests`: a test is a project file matching the test patterns; node `test:<path>` (file level, not per `it`). `tests` edges: from each resolved call in a test file to a non-test symbol (the call's own level, confirmed in practice), and `import-only` (potential) to the module and every symbol of an imported module the test never calls into. Mocks (`jest.mock`, `jest.doMock`, `vi.mock`, `mock.module`, literal path resolving to a project file) are stored on the test node (`mocks`).
+- `src/impact/tests.ts`: per-test mock cap (every hop touching a mocked file is at most potential, reason `mocked-module`), `exercisesStep`, journey links, and the lexicographic ranking of MVP_SPEC 5.2. Report gets `tests` and `summary.testsRecommended`; text, HTML and `explain test:<path>` show them.
+- Tests: `test/tests-ranking.test.ts` (AC-10a, AC-10b, AC-11, AC-05b, AC-24 base, (a), (b) and no-link, AC-28 import-only) and an explain test.
+
+## Choices made without the owner (review them)
+1. Test granularity is the file, not the individual `it`/`test` block.
+2. A test reached only by an `unknown` tests path is listed and ranked after all stronger tests, with no journey links (nothing unknown is used). Spec 5.2 names only confirmed, strongly_supported and potential.
+3. Journey links come from every changed symbol with a non-unknown tests path; an unknown impact link is shown and flagged `usedForRanking: false`.
+4. `distance` (key 4) is the smallest `dt` among changed symbols at the strongest level.
+5. Import-only fans out to every symbol of the imported module, which can add many low-ranked tests on large modules.
+6. Calls only (not value references) create `tests` edges. maxDepth does not truncate test paths.
+7. Mock detection is syntactic on the three spellings above; `jest.mock` with a computed path, `vi.mock` aliases and auto-mocks are not seen.
+
+## Known limits
+- `exercisesStep` uses the same search from the step's entrypoint; a mock that cuts the chain makes it false (AC-10b), but a test double injected by hand (not a module mock) is not detected.
+- Nothing claims coverage; `coverage-not-provided` and `history-not-used` are in every report.

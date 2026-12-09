@@ -28,8 +28,26 @@ export function explain(id: string, report: ImpactReport, graph: Graph): string 
   const edges = new Map(graph.edges.map((e) => [e.id, e]));
   const name = (x: string): string => nodes.get(x)?.name ?? x;
 
-  if (id.startsWith("test:")) {
-    throw new AnalysisError("USAGE", `test ids cannot be explained: test detection is not implemented yet (milestone M6)`, "explain a step, node or edge id");
+  if (id.startsWith("test:") && nodes.has(id)) {
+    const t = report.tests.find((x) => x.id === id);
+    const lines = [`test ${name(id)}`];
+    if (!t) {
+      lines.push("not recommended: no flow from any changed symbol reaches this test.");
+      return lines.join("\n") + "\n";
+    }
+    lines.push(`rank ${t.rank}: ${t.sortKey.level}, distance ${t.sortKey.distance}, from ${name(t.changedSymbol)}`);
+    lines.push(`sort key: level ${t.sortKey.level}, criticality ${t.sortKey.criticality}, exercisesStep ${t.sortKey.exercisesStep}, distance ${t.sortKey.distance}`);
+    for (const w of t.weakEvidence) lines.push(`weak evidence: ${w}`);
+    t.testPath.flow.forEach((f, i) => {
+      const e = edges.get(f.edge);
+      lines.push(`${i + 1}. ${f.direction} ${f.hop} (${f.reason})`);
+      if (e) for (const l of edgeLines(e, name)) lines.push(`   ${l}`);
+    });
+    for (const l of t.journeyLinks) {
+      const c = l.criticalityEvidence ? `${l.criticality} at ${l.criticalityEvidence.file}:${l.criticalityEvidence.line}` : l.criticality;
+      lines.push(`journey link ${l.journey}/${l.step}: criticality ${c}; impact ${l.impactLevel}; ${l.usedForRanking ? "used for ranking" : "shown, not used for ranking (unknown)"}; exercisesStep ${l.exercisesStep}`);
+    }
+    return lines.join("\n") + "\n";
   }
 
   const edge = edges.get(id);
