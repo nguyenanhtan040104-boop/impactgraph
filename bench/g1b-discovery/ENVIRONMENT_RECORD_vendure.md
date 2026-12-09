@@ -48,5 +48,10 @@ Date: 2026-12-10. Authorized by the owner for the environment step only (environ
 - `must-reach.mjs --baseline-test` (U24): J1 and J3 candidate counts in lock U24. J4 (`order-promotion`) has no baseline test.
 - Outputs of the re-run are outside the repository (`g1b-env/cov2`).
 
+## After U23a and U24a (same day; conversions re-run again on the same coverage, outputs in `g1b-env/cov3`)
+- I3a 30/30 in 9 of 9 runs, sample seed 7 unchanged. Statuses used besides `exact`: decorator position (U23), re-export getter and implicit constructor (U23a). Caution: U23a was written after the failures were seen and tested on the same sample; one seed only.
+- Must-reach candidates with baselines (J1 and J3 from their own specs, J4-S1 and J4-S4 from the `shop-order` baseline): J1-S1 233, S2a 145, S2b 205, S3 258, S4 246, J4-S2 170, S3 215, J3-S1 476, S2 232, S3 235, S4 595, S5 174, J4-S1 206, J4-S4 187.
+- Still open: I2, U15a, review of the e2e step maps and baseline choices, step purity (J2-S4b also calls login and logout), the two failing e2e specs.
+
 ## Not done
 I2, U15a threshold, pools, draw, hop-distance, labeling, analyzer, M4/M5. The e2e step maps were chosen by me (one clean test per step) and not reviewed by anyone.

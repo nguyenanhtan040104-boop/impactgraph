@@ -5,6 +5,8 @@
 //   - NO distance filter (owner decision U6). Hop distance is reported separately by another tool (not written yet).
 // Infrastructure baseline (decision U24, owner, 2026-12-10): with --baseline-test "<exact test name>" (read-only request with no step logic), the
 // setup bucket is replaced by (boot entry) union (delta of the baseline test in all three runs). The runs must have been made with --per-test.
+// U24a (owner, 2026-12-10): --baseline-runs b1.json,b2.json,b3.json takes the baseline test from three runs of ANOTHER spec instead of these runs
+// (used when this spec has no read-only test); the boot entry still comes from these runs. The source of the baseline is written to the summary.
 // Without --baseline-test the original rule (whole setup bucket) applies. A step whose entrypoint is in the baseline is reported, not hidden.
 // Usage: node must-reach.mjs --runs r1.json,r2.json,r3.json --out-dir DIR [--baseline-test "NAME"]
 // Writes DIR/candidates-<step>.json (input of draw.mjs) and DIR/must-reach-summary.json. Never overwrites. Does not draw. NOT RUN.
@@ -25,13 +27,25 @@ else {
     if (!r.j.perTest) throw new Error(`${r.p} has no perTest (run coverage-to-functions.mjs with --per-test)`);
     const boot = r.j.perTest.filter((e) => e.phase === "gap").sort((x, y) => x.seq - y.seq)[0];
     for (const k of boot?.mapped ?? []) setup.add(k);
+    if (a["baseline-runs"] !== undefined) continue;
     const b = r.j.perTest.filter((e) => e.phase === "test" && e.name === baselineName);
     if (b.length !== 1) throw new Error(`${r.p}: baseline test "${baselineName}" found ${b.length} times, expected 1`);
     for (const k of b[0].mapped) setup.add(k);
   }
+  if (a["baseline-runs"] !== undefined) {
+    const bp = String(a["baseline-runs"]).split(",");
+    if (bp.length !== 3) throw new Error("--baseline-runs needs exactly three runs");
+    for (const p of bp) {
+      const bj = readJson(p);
+      if (!bj.perTest) throw new Error(`${p} has no perTest`);
+      const b = bj.perTest.filter((e) => e.phase === "test" && e.name === baselineName);
+      if (b.length !== 1) throw new Error(`${p}: baseline test "${baselineName}" found ${b.length} times, expected 1`);
+      for (const k of b[0].mapped) setup.add(k);
+    }
+  }
 }
 const stepIds = new Set(runs.flatMap((r) => Object.keys(r.j.steps)));
-const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
+const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
 
 for (const s of [...stepIds].sort()) {
   const sets = runs.map((r) => new Set(r.j.steps[s]?.mapped ?? []));

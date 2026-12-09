@@ -56,6 +56,19 @@ function functionNodes(path) {
       ts.forEachChild(n, visit);
     };
     visit(sf);
+    // U23a: class heads (for implicit constructors) and export-from declarations (for TypeScript re-export getters)
+    out.classes = []; out.reexports = [];
+    const lineOf = (pos) => sf.getLineAndCharacterOfPosition(pos).line + 1;
+    const visit2 = (n) => {
+      if (ts.isClassDeclaration(n) && n.name) {
+        const hasCtor = n.members.some((m) => ts.isConstructorDeclaration(m));
+        const first = n.members.length ? lineOf(n.members[0].getStart(sf)) : lineOf(n.getEnd());
+        out.classes.push({ name: n.name.getText(sf), startLine: lineOf(n.getStart(sf)), firstMemberLine: first, hasCtor });
+      }
+      if (ts.isExportDeclaration(n) && n.moduleSpecifier) out.reexports.push({ startLine: lineOf(n.getStart(sf)), endLine: lineOf(n.getEnd()) });
+      ts.forEachChild(n, visit2);
+    };
+    visit2(sf);
   } catch { out = null; }
   fnCache.set(path, out);
   return out;
@@ -66,7 +79,12 @@ function classify(path, line, v8Name) {
   if (!nodes) return "source-unreadable";
   const name = cleanV8Name(v8Name);
   const at = nodes.filter((n) => n.start <= line && line <= n.bodyStart);
-  if (!at.length) return "no-function-node-at-line";
+  if (!at.length) {
+    // Decision U23a: TypeScript-generated functions with no source function. Own statuses, never merged into exact.
+    if (v8Name === "get" && nodes.reexports.some((r) => r.startLine <= line && line <= r.endLine)) return "matched-reexport-getter";
+    if (nodes.classes.some((c) => c.name === name && !c.hasCtor && c.startLine <= line && line < c.firstMemberLine)) return "matched-implicit-constructor";
+    return "no-function-node-at-line";
+  }
   if (at.some((n) => n.name === name || (n.name === "constructor" && (name === "constructor" || name === n.className)))) return "exact";
   // Decision U23 (owner, 2026-12-10): TypeScript emits a wrapper named __decorate.<x> around arrow functions written inside a decorator.
   // Such a function matches by POSITION when a function-like node inside a decorator covers the mapped line. Reported as its own status.
@@ -182,12 +200,13 @@ for (const [s, v] of Object.entries(steps)) {
   };
 }
 
-// I3a: seeded sample of 30 mapped functions over the whole run; all must be "exact" or (U23) "matched-decorator-position" (30 of 30).
+// I3a: seeded sample of 30 mapped functions over the whole run; all must be "exact", (U23) "matched-decorator-position", or (U23a) "matched-reexport-getter" or "matched-implicit-constructor" (30 of 30).
 const allMapped = new Map();
 for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);
 const pool = sortCandidates([...allMapped.entries()].map(([k, m]) => ({ file: m.file, symbol: `${m.name}@${m.line}`, key: k, status: m.status })));
 const sample = partialShuffle(pool, 30, mulberry32(Number(a["i3-seed"])));
-const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, notExact: sample.filter((x) => x.status !== "exact" && x.status !== "matched-decorator-position") };
+const MATCHED = new Set(["exact", "matched-decorator-position", "matched-reexport-getter", "matched-implicit-constructor"]);
+const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, matchedReexportGetter: sample.filter((x) => x.status === "matched-reexport-getter").length, matchedImplicitConstructor: sample.filter((x) => x.status === "matched-implicit-constructor").length, notExact: sample.filter((x) => !MATCHED.has(x.status)) };
 i3a.pass30of30 = sample.length === 30 && i3a.notExact.length === 0;
 // whole-run status counts (reported, not a pass criterion)
 const statusCounts = {};
@@ -208,4 +227,4 @@ const result = {
   i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
 };
 writeNew(a.out, JSON.stringify(result, null, 2));
-console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, matchedDecoratorPosition: i3a.matchedDecoratorPosition, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
+console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, matchedDecoratorPosition: i3a.matchedDecoratorPosition, matchedReexportGetter: i3a.matchedReexportGetter, matchedImplicitConstructor: i3a.matchedImplicitConstructor, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
