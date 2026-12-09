@@ -13,7 +13,6 @@ as non-goals or known limits in `MVP_SPEC.md`; the rest are open questions.
 - Coverage or runtime data, and historical failures, as optional inputs (the report says both are not used).
 - Test granularity below the file (individual `it` or `test` blocks).
 - A route-based entrypoint helper, so journeys need not be written entirely by hand (the adoption risk in the spec).
-- A JSON Schema file for `graph.json` (`schemas/` holds the journey and report schemas).
 - Dependency-injection resolution (`di-resolution` is a reserved reason code, not emitted).
 
 ## Open questions

@@ -94,7 +94,7 @@ editor completion. Optional configuration lives in `.impactgraph/config.yml` (se
 - The tool analyzes the files on disk, so `--head` can only name the checked-out commit or the working tree.
 - Deleted and renamed symbols are not traced; changing an interface member is not propagated to implementations.
 - Test granularity is the test file; coverage is not provided.
-- `schemas/report.schema.json` describes `report.json` as the tool writes it (it follows the implementation, which differs
+- `schemas/report.schema.json` and `schemas/graph.schema.json` describe `report.json` and `graph.json` as the tool writes them (it follows the implementation, which differs
   from the sketch in `MVP_SPEC.md` section 8 in places listed in `M4_M5_SUMMARY.md`).
 - Cross-platform behavior has been run on Windows only so far; CI for Linux and macOS exists in `.github/workflows/ci.yml`
   but has not been run.

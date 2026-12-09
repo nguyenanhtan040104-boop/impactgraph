@@ -16,7 +16,7 @@ Format: newest first. No version has been released or published.
 - M7 CLI: `analyze`, `report`, `explain`, `--fail-on`, exit codes, `inputDigest` and `dependencyFingerprint`.
 - M8 reports: terminal summary per spec 1.1 and a single-file accessible HTML report.
 - M9 sample: `examples/shop`, a pull-request workflow and an end-to-end CLI workflow test.
-- `schemas/report.schema.json` for `report.json`, checked against real reports by `test/schema.test.ts`.
+- `schemas/report.schema.json` and `schemas/graph.schema.json`, checked against real output by `test/schema.test.ts` and `test/graph-schema.test.ts`.
 - M10 release preparation: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG and templates.
 
 Validation gates G1a, G1b and G2 are separate from this list and are the owner's decisions.
