@@ -138,9 +138,16 @@ for (const [step, q] of Object.entries(entry)) {
 }
 const byId = new Map(fns.map((f) => [f.id, f]));
 while (stack.length) { const f = stack.pop(); for (const c of f.callees) if (!closure.has(c)) { closure.add(c); stack.push(byId.get(c)); } }
-pools.unrelated = fns.filter((f) => !f.reached && !closure.has(f.id)).map(asCand);
+// Scope lock 7.2: files that contain an unmapped in-scope covered function written in src (I3b) are excluded from this pool; the list is recorded.
+const i3bFiles = new Set();
+for (const p of String(a.runs).split(",")) for (const f of readJson(p).i3b?.srcWrittenFiles ?? []) i3bFiles.add(f);
+const relFile = (f) => relative(scopeRoot, f.file ?? "").split("\\").join("/");
+const unrelatedAll = fns.filter((f) => !f.reached && !closure.has(f.id));
+pools.unrelated = unrelatedAll.filter((f) => !i3bFiles.has(f.file)).map(asCand);
+const i3bExcluded = { files: [...i3bFiles].sort(), candidatesRemoved: unrelatedAll.length - pools.unrelated.length };
 
 const summary = { note: "Mechanical pools only; the labeler documents chains and decides impact. Not impact labels.", tsconfig: a.tsconfig.split("\\").join("/"), programFilesInScope: new Set(fns.map((f) => f.file)).size, functionLikeInScope: fns.length, reachedFunctions: reachedFns.length, missingEntrypoints, pools: {} };
+summary.i3bExcludedFromUnrelated = i3bExcluded;
 for (const [name, list] of Object.entries(pools)) {
   const sorted = sortCandidates(list);
   const out = join(a["out-dir"], `pool-${name}.json`);

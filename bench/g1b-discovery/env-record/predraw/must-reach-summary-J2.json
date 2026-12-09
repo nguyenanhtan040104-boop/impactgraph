@@ -1,0 +1,73 @@
+{
+  "note": "Candidates are reachability evidence only; not impact labels.",
+  "exclusionRule": "boot entry plus baseline test delta (U24): Shop orders > availableCountries returns enabled countries",
+  "baselineFrom": "<downloads>/g1b-env/cov4/run-J1-r1.json,<downloads>/g1b-env/cov4/run-J1-r2.json,<downloads>/g1b-env/cov4/run-J1-r3.json",
+  "journey": "J2",
+  "runs": [
+    {
+      "path": "<downloads>/g1b-env/cov4/run-J2-r1.json",
+      "sha256": "ea3ee4fe0520de3ce93a6fdd24b09dc2308160edb427c87acd2fd1d0bf8b3b9e"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov4/run-J2-r2.json",
+      "sha256": "b51c469215136d6dfa0ccdec12d39b5f4fb7e79747e99f02614defb72fef38b9"
+    },
+    {
+      "path": "<downloads>/g1b-env/cov4/run-J2-r3.json",
+      "sha256": "6536376d8dd7d667060d21100172c59ec7f5c8bd1288c51b10b4b12f9b259c83"
+    }
+  ],
+  "setupBucketExcluded": 297,
+  "steps": {
+    "J2-S1": {
+      "unionSize": 236,
+      "intersectionSize": 236,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 153,
+      "candidateCount": 83,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov4\\mr-J2\\candidates-J2-S1.json",
+      "candidatesSha256": "fb92a0ac156df72ba4fd93eb2facfc123e41972f35ef26f242a65d29a1f7bbf6"
+    },
+    "J2-S2": {
+      "unionSize": 210,
+      "intersectionSize": 210,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 154,
+      "candidateCount": 56,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov4\\mr-J2\\candidates-J2-S2.json",
+      "candidatesSha256": "9f8b34303a19d4f64e5766b183133c1d69bc063e104049fd2aae623ad4d1ab5b"
+    },
+    "J2-S3": {
+      "unionSize": 211,
+      "intersectionSize": 210,
+      "unionMinusIntersection": 1,
+      "excludedBySetupBucket": 152,
+      "candidateCount": 58,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov4\\mr-J2\\candidates-J2-S3.json",
+      "candidatesSha256": "986549284b6c3e1b55a4d00279588a0b1538d81b1e53b1ee60ebd802301a8e39"
+    },
+    "J2-S4a": {
+      "unionSize": 163,
+      "intersectionSize": 163,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 124,
+      "candidateCount": 39,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov4\\mr-J2\\candidates-J2-S4a.json",
+      "candidatesSha256": "2c0299e9b42c1738feb9d8e3abce37837c3fe7d0165533b8acf07a3a51805650"
+    },
+    "J2-S4b": {
+      "unionSize": 226,
+      "intersectionSize": 226,
+      "unionMinusIntersection": 0,
+      "excludedBySetupBucket": 145,
+      "candidateCount": 81,
+      "atLeast3": true,
+      "candidatesFile": "<downloads>\\g1b-env\\cov4\\mr-J2\\candidates-J2-S4b.json",
+      "candidatesSha256": "8c950e8fc347d3251cbbd9a2af2d89481337bfba843b286e52f0762f1ad58f90"
+    }
+  }
+}

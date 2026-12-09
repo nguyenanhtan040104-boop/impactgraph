@@ -1,0 +1,78 @@
+{
+  "J1-S1": {
+    "candidateCount": 233,
+    "candidatesSha256": "63082843839d9c00b3ac766641bcd4ad590edab61143088288dc204af0136ca3"
+  },
+  "J1-S2a": {
+    "candidateCount": 145,
+    "candidatesSha256": "63247d9621addde5935a64618f09ee834c2502655e8a95a445c1e663cc89e2e7"
+  },
+  "J1-S2b": {
+    "candidateCount": 205,
+    "candidatesSha256": "b6e8679267c2b34cf2403e010c397a23868ca8411074005ddd6e5cbb737ba375"
+  },
+  "J1-S3": {
+    "candidateCount": 258,
+    "candidatesSha256": "8f65f0505c5e129b8064c1058d59bee992ea120f28efeca79049ec19952b5cd7"
+  },
+  "J1-S4": {
+    "candidateCount": 246,
+    "candidatesSha256": "ed3aaeb4d6524b2a2e9958262b8477427af5721cc1a3d138070795c70325fb96"
+  },
+  "J4-S2": {
+    "candidateCount": 170,
+    "candidatesSha256": "334dc7d366c98efde08f31f8367b06f2aa58c83c13a40ab2d1cad17bd3a0a40a"
+  },
+  "J4-S3": {
+    "candidateCount": 215,
+    "candidatesSha256": "81012e2c41fa2a22f020e10ea92d4038d3ec45597169fd44c242371cfb896326"
+  },
+  "J2-S1": {
+    "candidateCount": 83,
+    "candidatesSha256": "fb92a0ac156df72ba4fd93eb2facfc123e41972f35ef26f242a65d29a1f7bbf6"
+  },
+  "J2-S2": {
+    "candidateCount": 56,
+    "candidatesSha256": "9f8b34303a19d4f64e5766b183133c1d69bc063e104049fd2aae623ad4d1ab5b"
+  },
+  "J2-S3": {
+    "candidateCount": 58,
+    "candidatesSha256": "986549284b6c3e1b55a4d00279588a0b1538d81b1e53b1ee60ebd802301a8e39"
+  },
+  "J2-S4a": {
+    "candidateCount": 39,
+    "candidatesSha256": "2c0299e9b42c1738feb9d8e3abce37837c3fe7d0165533b8acf07a3a51805650"
+  },
+  "J2-S4b": {
+    "candidateCount": 81,
+    "candidatesSha256": "8c950e8fc347d3251cbbd9a2af2d89481337bfba843b286e52f0762f1ad58f90"
+  },
+  "J3-S1": {
+    "candidateCount": 476,
+    "candidatesSha256": "29255781273694b3739718baabc9a49b8292aec94cbf280602f9923a53cab4c4"
+  },
+  "J3-S2": {
+    "candidateCount": 232,
+    "candidatesSha256": "368d75ec2ded56ef72b1d760534432e5a5793d103ed392830a4b7ee4708f05db"
+  },
+  "J3-S3": {
+    "candidateCount": 235,
+    "candidatesSha256": "2bb12a3e09ebb39231d1ebead93aaeeb76e7d5b85b65dca58c9a735e8606114a"
+  },
+  "J3-S4": {
+    "candidateCount": 595,
+    "candidatesSha256": "ed83f54155f765b6cb2e58c5e074f6d5b8d97ad496f1a539e625b734cb60ca19"
+  },
+  "J3-S5": {
+    "candidateCount": 174,
+    "candidatesSha256": "1629804064c2c938e5c09a88144f1c1b989172dd6d6c4ee26378c54ef26fbad1"
+  },
+  "J4-S1": {
+    "candidateCount": 206,
+    "candidatesSha256": "ad9299213015231d433f358a5d192ca7f31e229c766bc7eda86aed4ad61fe069"
+  },
+  "J4-S4": {
+    "candidateCount": 187,
+    "candidatesSha256": "16924a69fae285802cdd75fb32fb05f63ca95dabf86dd9c5425efc339ca0860e"
+  }
+}

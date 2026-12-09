@@ -224,7 +224,7 @@ const result = {
   steps: stepOut,
   i3a, mappedStatusCounts: statusCounts,
   ...(a["per-test"] ? { perTest } : {}),
-  i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
+  i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, srcWrittenFiles: [...new Set([...unmappedAll.values()].filter((u) => u.cause === "src-written-candidate").map((u) => u.file))].sort(), needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
 };
 writeNew(a.out, JSON.stringify(result, null, 2));
 console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, matchedDecoratorPosition: i3a.matchedDecoratorPosition, matchedReexportGetter: i3a.matchedReexportGetter, matchedImplicitConstructor: i3a.matchedImplicitConstructor, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));
