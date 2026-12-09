@@ -412,6 +412,35 @@ No person is named in this document. Names, qualification statements and attesta
 
 **What closes U3a.** The three role records filled by the owner with named people, each attestation recorded, the conflict matrix checked against the actual names (including that labeler and second reviewer are two people), and U3b and U3c answered. If no qualified person can be found, S3 applies.
 
+### 8.4 Exploratory mode (owner decision 2026-12-09): owner labels, results are NOT gate evidence
+
+The owner chose not to recruit an independent labeler and second reviewer for now, and to run an **exploratory** G1b in which the owner labels. This does not change the gate protocol above; it adds a separate, clearly marked mode.
+
+**What exploratory mode is.** A learning run of the same pipeline (journeys R3, coverage, pools, draw, labels, official analyzer) whose results are labeled `EXPLORATORY` everywhere: file names, report titles and every table.
+
+**What exploratory mode cannot be used for.**
+- Deciding G1b-1 to G1b-6 or G1b-D, or saying G1b passed or failed.
+- Ratifying thresholds, or changing them.
+- Any statement that ImpactGraph's impact accuracy is validated, or any GO, CONDITIONAL GO or NO-GO.
+- Starting M4 or later gates that depend on G1b.
+Reason: the labels are not independent (the owner is also the journey owner and has an interest in the outcome), and there is no second reviewer, so there is no agreement check (S10 cannot be evaluated).
+
+**Rules that still apply in exploratory mode.**
+1. The official analyzer pipeline only, after M4 and M5 exist, and only after the owner authorizes the environment step (S11, U12). No bench-only driver.
+2. No threshold, scope, tsconfig, formula or must-reach rule changes (S6). Exploratory results never justify changing the gate protocol.
+3. Labels are written and frozen (hashed) before the analyzer runs, in the same order as 8.2 steps 1 to 6, except that the labeler is the owner and steps 4 and 5 (second reviewer, agreement check) are recorded as "absent".
+4. The labeler writes `impact_basis` and `chain` as in 7.4 and does not use coverage to set `impact`. U3b (blind first pass) applies: the owner labels without the `reachable` column first.
+5. Everything is reported as measured, findings separate from results, with every false positive and false negative and its cause class.
+
+**Contamination, stated now.** Once the owner has labeled the exploratory changes and seen ImpactGraph output for Vendure:
+- The owner's attestation in `JOURNEY_OWNER_ANSWERS.md` section 2 ("I have not seen any ImpactGraph output for Vendure") no longer holds, and the journey owner confirmation can no longer count as independent for a later gate run. A gate run would need a new journey owner (or the owner declares the contamination and the owner decides what it means for the gate).
+- The exploratory changes, pools, draws and seeds are burned for the gate. A gate run needs **new seeds** and a new draw (not 20261210 and 20261211 if they were used in exploratory mode, U21), registered before drawing.
+- Anyone who sees exploratory output is excluded from labeler and second reviewer for the gate, as for any ImpactGraph output.
+
+**Seeds.** Exploratory mode uses its own seeds, chosen by the owner and registered before drawing (U21). The gate seeds 20261210 and 20261211 are reserved for the gate and are not used in exploratory mode, so the gate draw stays unexposed.
+
+**Gate path stays open.** The gate still needs an independent labeler and a second reviewer (U3a, S3). Exploratory mode is not a substitute and is not a step toward satisfying S3.
+
 ## 9. Dynamic dispatch: how it is evaluated
 
 ### 9.1 The rule, written before measuring
@@ -512,6 +541,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | S9 | The analyzer needs a code change to run on Vendure | Stop. Report as a finding. A fix is a separate owner-approved revision like P-A and never changes the G1b scope. |
 | S10 | More than 2 disagreements (unsure counts) in the 20-pair sample | Stop labeling; the owner reviews. No silent label edits. |
 | S11 | M4 or M5 not complete, or no explicit owner authorization to run | The analyzer is not run on Vendure. No bench-only driver substitutes for the official pipeline (U12). |
+| S13 | Results of an exploratory run (8.4) are used as gate evidence, to ratify thresholds, or to claim G1b passed or failed | Not allowed. The statement is withdrawn and recorded. |
 | S12 | M-a fails any of I1 to I4 and no owner-approved journey-level amendment (6.3) exists | Stop before measurement. |
 
 ## 13. Owner decisions applied (revision 2) and what remains open
@@ -546,6 +576,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | U3a | Journey owner: the owner, attested 2026-12-09; qualification (local, non-production Vendure use) accepted by the owner. Independent labeler and second reviewer: **nobody identified**; they must be two other people with no exposure to analyzer output; S3 applies if none is found. Also U3b (does the labeler see the `reachable` column; I recommend a blind first pass). The owner part of U3c is answered by the owner taking the journey owner role (no ground-truth labeling role). Closes only when the labeler and second reviewer records are filled and attested and the conflict matrix is checked against the names. |
 | U14a | Journey owner answers accepted 2026-12-09 and step list R3 adopted (19 steps), with the caveats in section 4. **Still open:** C1, the check with the compiler that every entrypoint is in the Program (needs the environment step, not authorized); and, optionally, an independent check of the journey owner's qualification. |
 | U15a | Numeric cap on the unmapped share `u`, if any, per step and file group: set by the owner only after the dry run has produced `u` and the cause breakdown, and registered in DECISIONS.md before the must-reach draw. Also confirm that I3b strictness ("any unmapped function written in `src` without a tool-side explanation fails the step") is intended, and the objective test for "tool-generated" (no function-like node in the source at any line of that file). |
+| U21 | Seeds for exploratory mode (8.4). The owner chooses them and registers them before drawing; they must differ from 20261210 and 20261211, which stay reserved for the gate. |
 | U17 | Bun version to record, and who runs the environment step on the owner's machine once they authorize it. |
 | U18 | Who performs the license review (U10) before any distribution, and what "distribution" covers (public push of this repository, sharing with reviewers). |
 | U19 | The condition for starting the work: M4 and M5 completion date or status and the explicit owner authorization (S11). |
