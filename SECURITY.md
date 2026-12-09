@@ -12,9 +12,10 @@ dependency vulnerabilities in `typescript` or `yaml`.
 
 ## Reporting
 
-Please report privately and do not open a public issue with exploit details. **Contact: to be set by the project owner
-before release** (this file deliberately contains no address until one exists). Include the version, your operating system,
-the command you ran, and the smallest input that shows the problem.
+Please report privately and do not open a public issue with exploit details. Use the private vulnerability reporting of the
+hosting repository (on GitHub: the Security tab, then "Report a vulnerability"). **The project owner must enable that feature
+when the repository is published; until then there is no reporting channel and this file lists no address.** Include the
+version, your operating system, the command you ran, and the smallest input that shows the problem.
 
 ## Supported versions
 
