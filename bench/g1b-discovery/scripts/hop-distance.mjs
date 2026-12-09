@@ -1,5 +1,5 @@
 // Hop-distance REPORT (scope lock 6.4: reported separately, plays no part in selection or pass/fail). NOT RUN.
-// METHOD IS A PROPOSAL (U22, not adopted by the owner): shortest path length, in resolved direct calls, from a step entrypoint to the
+// METHOD ACCEPTED BY THE OWNER 2026-12-10 (U22): shortest path length, in resolved direct calls, from a step entrypoint to the
 // function that contains the selected must-reach symbol, over the call edges that pools.mjs wrote to call-edges.json (calls the TypeScript
 // checker resolved to an in-scope function-like declaration; dispatch through interfaces, abstract members, any-typed receivers and
 // strategy or event-bus subscription is NOT crossed). null therefore means "no path over resolved direct calls", not "unreachable".
@@ -32,5 +32,5 @@ for (const p of String(a.selected).split(",")) {
     rows.push({ step, file: s.file, symbol: s.symbol, found: !!hit, hopsFromEntrypoint: hit && dist.has(hit.id) ? dist.get(hit.id) : null, unresolvedCallsInCallerChainNote: "calls through interfaces or dispatch are not crossed" });
   }
 }
-writeNew(a.out, JSON.stringify({ note: "Reported separately; not used for selection or pass/fail (U6). Method is the U22 proposal.", rows }, null, 2));
+writeNew(a.out, JSON.stringify({ note: "Reported separately; not used for selection or pass/fail (U6). Method accepted by the owner as U22.", rows }, null, 2));
 console.log(JSON.stringify({ rows: rows.length, withPath: rows.filter((r) => r.hopsFromEntrypoint !== null).length }));
