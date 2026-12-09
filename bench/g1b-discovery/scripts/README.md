@@ -1,6 +1,6 @@
 # G1b preparation scripts (Vendure), DRAFT
 
-Status: written 2026-12-10, **not run, not tested**. Only `node --check` (syntax) was executed. They support the DRAFT scope lock `../G1B_SCOPE_LOCK_vendure.md`; the lock is not approved, thresholds are not ratified, and running anything on Vendure still needs the owner's explicit authorization of the environment step (S11, U12, M4 and M5).
+Status: written 2026-12-10 and extended the same day, **not run, not tested**. Only `node --check` (syntax) was executed. They support the DRAFT scope lock `../G1B_SCOPE_LOCK_vendure.md`; the lock is not approved, thresholds are not ratified, and running anything on Vendure still needs the owner's explicit authorization of the environment step (S11, U12, M4 and M5).
 
 Rules they follow: no ImpactGraph import (scope lock 6.5); they read the pinned Vendure checkout and never change it; they write new files only and refuse to overwrite; they produce reachability evidence and mechanical pools, never `impact` labels (7.4).
 
@@ -12,6 +12,12 @@ Rules they follow: no ImpactGraph import (scope lock 6.5); they read the pinned 
 | `coverage-to-functions.mjs` | Coverage files to per-step executed, source-mapped functions; the setup bucket; the unmapped share `u` per step and file group; I3a (30-function seeded sample, must all be `exact`) and I3b (causes of unmapped in-scope functions). | 6.3, 6.6 |
 | `must-reach.mjs` | Candidates per step from three runs: in the step delta in all three runs, not in the setup bucket of any run. No distance filter (U6). Does not draw. | 6.3, 6.4 |
 | `pools.mjs` | Mechanical pools: leaf, middle, implementation, types, cosmetic, unrelated, using its own simple call resolution through the TypeScript checker. Reports entrypoints not found in the Program. | 7.2 |
+| `check-c1.mjs` | C1, S4 and S5 record: every entrypoint present in the Program, no e2e/spec/dist files in it, unresolved imports (would be `any`), with a separate count for `@vendure/common`. A record, not a verdict. | C1, S4, S5 |
+| `hop-distance.mjs` | Hop-distance report over the resolved direct-call edges written by `pools.mjs` (`call-edges.json`). **Method is the U22 proposal, not adopted.** Reported separately, never used for selection. | 6.4 |
+| `baseline-b.mjs` | Baseline B reports from the static import graph of the same Program (type-only imports included, dynamic import and require not followed). | 10.3 |
+| `labels.mjs` | `blind`: stable change ids and a label sheet without any coverage column (U3b). `validate`: completeness and allowed values. `join`: adds the mechanical `reachable` column and checks that impacted-and-not-executed has a chain. Never fills `impact`, `impact_basis`, `chain` or `confidence`. | 7.4, 8.2 |
+| `m-a-checks.mjs` | Comparisons for I1, I2 and I4 from `--per-test` outputs; expected keys are chosen before running. | 6.3 |
+| `evaluate-g1b.mjs` | G1b-1 to G1b-6 and G1b-D with the formulas, denominators and evaluability rules of lock section 10; exploratory mode prints values only. Requires the frozen-labels hash. | 10, 8.4 |
 
 ## Known limits, stated up front
 
@@ -20,13 +26,13 @@ Rules they follow: no ImpactGraph import (scope lock 6.5); they read the pinned 
 - **Function matching** in `coverage-to-functions.mjs` uses the mapped line and the function name; V8 names for some constructs (decorated members, class fields) may not match, and those show as `name-mismatch` or `no-function-node-at-line`, which is what I3a is meant to expose.
 - `typescript` is imported from this repository's dependencies (the compiler API version ImpactGraph uses), but this is the compiler, not ImpactGraph.
 
-## Not written yet
+## Not written
 
-- **Hop-distance report** (scope lock 6.4: reported separately, shortest static call distance from the entrypoint, computed independently of ImpactGraph). Needs a decision on method first (U22).
-- **The `reachable` column joiner and label CSV generator** (7.4): needs the drawn change list and the labeling format.
-- **A C1 checker** for the Program membership of every entrypoint: `pools.mjs` already reports entrypoints it cannot find, but a standalone check is not written.
-- **The G1b metric evaluation script** (G1b-1 to G1b-6, G1b-D): depends on analyzer output, so it waits for M4 and M5 and the freeze of the labels.
-- **The M-a check driver** for I1, I2 and I4 (comparisons of deltas between tests and across three runs): the data is produced by the scripts above; the comparison script is not written.
+- **The adapter** from the official analyzer output to `pair-report.json` and `must-reach-report.json` (formats are defined in the header of `evaluate-g1b.mjs`). The analyzer interface for it (M4 and M5) does not exist yet and I will not guess it.
+- **The reviewer annotation step** (`dispatchDependent`, `staticChainVerified`) is a manual task of the second reviewer, not a script.
+- **A script that applies recipes to a scratch copy** (scope lock 7.3): not needed unless the owner decides the analyzer must read edited files rather than a changed-symbol list.
+
+All of the scripts above are unrun and untested beyond `node --check`. The dry run (not authorized) is the first time any of them would meet real data.
 
 ## Order of use once authorized (nothing here is authorized)
 

@@ -99,7 +99,7 @@ const heritageInScope = (cls) => {
   }
   return false;
 };
-const asCand = (f) => ({ file: f.file, symbol: `${f.symbol}@${f.start}`, kind: f.cls ? "method" : "function", reached: f.reached, calleeCount: f.callees.size, unresolvedCallCount: f.unresolved });
+const asCand = (f) => ({ file: f.file, symbol: `${f.symbol}@${f.start}`, bodyStart: f.bodyStart, kind: f.cls ? "method" : "function", reached: f.reached, calleeCount: f.callees.size, unresolvedCallCount: f.unresolved });
 const reachedFns = fns.filter((f) => f.reached);
 const pools = {
   leaf: reachedFns.filter((f) => f.callees.size === 0).map(asCand),
@@ -147,5 +147,6 @@ for (const [name, list] of Object.entries(pools)) {
   writeNew(out, JSON.stringify(sorted, null, 2));
   summary.pools[name] = { size: sorted.length, file: out, sha256: sha256(JSON.stringify(sorted)) };
 }
+writeNew(join(a["out-dir"], "call-edges.json"), JSON.stringify({ note: "Resolved direct calls only (see header of pools.mjs). Used by hop-distance.mjs.", entrypoints: Object.fromEntries(Object.entries(entry).map(([s, q]) => [s, (byQName.get(q) ?? []).map((h) => h.id)])), functions: fns.map((f) => ({ id: f.id, file: f.file, symbol: f.symbol, name: f.name, start: f.start, bodyStart: f.bodyStart, callees: [...f.callees], unresolvedCallCount: f.unresolved })) }, null, 2));
 writeNew(join(a["out-dir"], "pools-summary.json"), JSON.stringify(summary, null, 2));
 console.log(JSON.stringify({ functionLikeInScope: fns.length, missingEntrypoints: missingEntrypoints.length, pools: Object.fromEntries(Object.entries(summary.pools).map(([k, v]) => [k, v.size])) }));

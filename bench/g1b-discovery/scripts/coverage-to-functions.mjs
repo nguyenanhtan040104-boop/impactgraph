@@ -148,6 +148,7 @@ function processEntry(row) {
 const steps = {}; // step -> {mapped:Map, unmapped:Map}
 const gap = new Map();
 const unmappedAll = new Map();
+const perTest = []; // only kept with --per-test (inputs of m-a-checks.mjs)
 let entries = 0, wrapperTotal = 0;
 const addTo = (m, e) => { for (const [k, v] of e.mapped) m.mapped.set(k, v); for (const u of e.unmapped) m.unmapped.set(`${u.file}:${u.name}:${u.cause}`, u); };
 for (const row of metaRows) {
@@ -155,6 +156,7 @@ for (const row of metaRows) {
   const e = processEntry(row);
   wrapperTotal += e.wrappers;
   for (const u of e.unmapped) unmappedAll.set(`${u.file}:${u.name}:${u.cause}`, u);
+  if (a["per-test"]) perTest.push({ seq: row.seq, phase: row.phase, name: row.name, mapped: [...e.mapped.keys()].sort() });
   if (row.phase === "gap") { for (const [k, v] of e.mapped) gap.set(k, v); continue; }
   for (const s of stepsOfTest(row.name)) { steps[s] ??= { mapped: new Map(), unmapped: new Map() }; addTo(steps[s], e); }
 }
@@ -196,6 +198,7 @@ const result = {
   setupBucket: { mappedCount: gap.size, mapped: [...gap.keys()].sort() },
   steps: stepOut,
   i3a, mappedStatusCounts: statusCounts,
+  ...(a["per-test"] ? { perTest } : {}),
   i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
 };
 writeNew(a.out, JSON.stringify(result, null, 2));
