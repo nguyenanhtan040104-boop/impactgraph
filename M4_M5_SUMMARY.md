@@ -75,3 +75,6 @@ Test run: 191 of 191 pass.
 1. **The "nine-step workflow of the original brief" is not recorded anywhere in the repository** (MVP_SPEC says only that it is the definition of done). The test above covers the steps the CLI offers and says so in its comment; it must not be read as that list. The owner needs to supply or confirm the nine steps.
 2. The workflow cannot run as-is: impactgraph is not published, so it installs from `vars.IMPACTGRAPH_SOURCE`, a placeholder the owner must set. It is also not active inside this repository (GitHub reads only the root `.github/workflows`). It has never run on GitHub.
 3. AC-19 (Windows, macOS, Linux) needs the existing root `ci.yml` to run on GitHub; it has not run on Linux or macOS. No cross-platform claim.
+
+## M9 follow-up
+Owner decision (DECISIONS row ae): the CLI steps in `test/workflow.test.ts` are the definition-of-done test, in place of the unrecorded nine steps of the original brief. Still open: the workflow has never run on GitHub, `IMPACTGRAPH_SOURCE` must be set, and Linux and macOS CI has not run.
