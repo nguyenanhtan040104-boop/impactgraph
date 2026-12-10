@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { AnalysisError } from "../errors.js";
 import { canonicalJson, STRENGTH, type Graph, type Level } from "../graph/model.js";
-import { toPosix } from "../util/text.js";
+import { relativeToRoot } from "../util/paths.js";
 import { analyzeFull, type ImpactReport } from "./impact.js";
 import { renderHtml } from "./render.js";
 
@@ -21,7 +21,7 @@ export interface AnalyzeOutcome { report: ImpactReport; graph: Graph; outDir: st
 /** Run the pipeline and write `graph.json`, `report.json` and `report.html` (POSIX, repo-relative, no timestamps). */
 export function runAnalyze(root: string, cmd: AnalyzeCommand): AnalyzeOutcome {
   const outDir = resolve(cmd.cwd, cmd.out ?? join(root, DEFAULT_OUT));
-  const rel = toPosix(relative(root, outDir));
+  const rel = relativeToRoot(root, outDir);
   const exclude = rel === "" || rel.startsWith("..") || isAbsolute(rel) ? [] : [rel];
   const { report, graph } = analyzeFull({ cwd: root, baseRef: cmd.baseRef, ...(cmd.head !== undefined ? { head: cmd.head } : {}), exclude });
   mkdirSync(outDir, { recursive: true });

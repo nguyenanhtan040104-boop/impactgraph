@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { TestRepo } from "./helpers/repo.js";
+import { shortPath } from "./helpers/shortpath.js";
 import type { Graph } from "../src/index.js";
 
 const SHOP = fileURLToPath(new URL("../../fixtures/shop", import.meta.url));
@@ -75,6 +76,16 @@ test("a custom --out inside the repository is excluded from the snapshot too", (
   const { r, base } = shop(t);
   assert.equal(cli(r.dir, "analyze", "--base", base, "--out", "build/impact").status, 0);
   assert.equal(cli(r.dir, "analyze", "--base", base, "--out", "build/impact").status, 0);
+  const snap = (JSON.parse(readFileSync(join(r.dir, "build/impact/report.json"), "utf8")) as { snapshot: { kind: string } }).snapshot;
+  assert.equal(snap.kind, "commit");
+});
+
+test("a custom --out inside the repository is excluded when the working directory is given by its Windows 8.3 short name", (t) => {
+  const { r, base } = shop(t);
+  const short = shortPath(r.dir);
+  if (short === null) return t.skip("no 8.3 short names on this system");
+  assert.equal(cli(short, "analyze", "--base", base, "--out", "build/impact").status, 0);
+  assert.equal(cli(short, "analyze", "--base", base, "--out", "build/impact").status, 0);
   const snap = (JSON.parse(readFileSync(join(r.dir, "build/impact/report.json"), "utf8")) as { snapshot: { kind: string } }).snapshot;
   assert.equal(snap.kind, "commit");
 });

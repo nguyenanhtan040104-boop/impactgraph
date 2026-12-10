@@ -1,7 +1,7 @@
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { loadProject } from "../ts/program.js";
 import { buildIndex, type ProjectIndex } from "../ts/symbols.js";
-import { toPosix } from "../util/text.js";
+import { relativeToRoot } from "../util/paths.js";
 import type { JourneySpec } from "../graph/journeys.js";
 import { loadConfig, type Config } from "./config.js";
 import {
@@ -37,7 +37,7 @@ export interface ValidateResult { ok: boolean; lines: string[]; errors: JourneyE
 /** `journey validate`: structure checks, then entrypoint resolution against the current working tree. */
 export function validateJourneys(root: string, fileArgs: string[], cwd: string = root): ValidateResult {
   const config = loadConfig(root);
-  const files = fileArgs.length === 0 ? undefined : fileArgs.map((f) => toPosix(relative(root, isAbsolute(f) ? f : resolve(cwd, f))));
+  const files = fileArgs.length === 0 ? undefined : fileArgs.map((f) => relativeToRoot(root, isAbsolute(f) ? f : resolve(cwd, f)));
   const project = loadProject({ root, tsconfig: config.tsconfig, testPatterns: config.testPatterns });
   const index = buildIndex(project);
   const r = loadJourneys(root, index, files);
