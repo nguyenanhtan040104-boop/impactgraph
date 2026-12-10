@@ -90,6 +90,21 @@ test("a custom --out inside the repository is excluded when the working director
   assert.equal(snap.kind, "commit");
 });
 
+test("the report does not depend on whether the working directory is spelled with its Windows 8.3 short name", (t) => {
+  const { r, base } = shop(t);
+  const short = shortPath(r.dir);
+  if (short === null) return t.skip("no 8.3 short names on this system");
+  edit(r, "src/payment/payment-service.ts", CHARGE_EDIT[0].replace(/\n/g, ""), CHARGE_EDIT[1]);
+  const load = (out: string) => JSON.parse(readFileSync(join(r.dir, out, "report.json"), "utf8")) as { journeyImpacts: unknown; summary: unknown; changes: unknown };
+  assert.equal(cli(r.dir, "analyze", "--base", base, "--out", "out-long").status, 0);
+  assert.equal(cli(short, "analyze", "--base", base, "--out", "out-short").status, 0);
+  const a = load("out-long");
+  const b = load("out-short");
+  assert.deepEqual(a.journeyImpacts, b.journeyImpacts);
+  assert.deepEqual(a.summary, b.summary);
+  assert.deepEqual(a.changes, b.changes);
+});
+
 test("AC-12: a CRLF checkout of the same content gives the same report.json apart from content-dependent digests", (t) => {
   const lf = shop(t, false);
   const crlf = shop(t, true);
