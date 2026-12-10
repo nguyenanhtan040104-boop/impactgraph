@@ -19,7 +19,7 @@ We want this project to be a place where people can work on hard technical probl
 
 Maintainers may edit or remove comments, issues and contributions that break these rules, and may restrict participation
 after a warning, or immediately for serious cases. To report a problem, contact the maintainers through the private
-reporting channel described in `SECURITY.md` under "Reporting" (the project owner must enable it when the repository is published). Reports are handled privately, and
+reporting channel described in `SECURITY.md` under "Reporting" (enabled on the public repository, checked 2026-12-10). Reports are handled privately, and
 the reporter is not required to confront anyone.
 
 This code applies in the repository, its issues and pull requests, and any space where someone represents the project.
