@@ -29,12 +29,12 @@ temporary directories. A change that passes only against mocks is not complete.
 | `fixtures/`, `examples/shop/` | projects used by the tests; `examples/shop` is the sample application |
 | `test/` | tests; `test/helpers/` builds repositories and projects |
 | `bench/` | validation tooling for the gates; not part of the product |
-| `MVP_SPEC.md` | the behavior contract, with acceptance criteria AC-01 to AC-30 |
+| `docs/MVP_SPEC.md` | the behavior contract, with acceptance criteria AC-01 to AC-30 |
 
 ## Rules
 
-1. **Behavior follows `MVP_SPEC.md`.** If you want different behavior, change the spec in the same pull request and say why.
-   Anything not in the spec is out of scope; put ideas in `ROADMAP.md`.
+1. **Behavior follows `docs/MVP_SPEC.md`.** If you want different behavior, change the spec in the same pull request and say why.
+   Anything not in the spec is out of scope; put ideas in `docs/ROADMAP.md`.
 2. **Never raise a level on a hunch.** Hop levels come from the table in spec section 4.1 only. No name-similarity guesses,
    no scores, no learned weights. A new edge type or reason code needs a spec change and a test for the positive and the
    negative case.
@@ -44,9 +44,9 @@ temporary directories. A change that passes only against mocks is not complete.
 5. **No dependency without a license check.** Apache-2.0 is the project license; add the dependency's license to `NOTICE`
    if required, and prefer none.
 6. **Validation gates.** Thresholds, sampling seeds and labels for G1a, G1b and G2 are fixed before measurement and are
-   changed only as `IMPLEMENTATION_PLAN.md` section 5 allows. Do not tune the analyzer against gate data. The person who
+   changed only as `docs/IMPLEMENTATION_PLAN.md` section 5 allows. Do not tune the analyzer against gate data. The person who
    writes the analyzer must not be the only labeler or reviewer of a gate sample.
-7. **Decisions are logged.** A choice that changes a threshold, a policy or a scope goes into `DECISIONS.md`.
+7. **Decisions are logged.** A choice that changes a threshold, a policy or a scope goes into `docs/DECISIONS.md`.
 
 ## Pull requests
 

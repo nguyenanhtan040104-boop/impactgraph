@@ -1,12 +1,12 @@
 ---
 name: Bug report
-about: The tool printed something wrong, crashed, or disagreed with MVP_SPEC.md
+about: The tool printed something wrong, crashed, or disagreed with docs/MVP_SPEC.md
 labels: bug
 ---
 
 **What happened**
 
-**What you expected** (quote the line of `MVP_SPEC.md` if there is one)
+**What you expected** (quote the line of `docs/MVP_SPEC.md` if there is one)
 
 **Command and version**
 

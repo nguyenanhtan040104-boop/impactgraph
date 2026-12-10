@@ -3,7 +3,7 @@
 Given a TypeScript repository, journeys you declare by hand, and a Git base, ImpactGraph reports which journey steps a
 change may affect, how strong the evidence is, the chain of edges behind each claim, and which tests relate to the change.
 
-**Status: pre-release, not published.** The validation gates in `IMPLEMENTATION_PLAN.md` (G1a analysis accuracy, G1b ground
+**Status: pre-release, not published.** The validation gates in `docs/IMPLEMENTATION_PLAN.md` (G1a analysis accuracy, G1b ground
 truth and product value, G2 developer usefulness) are decisions for the project owner. None of them is declared passed,
 failed or locked in this repository, so do not read this tool as validated. Results describe the repositories and changes
 tested, not code in general.
@@ -17,7 +17,7 @@ tested, not code in general.
 - No coverage, no history, no risk score, no AI. Dynamic code (any-typed calls, computed member calls, `eval`, framework
   routing, decorators, object-literal implementations) is recorded as unresolved or not seen, never guessed.
 
-The full rules are in `MVP_SPEC.md`.
+The full rules are in `docs/MVP_SPEC.md`.
 
 ## See it in 30 seconds
 
@@ -132,14 +132,19 @@ available). ImpactGraph is not published, so the workflow installs it from a sou
 - Deleted and renamed symbols are not traced; changing an interface member is not propagated to implementations.
 - Test granularity is the test file; coverage is not provided.
 - `schemas/report.schema.json` and `schemas/graph.schema.json` describe `report.json` and `graph.json` as the tool writes them (it follows the implementation, which differs
-  from the sketch in `MVP_SPEC.md` section 8 in places listed in `M4_M5_SUMMARY.md`).
+  from the sketch in `docs/MVP_SPEC.md` section 8 in places listed in `docs/M4_M5_SUMMARY.md`).
 - Cross-platform: the test suite passed on ubuntu-latest, macos-latest and windows-latest in one GitHub Actions run (CI #3, commit 8b73188, Node 22, workflow
   `.github/workflows/ci.yml`). One run, one Node version; this is not a claim about other versions or about analysis accuracy.
 
 ## Documents
 
-`MVP_SPEC.md` (behavior), `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md` (milestones and gates), `DECISIONS.md` (decision
-log), `ROADMAP.md` (not in the MVP), `CHANGELOG.md`, `CONTRIBUTING.md`.
+Start with [`docs/MVP_SPEC.md`](docs/MVP_SPEC.md) (behavior contract) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md): milestones and validation gates
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): decision log
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): what is not in the MVP
+- [`docs/DISCOVERY.md`](docs/DISCOVERY.md), [`docs/COMPETITOR_ANALYSIS.md`](docs/COMPETITOR_ANALYSIS.md), [`docs/G1_VALIDATION.md`](docs/G1_VALIDATION.md): background and validation design
+- [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)
 
 ## License
 

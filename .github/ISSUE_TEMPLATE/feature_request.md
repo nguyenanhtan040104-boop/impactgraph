@@ -10,4 +10,4 @@ labels: roadmap
 
 **Why the current output is not enough**
 
-Additions need the owner's approval and may be placed in `ROADMAP.md` rather than built.
+Additions need the owner's approval and may be placed in `docs/ROADMAP.md` rather than built.

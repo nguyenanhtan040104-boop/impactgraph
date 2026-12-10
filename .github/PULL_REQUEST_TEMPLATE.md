@@ -1,7 +1,7 @@
 ## What changed and why
 
 ## Spec
-- [ ] Behavior follows `MVP_SPEC.md`, or this pull request changes the spec and explains why
+- [ ] Behavior follows `docs/MVP_SPEC.md`, or this pull request changes the spec and explains why
 - [ ] Any new level, reason code or edge type has a positive and a negative test
 
 ## Verified
@@ -13,4 +13,4 @@
 
 ## Gates
 - [ ] I did not tune the analyzer against gate data, labels or seeds
-- [ ] A threshold, policy or scope change is logged in `DECISIONS.md`
+- [ ] A threshold, policy or scope change is logged in `docs/DECISIONS.md`
