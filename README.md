@@ -96,8 +96,8 @@ editor completion. Optional configuration lives in `.impactgraph/config.yml` (se
 - Test granularity is the test file; coverage is not provided.
 - `schemas/report.schema.json` and `schemas/graph.schema.json` describe `report.json` and `graph.json` as the tool writes them (it follows the implementation, which differs
   from the sketch in `MVP_SPEC.md` section 8 in places listed in `M4_M5_SUMMARY.md`).
-- Cross-platform behavior has been run on Windows only so far; CI for Linux and macOS exists in `.github/workflows/ci.yml`
-  but has not been run.
+- Cross-platform: the test suite passed on ubuntu-latest, macos-latest and windows-latest in one GitHub Actions run (CI #3, commit 8b73188, Node 22, workflow
+  `.github/workflows/ci.yml`). One run, one Node version; this is not a claim about other versions or about analysis accuracy.
 
 ## Documents
 
