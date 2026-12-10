@@ -19,6 +19,37 @@ tested, not code in general.
 
 The full rules are in `MVP_SPEC.md`.
 
+## See it in 30 seconds
+
+```
+git clone <repository-url> impactgraph && cd impactgraph
+npm ci && npm run build
+npm run demo
+```
+
+`npm run demo` copies `examples/shop` into a temporary git repository, changes the rounding helper
+`roundCurrency` on a branch and analyzes that branch. Nothing in your clone is modified. The report, shortened:
+
+```
+Changed: src/util/money.ts#roundCurrency
+Steps: 1 confirmed, 0 strongly_supported, 0 potential, 0 unknown, 4 no-evidence.
+
+  checkout / calculate_total   CONFIRMED   journey criticality: high
+      roundCurrency <- PricingService.calculate   call at src/pricing/pricing-service.ts:13 [confirmed, resolved-single-declaration]
+      PricingService.calculate <- checkout/calculate_total   entrypoint at .impactgraph/journeys/checkout.yml:9
+  checkout / add_to_cart       NO EVIDENCE   (not a claim of no impact)
+  checkout / process_payment   NO EVIDENCE
+  checkout / confirm_order     NO EVIDENCE   3 unresolved sites downstream (any-typed-call, computed-member-call, dynamic-callee)
+  reports  / render_receipt    NO EVIDENCE
+
+TESTS TO RUN FIRST
+  1  test/pricing.test.ts        confirmed, distance 2
+  2  test/checkout.e2e.test.ts   confirmed, distance 3
+```
+
+Each line of the chain is a call or declaration you can open at the given file and line. `npm run demo -- --keep` keeps
+the temporary copy so you can open its `report.html`.
+
 ## Requirements
 
 Node.js 22 or newer, Git, and a TypeScript project with exactly one `tsconfig.json` to analyze.
@@ -88,6 +119,12 @@ steps:
 
 `impactgraph journey validate` reports errors J001 to J009 with file and line. `schemas/journey.schema.json` is provided for
 editor completion. Optional configuration lives in `.impactgraph/config.yml` (see `impactgraph init`).
+
+## Using it as a pull-request check
+
+`analyze --fail-on confirmed` exits 1 when a journey step has a confirmed impact, so it can fail a CI job.
+`examples/shop/.github/workflows/impactgraph.yml` is a complete workflow (it needs `fetch-depth: 0` so the merge base is
+available). ImpactGraph is not published, so the workflow installs it from a source you provide.
 
 ## Limits you should know
 

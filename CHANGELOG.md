@@ -18,5 +18,6 @@ Format: newest first. No version has been released or published.
 - M9 sample: `examples/shop`, a pull-request workflow and an end-to-end CLI workflow test.
 - `schemas/report.schema.json` and `schemas/graph.schema.json`, checked against real output by `test/schema.test.ts` and `test/graph-schema.test.ts`.
 - M10 release preparation: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG and templates.
+- `npm run demo` (`tools/demo.mjs`): runs `examples/shop` end to end in a temporary repository; README gains a sample report and a pull-request check section; `package.json` gains repository, bugs, homepage and keywords (still `private`).
 
 Validation gates G1a, G1b and G2 are separate from this list and are the owner's decisions.
