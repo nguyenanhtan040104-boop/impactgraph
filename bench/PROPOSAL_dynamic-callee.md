@@ -2,7 +2,7 @@
 
 Status: proposal only. Baselines `97a1aef`, `7338c24`, `2e6b8c5` stay as the historical record. If approved, the change gets its own commit, its own run ID (for example `g1a-r2`) and its own results folder; thresholds, scope, seeds and benchmark definitions stay as they are. A second-run result is never presented as the original result.
 
-Evidence: `G1_VALIDATION.md` sections 3 to 5, `bench/results/fp-ts/diagnosis-dynamic-callee-detail.json`.
+Evidence: `docs/G1_VALIDATION.md` sections 3 to 5, `bench/results/fp-ts/diagnosis-dynamic-callee-detail.json`.
 
 ## P-A. Function-valued interface/abstract property to class H
 

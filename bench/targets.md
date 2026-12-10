@@ -1,6 +1,6 @@
 # G1a targets (status: APPROVED by the owner on 2026-12-06 with a scope lock; locked configuration in `bench/g1a.config.json`)
 
-Written before any run (since then both baselines ran; see G1_VALIDATION.md). This file exists so that the targets were fixed
+Written before any run (since then both baselines ran; see docs/G1_VALIDATION.md). This file exists so that the targets were fixed
 before any measurement (IMPLEMENTATION_PLAN 4.1, DECISIONS P2). Metadata was read on 2026-12-06
 from the GitHub API (repository metadata and file tree only, no source downloaded). Counts are a
 path heuristic (`*.ts`/`*.tsx` excluding `.d.ts`; "test" = path contains `.test.`, `.spec.`,

@@ -47,6 +47,10 @@ TESTS TO RUN FIRST
   2  test/checkout.e2e.test.ts   confirmed, distance 3
 ```
 
+The same run as the single-file HTML report:
+
+![ImpactGraph HTML report for the demo: one confirmed step, four with no evidence](docs/assets/report-example.jpg)
+
 Each line of the chain is a call or declaration you can open at the given file and line. `npm run demo -- --keep` keeps
 the temporary copy so you can open its `report.html`.
 

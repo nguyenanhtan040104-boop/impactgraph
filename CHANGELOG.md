@@ -1,8 +1,8 @@
 # Changelog
 
-Format: newest first. No version has been released or published.
+Format: newest first. 0.1.0 is a GitHub pre-release only: it is not published on npm and the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
 
-## Unreleased (0.1.0 in preparation)
+## 0.1.0 (pre-release, 2026-12-10)
 
 - M0 skeleton: Node 22, strict TypeScript, `node:test`, Apache-2.0, CI matrix for Linux, macOS and Windows.
 - M1 Git and snapshot layer: refs, merge base, status, hunks, untracked files, dirty-tree rules, `inputDigest`.
@@ -19,5 +19,6 @@ Format: newest first. No version has been released or published.
 - `schemas/report.schema.json` and `schemas/graph.schema.json`, checked against real output by `test/schema.test.ts` and `test/graph-schema.test.ts`.
 - M10 release preparation: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP, CHANGELOG and templates.
 - `npm run demo` (`tools/demo.mjs`): runs `examples/shop` end to end in a temporary repository; README gains a sample report and a pull-request check section; `package.json` gains repository, bugs, homepage and keywords (still `private`).
+- Repository tidy-up: project documents moved to `docs/` (index in `docs/README.md`), the Python search prototype moved to `bench/prototypes/`, a screenshot of the HTML report added to the README.
 
 Validation gates G1a, G1b and G2 are separate from this list and are the owner's decisions.
