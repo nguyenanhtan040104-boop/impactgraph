@@ -140,9 +140,9 @@ available). The example workflow keeps a placeholder install line (`IMPACTGRAPH_
 - Test granularity is the test file; coverage is not provided.
 - `schemas/report.schema.json` and `schemas/graph.schema.json` describe `report.json` and `graph.json` as the tool writes them (it follows the implementation, which differs
   from the sketch in `docs/MVP_SPEC.md` section 8 in places listed in `docs/M4_M5_SUMMARY.md`).
-- Cross-platform: for commit b7da8c7 (tagged v0.1.0) the test jobs on ubuntu-latest, macos-latest and windows-latest all
-  succeeded on Node 22 (workflow `.github/workflows/ci.yml`; the macOS job needed a re-run because GitHub did not provide a runner the first time).
-  One Node version; this is not a claim about other versions or about analysis accuracy.
+- Cross-platform: for commit 0324559 the test jobs passed on ubuntu-latest, macos-latest and windows-latest, each on Node 22
+  and on Node 24 (6 jobs, workflow `.github/workflows/ci.yml`; job status read from the GitHub API). This is not a claim about
+  other Node versions or about analysis accuracy.
 
 ## Documents
 
