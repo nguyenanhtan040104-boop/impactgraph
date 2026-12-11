@@ -1,5 +1,5 @@
 {
- "status": "EXPLORATORY, CLAUDE-AUTHORED labels, values only, not gate evidence, no verdict",
+ "status": "EXPLORATORY, labels by a Codex chat (AI, model version not verified), values only, not gate evidence, no verdict",
  "labelsSha256": "8597cbcdd04d39c22fe3f9ca0f032901af1340cb25eac85174d6729b0c878204",
  "changesMissingReport": [],
  "matrixAll": {

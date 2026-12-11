@@ -1,6 +1,6 @@
 // EXPLORATORY adapter and tally (values only, no pass/fail, not gate evidence). Reads the report.json files written by `impactgraph analyze`
 // for each change plus the frozen label CSV; writes a pair table (change, step, reported level) and counts. Does not import ImpactGraph.
-// Usage: node pair-table.mjs --run <dir> --labels <csv> --labels-sha256 <hex> --changes <json> --out <dir>
+// Usage: node pair-table.mjs --run <dir> --labels <csv> --labels-sha256 <hex> --changes <json> --out <dir> [--label-source <text>]
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -32,7 +32,9 @@ const tally = (f) => {
     reportedConfirmed: conf.length, confirmedAndImpacted: conf.filter((p) => p.impact === "impacted").length, reportedConfirmedOrStrong: strong.length, confirmedOrStrongAndImpacted: strong.filter((p) => p.impact === "impacted").length };
 };
 const byCat = {}; for (const c of new Set(changes.map((x) => x.category))) byCat[c] = tally((p) => p.category === c);
-const result = { status: "EXPLORATORY, CLAUDE-AUTHORED labels, values only, not gate evidence, no verdict", labelsSha256: a["labels-sha256"], changesMissingReport: missing, matrixAll: cnt(() => true), tallyAll: tally(() => true), tallyExcludingUnsureLabels: tally((p) => !p.unsure), byCategory: byCat, rowMissingCount: pairs.filter((p) => p.level === "MISSING-ROW").length };
+// Optional --label-source names who wrote the labels; the default keeps the text of run 1 so that run 1 reproduces byte for byte.
+const labelSource = a["label-source"] || "CLAUDE-AUTHORED labels";
+const result = { status: `EXPLORATORY, ${labelSource}, values only, not gate evidence, no verdict`, labelsSha256: a["labels-sha256"], changesMissingReport: missing, matrixAll: cnt(() => true), tallyAll: tally(() => true), tallyExcludingUnsureLabels: tally((p) => !p.unsure), byCategory: byCat, rowMissingCount: pairs.filter((p) => p.level === "MISSING-ROW").length };
 mkdirSync(a.out, { recursive: true });
 writeFileSync(join(a.out, "pair-table.csv"), "change_id,category,step,level,distance,truncated,weak,impact,unsure\n" + pairs.map((p) => [p.change_id, p.category, p.step, p.level, p.distance ?? "", p.truncated ?? "", p.weak.join("|"), p.impact, p.unsure].join(",")).join("\n") + "\n");
 writeFileSync(join(a.out, "metrics.json"), JSON.stringify(result, null, 1) + "\n");
