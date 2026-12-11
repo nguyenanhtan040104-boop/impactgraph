@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AnalysisError } from "../errors.js";
@@ -102,6 +102,12 @@ export function readGraphBeside(reportPath: string, report: ImpactReport): Graph
     throw new AnalysisError("USAGE", `the report names its graph file as ${JSON.stringify(name)}, which is not a plain file name`, "graph.json must stay beside report.json and be named without a directory");
   }
   const p = join(dirname(reportPath), name);
+  // A symbolic link could point anywhere, so the graph must be a regular file itself.
+  try {
+    if (lstatSync(p).isSymbolicLink()) throw new AnalysisError("USAGE", `${p} is a symbolic link`, "graph.json must be a regular file beside report.json");
+  } catch (e) {
+    if (e instanceof AnalysisError) throw e;
+  }
   let g: unknown;
   try { g = JSON.parse(readFileSync(p, "utf8")); } catch {
     throw new AnalysisError("USAGE", `cannot read ${p}`, "graph.json must stay beside report.json");

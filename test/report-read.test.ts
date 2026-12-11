@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -94,6 +94,23 @@ test("readGraphBeside rejects a graph with missing or wrong parts, and a missing
   const lonely = copy(w, "lonely", () => undefined);
   writeFileSync(join(lonely, "..", "graph.json"), "not json");
   usageError(() => readGraphBeside(lonely, readReport(lonely)), /cannot read/);
+});
+
+test("readGraphBeside refuses a graph.json that is a symbolic link", (t) => {
+  const w = written(t);
+  const p = copy(w, "link", () => undefined);
+  const dir = join(p, "..");
+  const target = join(w.copies, "elsewhere.json");
+  writeFileSync(target, readFileSync(w.graph));
+  writeFileSync(join(dir, "graph.json"), "");
+  try {
+    rmSync(join(dir, "graph.json"));
+    symlinkSync(target, join(dir, "graph.json"));
+  } catch {
+    t.skip("this system does not allow creating symbolic links here");
+    return;
+  }
+  usageError(() => readGraphBeside(p, readReport(p)), /is a symbolic link/);
 });
 
 test("explain on an edited report exits 2 with a one-line error and no stack trace", (t) => {

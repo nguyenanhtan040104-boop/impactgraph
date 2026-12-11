@@ -1,5 +1,12 @@
 # ImpactGraph
 
+[![CI](https://github.com/nguyenanhtan040104-boop/impactgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenanhtan040104-boop/impactgraph/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/impactgraph)](https://www.npmjs.com/package/impactgraph)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+**Which user journeys can this code change touch? ImpactGraph answers with a chain of evidence you can follow, and says
+"no evidence" instead of guessing.**
+
 Given a TypeScript repository, journeys you declare by hand, and a Git base, ImpactGraph reports which journey steps a
 change may affect, how strong the evidence is, the chain of edges behind each claim, and which tests relate to the change.
 
@@ -130,8 +137,12 @@ editor completion. Optional configuration lives in `.impactgraph/config.yml` (se
 ## Using it as a pull-request check
 
 `analyze --fail-on confirmed` exits 1 when a journey step has a confirmed impact, so it can fail a CI job.
-`examples/shop/.github/workflows/impactgraph.yml` is a complete workflow (it needs `fetch-depth: 0` so the merge base is
-available). The example workflow keeps a placeholder install line (`IMPACTGRAPH_SOURCE`); with the package on npm you can replace it with `npm install --no-save impactgraph`.
+`examples/shop/.github/workflows/impactgraph.yml` is a workflow you can copy: it installs the published package at a pinned
+version, validates your journeys and runs the check on every pull request (it needs `fetch-depth: 0` so the merge base is
+available, and a committed `package-lock.json` for `npm ci`). To use it, run `npx impactgraph init`, declare your journeys, and
+copy the file to `.github/workflows/impactgraph.yml` at the root of your repository. The steps were run by hand in a scratch
+copy of the example (a pull request that changes `roundCurrency` fails the check, a comment-only change passes); the workflow
+itself has not run on GitHub yet.
 
 ## Limits you should know
 

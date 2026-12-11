@@ -96,6 +96,10 @@ test("the sample workflow runs the same command as the test and fails on confirm
   const wf = readFileSync(join(EXAMPLE, ".github/workflows/impactgraph.yml"), "utf8");
   assert.match(wf, /on: pull_request/);
   assert.match(wf, /fetch-depth: 0/);
+  // It installs the published package at a pinned version, with no placeholder left to fill in.
+  assert.match(wf, /npm ci/);
+  assert.match(wf, /npm install --no-save impactgraph@\d+\.\d+\.\d+\n/);
+  assert.doesNotMatch(wf, /IMPACTGRAPH_SOURCE/);
   assert.match(wf, /npx impactgraph journey validate/);
   assert.match(wf, /npx impactgraph analyze --base origin\/\$\{\{ github\.base_ref \}\} --head HEAD --fail-on confirmed/);
 });

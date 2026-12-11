@@ -1,7 +1,8 @@
 # Runs ImpactGraph on every pull request and fails the check when a journey step has a CONFIRMED impact.
-# This file only takes effect when examples/shop is the root of its own repository (GitHub reads
-# .github/workflows from the repository root). impactgraph is not published, so the install line below is a
-# placeholder: replace IMPACTGRAPH_SOURCE with a checkout or package of the tool you built.
+# To use it in your own repository: run `npx impactgraph init`, declare your journeys under .impactgraph/journeys/,
+# then copy this file to .github/workflows/impactgraph.yml at the root of that repository (GitHub reads workflows only
+# from the repository root, so it does nothing inside examples/shop). Needs a package.json and a committed package-lock.json at the root (npm ci).
+# The tool is installed from npm and pinned to a version; change the pin when you upgrade.
 name: ImpactGraph
 on: pull_request
 jobs:
@@ -14,9 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm install --no-save "$IMPACTGRAPH_SOURCE"
-        env:
-          IMPACTGRAPH_SOURCE: ${{ vars.IMPACTGRAPH_SOURCE }}
+      - run: npm ci
+      - run: npm install --no-save impactgraph@0.1.1
       - run: npx impactgraph journey validate
       - run: npx impactgraph analyze --base origin/${{ github.base_ref }} --head HEAD --fail-on confirmed

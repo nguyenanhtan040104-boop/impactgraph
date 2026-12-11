@@ -1,13 +1,16 @@
 # Changelog
 
-Format: newest first. The 0.1.x versions are pre-releases: packages on npm (0.1.0 published 2026-12-11) and a GitHub pre-release for 0.1.0; the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
+Format: newest first. The 0.1.x versions are pre-releases: packages on npm (0.1.0 and 0.1.1 published 2026-12-11) and a GitHub pre-release for 0.1.0; the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
 
-## Unreleased
+## 0.1.2 (pre-release, 2026-12-11)
 
 - `report` and `explain` check `report.json` against `schemas/report.schema.json` and the top level of `graph.json` against `schemas/graph.schema.json`; an edited or mismatching file exits 2 with a one-line error instead of failing later.
 - `report.graph` must be a plain file name beside `report.json` (no directory part, no `..`, no absolute path).
 - Unexpected errors exit 4 with one line (`error[INTERNAL]`); `--debug` prints the stack trace. Before, they ended as an uncaught exception with exit code 1, which a CI job reads as "findings".
 - A file or directory named on the command line that cannot be used (`journey validate` with a missing file or a directory, `--out` pointing at a file or a directory that cannot be written) now exits 2 with a one-line usage error; before, these ended as unexpected errors.
+- `graph.json` must be a regular file: a symbolic link is refused (the test is skipped on systems that cannot create symbolic links).
+- `examples/shop/.github/workflows/impactgraph.yml` is copy-and-run: it installs the published package pinned to 0.1.1 with `npm ci` (the example now has a `package-lock.json`); the placeholder `IMPACTGRAPH_SOURCE` is gone. The steps were run by hand in a scratch copy; the workflow has not run on GitHub.
+- README: one-sentence summary, CI, npm and license badges, and the pull-request check section rewritten.
 - CI runs the test suite on Node 22 and 24 on all three systems. The JSON-schema validator moved from the tests into `src/util/`.
 
 ## 0.1.1 (pre-release, 2026-12-11)
