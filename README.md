@@ -151,9 +151,10 @@ itself has not run on GitHub yet.
 - Test granularity is the test file; coverage is not provided.
 - `schemas/report.schema.json` and `schemas/graph.schema.json` describe `report.json` and `graph.json` as the tool writes them (it follows the implementation, which differs
   from the sketch in `docs/MVP_SPEC.md` section 8 in places listed in `docs/M4_M5_SUMMARY.md`).
-- Cross-platform: for commit 0324559 the test jobs passed on ubuntu-latest, macos-latest and windows-latest, each on Node 22
-  and on Node 24 (6 jobs, workflow `.github/workflows/ci.yml`; job status read from the GitHub API). This is not a claim about
-  other Node versions or about analysis accuracy.
+- Cross-platform: for commit 33ead4c the test jobs passed on ubuntu-latest, macos-latest and windows-latest, each on Node 22
+  and on Node 24 (6 jobs, workflow `.github/workflows/ci.yml`; counts read from the job logs: 223 tests, 0 failed; on Linux
+  and macOS 3 tests are skipped because they need Windows 8.3 short names). This is not a claim about other Node versions or
+  about analysis accuracy.
 
 ## Documents
 
