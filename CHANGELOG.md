@@ -7,6 +7,7 @@ Format: newest first. The 0.1.x versions are pre-releases: packages on npm (0.1.
 - `report` and `explain` check `report.json` against `schemas/report.schema.json` and the top level of `graph.json` against `schemas/graph.schema.json`; an edited or mismatching file exits 2 with a one-line error instead of failing later.
 - `report.graph` must be a plain file name beside `report.json` (no directory part, no `..`, no absolute path).
 - Unexpected errors exit 4 with one line (`error[INTERNAL]`); `--debug` prints the stack trace. Before, they ended as an uncaught exception with exit code 1, which a CI job reads as "findings".
+- A file or directory named on the command line that cannot be used (`journey validate` with a missing file or a directory, `--out` pointing at a file or a directory that cannot be written) now exits 2 with a one-line usage error; before, these ended as unexpected errors.
 - CI runs the test suite on Node 22 and 24 on all three systems. The JSON-schema validator moved from the tests into `src/util/`.
 
 ## 0.1.1 (pre-release, 2026-12-11)

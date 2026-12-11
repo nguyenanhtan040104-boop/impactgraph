@@ -119,7 +119,12 @@ function runReport(args: string[]): number {
   const report = readReport(resolve(one(o, "--from") ?? DEFAULT_OUT + "/report.json"));
   const body = format === "html" ? renderHtml(report) : renderText(report);
   const out = one(o, "--out");
-  if (out !== undefined) writeFileSync(resolve(out), body); else process.stdout.write(body);
+  if (out === undefined) process.stdout.write(body);
+  else {
+    try { writeFileSync(resolve(out), body); } catch (e) {
+      throw new AnalysisError("USAGE", `cannot write ${resolve(out)}: ${(e as NodeJS.ErrnoException).code ?? String(e)}`, "choose another file with --out");
+    }
+  }
   return 0;
 }
 

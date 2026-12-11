@@ -1,4 +1,6 @@
+import { existsSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
+import { AnalysisError } from "../errors.js";
 import { loadProject } from "../ts/program.js";
 import { buildIndex, type ProjectIndex } from "../ts/symbols.js";
 import { relativeToRoot } from "../util/paths.js";
@@ -37,6 +39,10 @@ export interface ValidateResult { ok: boolean; lines: string[]; errors: JourneyE
 /** `journey validate`: structure checks, then entrypoint resolution against the current working tree. */
 export function validateJourneys(root: string, fileArgs: string[], cwd: string = root): ValidateResult {
   const config = loadConfig(root);
+  for (const a of fileArgs) {
+    const p = isAbsolute(a) ? a : resolve(cwd, a);
+    if (!existsSync(p) || !statSync(p).isFile()) throw new AnalysisError("USAGE", `${a} is not a readable journey file`, "pass the path of a .yml journey file, or no argument to check every file under .impactgraph/journeys");
+  }
   const files = fileArgs.length === 0 ? undefined : fileArgs.map((f) => relativeToRoot(root, isAbsolute(f) ? f : resolve(cwd, f)));
   const project = loadProject({ root, tsconfig: config.tsconfig, testPatterns: config.testPatterns });
   const index = buildIndex(project);

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TestRepo } from "./helpers/repo.js";
 import { AnalysisError, readGraphBeside, readReport, runAnalyze } from "../src/index.js";
+import { main } from "../src/cli/main.js";
 
 const SHOP = fileURLToPath(new URL("../../fixtures/shop", import.meta.url));
 const bin = fileURLToPath(new URL("../src/cli/main.js", import.meta.url));
@@ -108,17 +109,44 @@ test("explain on an edited report exits 2 with a one-line error and no stack tra
   assert.match(b.stderr, /error\[USAGE\] .*does not match the report schema/);
 });
 
+/** Run the CLI in this process with stdout made to fail, which is an error ImpactGraph does not anticipate. */
+function mainWithBrokenStdout(args: string[]): { status: number; stderr: string } {
+  const write = process.stdout.write;
+  const err = console.error;
+  const lines: string[] = [];
+  console.error = (...a: unknown[]): void => { lines.push(a.join(" ")); };
+  process.stdout.write = ((): boolean => { throw new Error("boom"); }) as typeof process.stdout.write;
+  try { return { status: main(args), stderr: lines.join("\n") }; } finally { process.stdout.write = write; console.error = err; }
+}
+
 test("an unexpected error exits 4 with one line; --debug adds the stack trace", (t) => {
   const w = written(t);
-  // Writing the output to a path that is a directory fails with a Node error that ImpactGraph does not anticipate.
-  const plain = spawnSync(process.execPath, [bin, "report", "--from", w.report, "--out", w.copies], { encoding: "utf8" });
+  const plain = mainWithBrokenStdout(["report", "--from", w.report]);
   assert.equal(plain.status, 4);
-  assert.match(plain.stderr, /error\[INTERNAL\] unexpected error: /);
+  assert.match(plain.stderr, /error\[INTERNAL\] unexpected error: boom/);
   assert.match(plain.stderr, /--debug/);
   assert.doesNotMatch(plain.stderr, /\n\s+at /);
-  const debug = spawnSync(process.execPath, [bin, "report", "--from", w.report, "--out", w.copies, "--debug"], { encoding: "utf8" });
+  const debug = mainWithBrokenStdout(["report", "--from", w.report, "--debug"]);
   assert.equal(debug.status, 4);
   assert.match(debug.stderr, /\n\s+at /);
+});
+
+test("a file or directory the user names that cannot be used is a usage error, not an unexpected one", (t) => {
+  const w = written(t);
+  const cli = (args: string[], cwd: string): { status: number | null; stderr: string } => spawnSync(process.execPath, [bin, ...args], { encoding: "utf8", cwd });
+  const cases: Array<[string[], RegExp]> = [
+    [["report", "--from", w.report, "--out", w.copies], /cannot write /],
+    [["analyze", "--base", "HEAD", "--out", w.report], /cannot write the results to/],
+    [["journey", "validate", "no-such-file.yml"], /is not a readable journey file/],
+    [["journey", "validate", "src"], /is not a readable journey file/],
+  ];
+  for (const [args, match] of cases) {
+    const r = cli(args, w.dir);
+    assert.equal(r.status, 2, args.join(" ") + ": " + r.stderr);
+    assert.match(r.stderr, /error\[USAGE\]/);
+    assert.match(r.stderr, match);
+    assert.doesNotMatch(r.stderr, /INTERNAL|\n\s+at /);
+  }
 });
 
 test("--debug is accepted with commands that succeed and does not change their output", () => {

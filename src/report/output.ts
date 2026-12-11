@@ -26,10 +26,17 @@ export function runAnalyze(root: string, cmd: AnalyzeCommand): AnalyzeOutcome {
   const rel = relativeToRoot(root, outDir);
   const exclude = rel === "" || rel.startsWith("..") || isAbsolute(rel) ? [] : [rel];
   const { report, graph } = analyzeFull({ cwd: root, baseRef: cmd.baseRef, ...(cmd.head !== undefined ? { head: cmd.head } : {}), exclude });
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "graph.json"), canonicalJson({ ...graph, snapshot: report.snapshot }));
-  writeFileSync(join(outDir, "report.json"), canonicalJson(report));
-  writeFileSync(join(outDir, "report.html"), renderHtml(report));
+  const files: Array<[string, string]> = [
+    ["graph.json", canonicalJson({ ...graph, snapshot: report.snapshot })],
+    ["report.json", canonicalJson(report)],
+    ["report.html", renderHtml(report)],
+  ];
+  try {
+    mkdirSync(outDir, { recursive: true });
+    for (const [name, body] of files) writeFileSync(join(outDir, name), body);
+  } catch (e) {
+    throw new AnalysisError("USAGE", `cannot write the results to ${outDir}: ${(e as NodeJS.ErrnoException).code ?? String(e)}`, "choose another directory with --out");
+  }
   return { report, graph, outDir };
 }
 
