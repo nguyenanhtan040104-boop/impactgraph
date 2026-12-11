@@ -1,6 +1,6 @@
 # G1b scope lock (DRAFT for owner review): Vendure core
 
-Status: DRAFT, revision 2 (owner review of revision 1 applied; see section 13). Not locked. Nothing in this document has been executed: no install, build, test, coverage or analyzer run. Facts below were read from the pinned checkout only (`bench/g1b-discovery/work/vendure`, git-ignored sparse clone). Items marked **[UNVERIFIED]** must be checked in the environment step (section 3.3) before the lock is declared. This document gives no GO, CONDITIONAL GO or NO-GO and does not say G1b succeeded. It is kept apart from every G1a and P-B record. Amendment A1 (section 8.5) was approved on 2026-12-11 (DECISIONS row bs); that approval does not lock this document.
+Status: DRAFT, revision 2 (owner review of revision 1 applied; see section 13). Not locked. No gate-mode run has been made. The exploratory runs 1 and 2 are recorded separately (DECISIONS rows ak, bo, bp) and are not gate evidence. Facts below were read from the pinned checkout only (`bench/g1b-discovery/work/vendure`, git-ignored sparse clone). Items marked **[UNVERIFIED]** must be checked in the environment step (section 3.3) before the lock is declared. This document gives no GO, CONDITIONAL GO or NO-GO and does not say G1b succeeded. It is kept apart from every G1a and P-B record. Amendment A1 (section 8.5) was approved on 2026-12-11 (DECISIONS row bs); that approval does not lock this document.
 
 Out of scope for this document: M4, any analyzer change, any change to G1a or P-B records, any threshold change.
 
@@ -631,4 +631,4 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 
 ## 14. Not done, on purpose
 
-No install, build, test, coverage or analyzer command was run. No analyzer code was changed. No G1a or P-B record was touched. No claim is made that G1b is locked, passed or failed, and this document authorizes no execution. It becomes a lock only after the owner approves the final text, the open items in 13.2 are answered, and the commit hash is recorded in docs/DECISIONS.md.
+No gate-mode run has been made; the exploratory runs 1 and 2 are recorded separately (DECISIONS rows ak, bo, bp). No analyzer code was changed. No G1a or P-B record was touched. No claim is made that G1b is locked, passed or failed, and this document authorizes no execution. It becomes a lock only after the owner approves the final text, the open items in 13.2 are answered, and the commit hash is recorded in docs/DECISIONS.md.
