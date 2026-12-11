@@ -3,7 +3,7 @@
 Given a TypeScript repository, journeys you declare by hand, and a Git base, ImpactGraph reports which journey steps a
 change may affect, how strong the evidence is, the chain of edges behind each claim, and which tests relate to the change.
 
-**Status: pre-release, not published.** The validation gates in `docs/IMPLEMENTATION_PLAN.md` (G1a analysis accuracy, G1b ground
+**Status: pre-release (0.1.0 is on npm), not validated.** The validation gates in `docs/IMPLEMENTATION_PLAN.md` (G1a analysis accuracy, G1b ground
 truth and product value, G2 developer usefulness) are decisions for the project owner. None of them is declared passed,
 failed or locked in this repository, so do not read this tool as validated. Results describe the repositories and changes
 tested, not code in general.
@@ -60,8 +60,9 @@ Node.js 22 or newer, Git, and a TypeScript project with exactly one `tsconfig.js
 
 ## Quick start (from source)
 
-ImpactGraph is not on npm. Build it from a clone, then try it on the bundled example. Replace `<repository-url>` with
-where you obtained the source.
+To use the published package: `npm install impactgraph`, then run `npx impactgraph --help` inside a git repository.
+Version 0.1.0 is a pre-release and is not validated (see the status above). To work on the source or run the bundled
+example, build it from a clone. Replace `<repository-url>` with where you obtained the source.
 
 ```
 git clone <repository-url> impactgraph
@@ -128,7 +129,7 @@ editor completion. Optional configuration lives in `.impactgraph/config.yml` (se
 
 `analyze --fail-on confirmed` exits 1 when a journey step has a confirmed impact, so it can fail a CI job.
 `examples/shop/.github/workflows/impactgraph.yml` is a complete workflow (it needs `fetch-depth: 0` so the merge base is
-available). ImpactGraph is not published, so the workflow installs it from a source you provide.
+available). The example workflow keeps a placeholder install line (`IMPACTGRAPH_SOURCE`); with the package on npm you can replace it with `npm install --no-save impactgraph`.
 
 ## Limits you should know
 

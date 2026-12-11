@@ -1,6 +1,6 @@
 # Changelog
 
-Format: newest first. 0.1.0 is a GitHub pre-release only: it is not published on npm and the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
+Format: newest first. 0.1.0 is a pre-release: a GitHub pre-release and a package on npm (published 2026-12-11), and the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
 
 ## 0.1.0 (pre-release, 2026-12-10)
 
