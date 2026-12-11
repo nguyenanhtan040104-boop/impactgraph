@@ -707,7 +707,10 @@ impactgraph explain <id> [--from <report.json>]
 Exit codes: `0` success and nothing at or above `--fail-on`; `1` findings at or above the
 `--fail-on` level; `2` usage, configuration or journey error; `3` analysis or snapshot error
 (missing ref, no merge base, shallow clone, unsupported `--head`, dirty tree with
-`--head HEAD`, tsconfig cannot load). `--fail-on` unset means exit 0 on findings.
+`--head HEAD`, tsconfig cannot load); `4` unexpected error (an error ImpactGraph did not anticipate, shown as one line
+`error[INTERNAL]`; `--debug`, accepted by every command, adds the stack trace). A `report.json` or `graph.json` that does
+not match the shipped schema, or a report whose `graph` field is not a plain file name beside it, exits `2`.
+`--fail-on` unset means exit 0 on findings.
 `--fail-on` counts only `Li` levels of journey impacts, never `no-evidence`.
 
 Message form: `error[J007] .impactgraph/journeys/checkout.yml:9: entrypoint "PaymentSvc.charge" not found. Did you mean "PaymentService.charge"?`

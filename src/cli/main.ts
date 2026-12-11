@@ -17,6 +17,11 @@ export function version(): string {
   return (JSON.parse(readFileSync(fileURLToPath(pkgUrl), "utf8")) as { version: string }).version;
 }
 
+function bugsUrl(): string {
+  const bugs = (JSON.parse(readFileSync(fileURLToPath(pkgUrl), "utf8")) as { bugs?: { url?: string } }).bugs;
+  return bugs?.url ?? "the project issue tracker";
+}
+
 const USAGE = `impactgraph ${"{version}"}
 usage:
   impactgraph --version
@@ -26,7 +31,8 @@ usage:
                       [--format text|json|html]... [--fail-on confirmed|strongly_supported|potential|unknown]
   impactgraph report [--from <report.json>] [--format text|html] [--out <file>]
   impactgraph explain <id> [--from <report.json>]
-exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage/config/journey error, 3 analysis or snapshot error`;
+exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage/config/journey error, 3 analysis or snapshot error,
+            4 unexpected error (add --debug to any command to print the stack trace)`;
 
 function usageError(message: string): number {
   console.error(`error[USAGE] ${message}`);
@@ -127,7 +133,9 @@ function runExplain(args: string[]): number {
   return 0;
 }
 
-export function main(argv: string[]): number {
+export function main(allArgs: string[]): number {
+  const debug = allArgs.includes("--debug");
+  const argv = allArgs.filter((a) => a !== "--debug");
   const first = argv[0];
   try {
     if (first === "--version" || first === "-v") {
@@ -152,7 +160,12 @@ export function main(argv: string[]): number {
       console.error(`error[${e.code}] ${e.message}` + (e.hint ? `\n  hint: ${e.hint}` : ""));
       return e.exitCode;
     }
-    throw e;
+    // Not an error ImpactGraph expected: report it in one line and exit 4, never as an uncaught exception (whose exit
+    // code 1 would read as "findings" to a CI job). `--debug` adds the stack trace.
+    const err = e instanceof Error ? e : new Error(String(e));
+    console.error(`error[INTERNAL] unexpected error: ${err.message}\n  hint: if this looks like a bug in ImpactGraph, re-run with --debug and report it at ${bugsUrl()}`);
+    if (debug && err.stack !== undefined) console.error(err.stack);
+    return 4;
   }
 }
 

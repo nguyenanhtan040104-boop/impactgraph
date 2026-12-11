@@ -102,8 +102,10 @@ impactgraph report [--from <report.json>] [--format text|html] [--out <file>]
 impactgraph explain <id> [--from <report.json>]
 ```
 
-Exit codes: 0 success; 1 findings at or above `--fail-on`; 2 usage, configuration or journey error; 3 analysis or
-snapshot error (bad ref, no merge base, shallow clone, unsupported `--head`, dirty tree with `--head HEAD`, tsconfig).
+Exit codes: 0 success; 1 findings at or above `--fail-on`; 2 usage, configuration or journey error (also a report or graph
+file that is edited or does not match its schema); 3 analysis or snapshot error (bad ref, no merge base, shallow clone,
+unsupported `--head`, dirty tree with `--head HEAD`, tsconfig); 4 unexpected error (one line on stderr; add `--debug` to any
+command to print the stack trace).
 `--fail-on` counts only impacts with a level, never `no-evidence`.
 
 ## Declaring journeys
