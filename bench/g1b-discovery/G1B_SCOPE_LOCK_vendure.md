@@ -351,7 +351,7 @@ Reachability-only metrics (G1b-1, and the table of executed-and-not-impacted pai
 | Independent labeler | Fills `impact`, `impact_basis`, `chain` for every drawn change. | Be the analyzer author. Be the second reviewer. |
 | Second reviewer | Reviews a seeded sample of 20 labeled pairs (seed fixed before review) and every `chain` that uses a dispatch hop or `not-executed` reachability. Writes agree, disagree or unsure per pair. | Be the labeler or the analyzer author. |
 
-The analyzer author (including me) may produce the mechanical parts (coverage lists, pools, the `reachable` column) and may not fill, edit or approve any `impact` value or review verdict. The labeler and the second reviewer must be two different people. The owner may serve as second reviewer only if they did not create the labels and understand the application. If no suitable people exist, stop at S3.
+The analyzer author (including me) may produce the mechanical parts (coverage lists, pools, the `reachable` column) and may not fill, edit or approve any `impact` value or review verdict. The labeler and the second reviewer must be two different people. The owner may serve as second reviewer only if they did not create the labels and understand the application. If no suitable people exist, stop at S3. Section 8.5 holds amendment A1, a PROPOSAL that is not in force; until the owner approves it and a DECISIONS row records the approval, this section and 8.3 apply unchanged.
 
 ### 8.2 Order (each step committed with hashes before the next)
 
@@ -440,6 +440,27 @@ Reason: the labels are not independent (the owner is also the journey owner and 
 **Seeds.** Exploratory mode uses its own seeds, chosen by the owner and registered before drawing (U21). The gate seeds 20261210 and 20261211 are reserved for the gate and are not used in exploratory mode, so the gate draw stays unexposed.
 
 **Gate path stays open.** The gate still needs an independent labeler and a second reviewer (U3a, S3). Exploratory mode is not a substitute and is not a step toward satisfying S3.
+
+### 8.5 Amendment A1 (PROPOSED, NOT APPROVED): labeler and reviewer may be two separate AI chats
+
+**Status.** Proposal for the owner. It has no effect until the owner approves it and a DECISIONS row records the approval and its date. It must be approved before any gate-mode draw (7.2) is made. Until then 8.1, 8.2 and 8.3 apply unchanged, and no gate draw, gate label or gate run exists.
+
+**Why this is stated openly.** No qualified person has been identified for the independent labeler and the second reviewer (U3a, S3). This amendment is written after the results of EXPLORATORY runs 1 and 2 were seen (DECISIONS rows ak, bo, bp). Those results are not gate evidence and do not enter any gate computation. The amendment changes who may hold two roles and how the review is done. It changes no threshold, formula, evaluability rule, reserved seed, scope, edit recipe, must-reach rule or journey, and it does not touch stop conditions S6 and S13.
+
+**Rules that apply if A1 is approved (gate runs only).**
+
+1. **Two separate chats.** The labeler is one AI chat (chat L). The reviewer is a different AI chat (chat R), started new for the review. L and R share no context, notes or messages. The coordinating session only passes files between them and checks file format.
+2. **What R may see.** The pinned Vendure source, the journey declarations, and the list of pair identifiers to review (change and step only). R must not see the labels, bases or chains written by L, any ImpactGraph output for Vendure, the exploratory label sets, or any result of runs 1 and 2. R labels each listed pair itself (impact, basis, and a chain where the path uses a dispatch hop or is not executed), blind to L. A session that has seen label files or analyzer results may not act as R.
+3. **What L may see.** As in 8.3 for the independent labeler. Neither L nor R may have seen any ImpactGraph output for Vendure before the label freeze.
+4. **Which pairs R reviews.** The seeded sample of 20 pairs (seed fixed before review, as in 8.2 step 4), plus every pair whose chain in the file of L uses a dispatch hop or has `not-executed` reachability. The coordinating session selects them by script and passes R identifiers only.
+5. **Agreement check.** Unchanged from 8.2 step 5: at most 2 disagreements out of the 20 pairs, where a disagreement is a different `impact` value, or `unsure` from either chat. More than 2 stops labeling (S10) for owner review. Labels are not edited to reach the rate. The remaining reviewed pairs are annotated (dispatch-dependent, static chain verified) as in 8.2 step 4.
+6. **Attestation.** Each chat states, in its own report, the model name and version it gives, the date, the files it was given, and the files it opened. The coordinating session records these statements as stated by the chat and marks them unverified, because they cannot be checked from the files. A missing statement stops the role (S3).
+7. **Roles that stay closed.** The analyzer author does not label, review, edit or approve any label or verdict. The coordinating session does not label or review.
+8. **Conflict matrix.** The matrix in 8.3 applies to chats: L and R are two different chats, and neither may be the analyzer author.
+9. **Required statement in every gate report that uses A1.** "The labeler and the second reviewer were separate AI chats under amendment A1 (DECISIONS row <id>), adopted after the exploratory results were seen. This does not satisfy the requirement of 8.1 that the labeler and the second reviewer be two different people, and it is not human review. The two chats may share a model family, so their independence is weaker than that of two people." The report must not present these results as meeting the original two-person condition.
+10. **Optional, not required.** The owner may check a sample of the disagreements between L and R. If this is done, it is recorded and does not replace rules 1 to 9.
+
+**Not changed by A1.** Reserved gate seeds, the draw procedure, metric formulas and denominators, thresholds, evaluability rules, the `reachable` handling (U3b), the freeze-then-run order of 8.2, and the ban on exploratory results as gate evidence (S13).
 
 ## 9. Dynamic dispatch: how it is evaluated
 
@@ -574,6 +595,7 @@ Each artifact records: Vendure commit SHA, analyzer commit SHA, Bun and Node ver
 | ID | Open item |
 |---|---|
 | U3a | Journey owner: the owner, attested 2026-12-09; qualification (local, non-production Vendure use) accepted by the owner. Independent labeler and second reviewer: **nobody identified**; they must be two other people with no exposure to analyzer output; S3 applies if none is found. Also U3b (does the labeler see the `reachable` column; I recommend a blind first pass). The owner part of U3c is answered by the owner taking the journey owner role (no ground-truth labeling role). Closes only when the labeler and second reviewer records are filled and attested and the conflict matrix is checked against the names. |
+| U3d | Amendment A1 (section 8.5): labeler and reviewer as two separate AI chats. **PROPOSED, not approved.** The owner decides; if approved, a DECISIONS row records it before any gate-mode draw, and reports must carry the statement of 8.5 rule 9. |
 | U14a | Journey owner answers accepted 2026-12-09 and step list R3 adopted (19 steps), with the caveats in section 4. **Still open:** C1, the check with the compiler that every entrypoint is in the Program (needs the environment step, not authorized); and, optionally, an independent check of the journey owner's qualification. |
 | U15a | Numeric cap on the unmapped share `u`, if any, per step and file group: set by the owner only after the dry run has produced `u` and the cause breakdown, and registered in docs/DECISIONS.md before the must-reach draw. Also confirm that I3b strictness ("any unmapped function written in `src` without a tool-side explanation fails the step") is intended, and the objective test for "tool-generated" (no function-like node in the source at any line of that file). |
 | U21 | Exploratory seeds: **registered by the owner 2026-12-10, before any draw**: must-reach **20270101**, labeled-change draw **20270102**. Both differ from the reserved gate seeds 20261210 and 20261211, which stay reserved. They are used only with `draw.mjs --mode exploratory`. Draw size chosen by me, not yet confirmed by the owner: k = 3 per step (the minimum of 6.4) for must-reach, and 8, 6, 4, 4, 4, 4 changes from the pools (7.1). The sorted candidate lists stay outside the repository; their SHA-256 and sizes are committed before the draw in `env-record/predraw/`. |
