@@ -1,3 +1,4 @@
 * text=auto eol=lf
 bench/** linguist-documentation
 examples/** linguist-documentation
+bench/codex-labels-2026-12-11/** -text -eol whitespace=cr-at-eol
