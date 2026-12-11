@@ -7,7 +7,7 @@ import { join } from "node:path";
 const a = Object.fromEntries(process.argv.slice(2).reduce((acc, v, i, arr) => { if (v.startsWith("--")) acc.push([v.slice(2), arr[i + 1]]); return acc; }, []));
 const raw = readFileSync(a.labels, "utf8");
 if (createHash("sha256").update(raw).digest("hex") !== a["labels-sha256"]) throw new Error("labels do not match the frozen hash");
-const parse = (t) => { const rows = []; let f = [], cur = "", q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ",") { f.push(cur); cur = ""; } else if (c === "\n") { f.push(cur); rows.push(f); f = []; cur = ""; } else cur += c; } return rows; };
+const parse = (t) => { const rows = []; let f = [], cur = "", q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ",") { f.push(cur); cur = ""; } else if (c === "\r" && t[i + 1] === "\n") { /* CRLF: the \n ends the row */ } else if (c === "\n") { f.push(cur); rows.push(f); f = []; cur = ""; } else cur += c; } return rows; };
 const [head, ...body] = parse(raw); const labels = body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
 const changes = JSON.parse(readFileSync(a.changes, "utf8"));
 const stepName = (s) => s.toLowerCase().replace("-", "_"); // J1-S2a -> j1_s2a

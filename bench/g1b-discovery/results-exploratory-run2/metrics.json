@@ -1,0 +1,126 @@
+{
+ "status": "EXPLORATORY, CLAUDE-AUTHORED labels, values only, not gate evidence, no verdict",
+ "labelsSha256": "8597cbcdd04d39c22fe3f9ca0f032901af1340cb25eac85174d6729b0c878204",
+ "changesMissingReport": [],
+ "matrixAll": {
+  "confirmed": {
+   "impacted": 16,
+   "not-impacted": 6
+  },
+  "strongly_supported": {
+   "impacted": 30,
+   "not-impacted": 0
+  },
+  "potential": {
+   "impacted": 0,
+   "not-impacted": 0
+  },
+  "unknown": {
+   "impacted": 2,
+   "not-impacted": 14
+  },
+  "no-evidence": {
+   "impacted": 50,
+   "not-impacted": 452
+  }
+ },
+ "tallyAll": {
+  "pairs": 570,
+  "impacted": 98,
+  "notImpacted": 472,
+  "reportedAnyLevel": 68,
+  "impactedReportedAnyLevel": 48,
+  "impactedMissed": 50,
+  "reportedConfirmed": 22,
+  "confirmedAndImpacted": 16,
+  "reportedConfirmedOrStrong": 52,
+  "confirmedOrStrongAndImpacted": 46
+ },
+ "tallyExcludingUnsureLabels": {
+  "pairs": 501,
+  "impacted": 29,
+  "notImpacted": 472,
+  "reportedAnyLevel": 30,
+  "impactedReportedAnyLevel": 10,
+  "impactedMissed": 19,
+  "reportedConfirmed": 11,
+  "confirmedAndImpacted": 5,
+  "reportedConfirmedOrStrong": 15,
+  "confirmedOrStrongAndImpacted": 9
+ },
+ "byCategory": {
+  "leaf": {
+   "pairs": 152,
+   "impacted": 36,
+   "notImpacted": 116,
+   "reportedAnyLevel": 37,
+   "impactedReportedAnyLevel": 17,
+   "impactedMissed": 19,
+   "reportedConfirmed": 17,
+   "confirmedAndImpacted": 11,
+   "reportedConfirmedOrStrong": 21,
+   "confirmedOrStrongAndImpacted": 15
+  },
+  "middle": {
+   "pairs": 114,
+   "impacted": 5,
+   "notImpacted": 109,
+   "reportedAnyLevel": 5,
+   "impactedReportedAnyLevel": 5,
+   "impactedMissed": 0,
+   "reportedConfirmed": 5,
+   "confirmedAndImpacted": 5,
+   "reportedConfirmedOrStrong": 5,
+   "confirmedOrStrongAndImpacted": 5
+  },
+  "implementation": {
+   "pairs": 76,
+   "impacted": 0,
+   "notImpacted": 76,
+   "reportedAnyLevel": 0,
+   "impactedReportedAnyLevel": 0,
+   "impactedMissed": 0,
+   "reportedConfirmed": 0,
+   "confirmedAndImpacted": 0,
+   "reportedConfirmedOrStrong": 0,
+   "confirmedOrStrongAndImpacted": 0
+  },
+  "types": {
+   "pairs": 76,
+   "impacted": 57,
+   "notImpacted": 19,
+   "reportedAnyLevel": 26,
+   "impactedReportedAnyLevel": 26,
+   "impactedMissed": 31,
+   "reportedConfirmed": 0,
+   "confirmedAndImpacted": 0,
+   "reportedConfirmedOrStrong": 26,
+   "confirmedOrStrongAndImpacted": 26
+  },
+  "cosmetic": {
+   "pairs": 76,
+   "impacted": 0,
+   "notImpacted": 76,
+   "reportedAnyLevel": 0,
+   "impactedReportedAnyLevel": 0,
+   "impactedMissed": 0,
+   "reportedConfirmed": 0,
+   "confirmedAndImpacted": 0,
+   "reportedConfirmedOrStrong": 0,
+   "confirmedOrStrongAndImpacted": 0
+  },
+  "unrelated": {
+   "pairs": 76,
+   "impacted": 0,
+   "notImpacted": 76,
+   "reportedAnyLevel": 0,
+   "impactedReportedAnyLevel": 0,
+   "impactedMissed": 0,
+   "reportedConfirmed": 0,
+   "confirmedAndImpacted": 0,
+   "reportedConfirmedOrStrong": 0,
+   "confirmedOrStrongAndImpacted": 0
+  }
+ },
+ "rowMissingCount": 0
+}
