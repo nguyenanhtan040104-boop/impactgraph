@@ -84,7 +84,7 @@ export interface Graph {
   stats: { callSites: CallSiteStats };
 }
 
-export const TOOL_VERSION = "0.1.0";
+export const TOOL_VERSION = "0.1.1";
 
 export const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
