@@ -35,7 +35,7 @@ Full detail with URLs is in COMPETITOR_ANALYSIS.md.
 | Option | Description | Risk | Recommendation |
 |---|---|---|---|
 | A | **Approved by the owner.** Build the journey-centric MVP as specified, with test recommendation kept minimal and secondary, behind the go/no-go gates G1a, G1b and G2. | Value may prove too thin or journeys too costly to maintain. | **Recommended** |
-| B | Narrow further: no test recommendation at all; emit journey impact only and let testless/DiffCI handle tests. | Smaller, but loses the "which tests" question the owner asked for. | Fallback if gate G2 shows test ranking adds nothing |
+| B | Narrow further: no test recommendation at all; emit journey impact only and let testless/DiffCI handle tests. | Smaller, but loses the "which tests" question. | Fallback if gate G2 shows test ranking adds nothing |
 | C | Stop. Competitors already cover the practical need. | Forgoes a possibly useful framing. | Take this if gate G1a or G1b fails |
 
 Recommendation is Option A, because the cost to learn the answer is small (about three
@@ -98,7 +98,7 @@ and application for the gates (P2), name independent labelers (P3), YAML parser 
 Name note, unchanged: the npm name `impactgraph` was free on 2026-12-06 and about 27 small
 GitHub repositories already use the name, so search results will be noisy.
 
-## 9. What I did not do
+## 9. What was not done
 
 - Did not read competitor source code, only READMEs and documentation.
 - Did not run any competitor tool.

@@ -192,7 +192,7 @@ stays in the report.
 | ID | Blocker | Needed by |
 |---|---|---|
 | P1 | Owner ratifies or amends the G1a, G1b and G2 thresholds | Before the first G1a run (M3 end). Not required to start M0. |
-| P2 | Owner approves the two G1a repositories and the G1b application, from candidates and data I will present | Before the first G1a run |
+| P2 | Owner approves the two G1a repositories and the G1b application, from candidates and data presented to the owner | Before the first G1a run |
 | P3 | At least one independent labeler (owner or another developer) for G1a edge review and G1b labels | Before G1a sampling and before G1b |
 | P4 | YAML parser license check | M0 |
 | P5 | Three participants for G2 | Before G2 |

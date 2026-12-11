@@ -10,7 +10,7 @@ Status: Phase 1 draft for review. Research date: 2026-12-06.
 - Commercial and platform products were checked through their own documentation pages
   (URLs below). Marketing numbers are vendor claims and are not repeated here as facts.
 
-**Limits of this research.** I read READMEs and documentation, not source code. A README
+**Limits of this research.** It is based on READMEs and documentation, not source code. A README
 describes intent, not verified behavior. GitHub search is keyword based, so a project that
 uses different words can be missed. Launchable, Sourcegraph, CodeQL, Codecov and similar
 products were **not** examined; absence from this document is not a claim about them.
@@ -43,8 +43,7 @@ That gap is real but narrow.
 | harshitSingh1/Counterfactual_CI | 0 / none | 2026-10-17 | Graph-powered prototype (FalkorDB, FastAPI, React) connecting functions, endpoints, components, tests and user journeys; traces "recorded" graph relationships. | https://github.com/harshitSingh1/Counterfactual_CI |
 
 Both are very young, have no license and no stars. Whether their relationships are derived
-by analysis or entered by hand is **not established** by the README and I did not read the
-code. They show the *idea* is not unique; they do not show a maintained, trusted tool.
+by analysis or entered by hand is **not established** by the README and the code was not read. They show the *idea* is not unique; they do not show a maintained, trusted tool.
 
 ### C. Established products and platform features (documentation read)
 
