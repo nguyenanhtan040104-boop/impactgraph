@@ -1,0 +1,114 @@
+{
+  "note": "Inputs of the I3a unresolved-function investigation (PROTOCOL_i3a_unresolved_investigation.md), hashed BEFORE the run. If an input differs when the run starts, stop and record the lap as void.",
+  "repoHeadBeforeThisCommit": "28386650aefd5b4cf13210d2448ba7ecb41c4907",
+  "repoFiles": {
+    "scripts/i3a-unresolved-investigation.mjs": "5bf57302c3db2ff18cd25848eda3cb821108a7b276ad3f53c493e84da9815225",
+    "scripts/coverage-to-functions.mjs": "960eb1e55a5b94b7ee8428fd5785af7a7420010d537bb5c23d152e4217fa4b6e",
+    "scripts/lib.mjs": "1f66c10f72d0a8d0f11f3716f246bbc1759701d00fc88f0d5272d8ce629c4041",
+    "PROTOCOL_i3a_unresolved_investigation.md": "f2bf7fe726a1f93053c814f109d8198287c5b34035ff629b4180839544b316a7",
+    "G1B_SCOPE_LOCK_vendure.md": "35ad9a8f61a3d88b017531b5e9329330010083100922716d537eb8509d732d80"
+  },
+  "recordedRuns": {
+    "E/cov/J1-r1": {
+      "metaSha256": "d8fcaaf9fb2179031db5bd3bdb3eaf8c97bd2c82d070373ee181174ce9d99012",
+      "listingSha256": "038f424f2365c7ea5d894fe7133920836b5273427b78f4712885eedb37db9460",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "3b1d2e08b7cccef6817f30acfd18c0d584588d7a3c4e89da75ebfdf59da53600"
+    },
+    "E/cov/J1-r2": {
+      "metaSha256": "ec1ad2950ea9cdb2ae14a945162b0145943da476926aa473c08327fd486ff1c3",
+      "listingSha256": "0f9614344a1a250d38fa5d121d455675158668ebe74ef27062b74e9dec0fbdfe",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "56b7d846de6882c5dda13fe0aa42ff9c234066c782e97f7a7cba64a8ee68b326"
+    },
+    "E/cov/J1-r3": {
+      "metaSha256": "62cadbd03d31c25559fe8330a5d9212db829e72d6d49058c35358038a3222abb",
+      "listingSha256": "23b41bb771d3701ca535824036dfb4ea6fa969742cb385860270ce84ca44895d",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "0f996d59c8a2426c255e8c018a145628956bf32325d19ec55d2daa23f52603e6"
+    },
+    "E/cov/J3-r1": {
+      "metaSha256": "e1b960764a8deee47f5a728b242390391a3fc286c8395558efbdf6ae92c9101b",
+      "listingSha256": "12e78e5da7365c9846727d20b343d7ac83d4261565ca46ad0486fe2fe6b59753",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "72add71e337206865a4943dc27cef8592cf42fe39339cb5c5dafe8041d21a228"
+    },
+    "E/cov/J3-r2": {
+      "metaSha256": "9a4dc6dbd79baad5964b89ab12423e8c10d9cf727d189e9f5437bbbf53f1c473",
+      "listingSha256": "3d96dc41060b0fb1a149de85fe479e7bbada9b7b8fc9169b34dd566eb59b522d",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "9fbb6a5d8f36230a899cfc8beebb0735a94687a2d34f224d6048ec9f34cb8bf0"
+    },
+    "E/cov/J3-r3": {
+      "metaSha256": "18548843f81d5fcc8d9f3c43f4242dc959512fe801aaa69026e21f4e7e196a03",
+      "listingSha256": "736c6da1e52d7b940f7cb774d4fd2a761aa058024a42018e9ec406104f68d4b6",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "9ef397b06c99269dfc3d613a056a991848cd542755f94f20faa7c3ee28f8a250"
+    },
+    "E/cov/J4-r1": {
+      "metaSha256": "e60620a201b3782e5f63701b32b7227356208dfc9b0ae56fba8e744814bc8029",
+      "listingSha256": "7359c1b7b02196f82f82169d204db1575f7c2437eab67d30e70b91d64359345c",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "30e1f66b8f4138675d55e433d2e70dc2cb00cb91088eae6ef337ca7d39313b08"
+    },
+    "E/cov/J4-r2": {
+      "metaSha256": "12ba49ece8f04b3e4feb09819f34887f230b507f31ddd64fd2d696c6784e752b",
+      "listingSha256": "b9f6a80ed359e6761ac90ee6f3f32f89d57ee6bbc96fe9b7011818ef3aa11700",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "1761bd50cb8aa90eef9fbf8cc2a6ccc67d4155692912abe227749e405b3e79c5"
+    },
+    "E/cov/J4-r3": {
+      "metaSha256": "b5efffbe1428194b8df97dd1791d93bbd4b9302446f5ea51474d2647ec4355dc",
+      "listingSha256": "c8124289592442024f76488723de6b2c3c72bfb9394b33b198f8adc6883e68f6",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "0512af592239df5e0f096547792d83cee26b75b622e53663bb4e59309763d675"
+    },
+    "E/cov/r1": {
+      "metaSha256": "319c50c87b00e3371676b7853a77313b787b7a9090acd27dfd3e1b5271f73fc0",
+      "listingSha256": "e1d2aa02e42fed3ef9b57ca9f6a1c9bbc74fd92c1dd2c41ea135d76f02644df2",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "27b9744ad03c1682957717c7c1d87cf8cb0a6b3f094943e5c01cd00af5cdb248"
+    },
+    "E/cov/r2": {
+      "metaSha256": "64c33969281ea5eddb6fedd0a429f1382cac1d6f3cc8f0c9615532e56957ee96",
+      "listingSha256": "d0d03eba00013277e48e2919b0c6f5842c2e026bca44ef5355531c502d1e2461",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "6754386a02f72b7ae7f58003ccbff7a10661f1f5f8e64bb6a178a711dc240ffc"
+    },
+    "E/cov/r3": {
+      "metaSha256": "6d546d3f5de515ac636a96d3660ae82dd7b9e9b12812df69415d4d1fe569c0cb",
+      "listingSha256": "7d9cc9c47bf95b1e8f86e0a87a1b1bef5b96b77d6c58024f33ce6ad7c852b642",
+      "metaSameAsEarlierRecord": true,
+      "earlierListingSha256": "f788e305db66992ca6285cf809e6ad77d21b1cae8d063a4e0396c23d6ec6eca7"
+    }
+  },
+  "stepmaps": {
+    "stepmap-order-promotion.json": "cfa22812b1f9711d2c6f450ed48880f674dc59e110dfa2833c646d19e9464b8c",
+    "stepmap-order.json": "38e40e0016185f19d69e8d72999cf259b15193738bf84c120cca71d5f9e3d790",
+    "stepmap-shop-auth.json": "4737da4160114cf767f63b0b64e20b8cb78aaaea0be8e217e4498ac82c6e9a37",
+    "stepmap-shop-order.json": "8ff243eec6a46021083e7d40691bf9f868f878a4fabbd6c8851abe7a08e384f4"
+  },
+  "storedConversions": {
+    "run-order-promotion-r1.json": "fbd56d0fc3cba58cefea74a57b1b26f28cb4d6072369ef1c04d15c70a592a5ea",
+    "run-order-promotion-r2.json": "6e2236436df87c347ecaba86188c96c0b5a27dd45676d8bf9fc3c91f3e36793a",
+    "run-order-promotion-r3.json": "c9a44e1f52a50e193e9e908e3c1db8c30637842031daf755add918eb57a14c0f",
+    "run-order-r1.json": "474959417abac58e981a8a002ac7a05a1fa442127e40f2944226a0af219c5a20",
+    "run-order-r2.json": "ee013931a745329e2437664073f3504a17b67c65b70c5595556babdb3643d63e",
+    "run-order-r3.json": "a0a041c3ca4afc74668a0ed11e0e42de5062bff1c2381678b907895397dae523",
+    "run-shop-auth-r1.json": "e2600f7ce7468f71835ec4c520b918e1ad42f9e3d30368268d905446c9738441",
+    "run-shop-auth-r2.json": "2ef3c7ca0fafbe871213c22affe6eb08f4705b3749780c668b4917385511f0d2",
+    "run-shop-auth-r3.json": "d16e8ab09ec6fab2a47d35a3f6730e4a2ec2163642a5eed8d4cc2ba109acab1e",
+    "run-shop-order-r1.json": "92a1c30825cc85bcfec6e9781be92b86282fb4407684527137c09c39e82eb918",
+    "run-shop-order-r2.json": "d9131ff702cd05388e1c99c3026c07d9111e3f8e3a305be0e0207d86d9ec9cf6",
+    "run-shop-order-r3.json": "12d9e942ba85e738c2bbee8f8ad2a6c1c414e3a7947596d6a060f60064904e83"
+  },
+  "vendureCommit": "13b5a596ca20c251c4e0005a091cc2d7354021e3",
+  "cloneNote": "git status of the pinned clone: one untracked folder .impactgraph/, no modified tracked file",
+  "versions": {
+    "node": "v22.20.0",
+    "typescript": "6.0.3",
+    "typescriptPackageJsonSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+  },
+  "recordedRunsNote": "metaSha256 equals the earlier record (RUN_INPUTS_hook_borrow.json) for all 12 runs. listingSha256 here is sha256 over the lines '<relative path> <sha256 of file>' joined by newline, sorted by path. The method of the earlier listing hash is not recorded in the repository and I could not reproduce it with eleven common variants, so the two listing hashes are NOT compared; the earlier value is kept as earlierListingSha256 for the record only.",
+  "command": "node bench/g1b-discovery/scripts/i3a-unresolved-investigation.mjs --env <g1b-env> --conv-dir <g1b-env>/hook-borrow-check/conv --stepmaps-dir <g1b-env>/hook-borrow-check/stepmaps --out-dir <g1b-env>/hook-borrow-check/i3a-unresolved --seed 7"
+}
