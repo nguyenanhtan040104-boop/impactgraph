@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runner of PROTOCOL_baseline_copy_dry_run.md (P7, C8 and C9), version of addendum 1. NOT RUN when written. Needs the owner's explicit permission to run; not for the gate.
 # Four stages, each started as its own command, never chained with a pipe: run, convert, mustreach, analyze.
-#   ATT=attempt1 INPUTS_SHA=<sha256 of the inputs file, written in DECISIONS row dl> bash baseline-dryrun-run.sh <stage>
-# Every stage: (1) verifies ALL of the inputs file (baseline-dryrun-inputs.mjs --verify) and writes the verification result to <E>/baseline-dryrun/verify/<ATT>-<stage>-checkN.json;
+#   ATT=attempt1 INPUTS_SHA=<sha256 of the inputs file, written in DECISIONS row dm> bash baseline-dryrun-run.sh <stage>
+# Every stage: (1) verifies ALL of the inputs file and the real bytes of every file listed in the workspace manifest (baseline-dryrun-inputs.mjs --verify, phase before for run, after for the others) and writes the verification result to <E>/baseline-dryrun/verify/<ATT>-<stage>-checkN.json;
 # if anything differs it stops with exit code 3 BEFORE any run folder or stage folder is created; (2) refuses to start unless the previous stage has a record with exit code 0;
 # (3) refuses to start if its own stage folder exists (nothing is overwritten); (4) writes its own stdout, stderr and exit code under <run folder>/stages/<stage>/ and a stage-record.json.
+# DRYRUN_VERIFY_ONLY=1 (test aid) stops after a passing verification, before anything is created.
 # Stage exit code 0 means the harness did what it should; for the run stage, the individual vitest exit codes (a failing test is a result, not a harness failure) are in exit-code.txt of each run folder.
 set -e
 set -o pipefail
@@ -14,19 +15,23 @@ R0="$(cd "$(dirname "$0")/../../.." && pwd)"
 if command -v cygpath >/dev/null 2>&1; then E="$(cygpath -m "$E")"; A="$(cygpath -m "$A")"; R0="$(cygpath -m "$R0")"; fi
 C="$E/vendure"; W="$E/baseline-workspace"; OUT="$E/baseline-dryrun/$ATT"; S="$R0/bench/g1b-discovery/scripts"
 HB="$E/hook-borrow-check"; PROP="$A/p4-request/test-proposal.json"; MAP="$A/for-writer/step-map.json"
-INPUTS="$R0/bench/g1b-discovery/baseline-copy-dryrun/RUN_INPUTS_dryrun_v2.json"; VERDIR="$E/baseline-dryrun/verify"
+INPUTS="$R0/bench/g1b-discovery/baseline-copy-dryrun/RUN_INPUTS_dryrun_v3.json"; VERDIR="$E/baseline-dryrun/verify"
 case "$STAGE" in run|convert|mustreach|analyze) ;; *) echo "stage: run | convert | mustreach | analyze (one per command)"; exit 1 ;; esac
-[ -n "$INPUTS_SHA" ] || { echo "INPUTS_SHA is required (sha256 of the inputs file, from DECISIONS row dl)"; exit 1; }
+[ -n "$INPUTS_SHA" ] || { echo "INPUTS_SHA is required (sha256 of the inputs file, from DECISIONS row dm)"; exit 1; }
 
 # (1) verify all inputs, record the result, stop before creating anything of the run if one differs
 mkdir -p "$VERDIR"; N=1; while [ -e "$VERDIR/$ATT-$STAGE-check$N.json" ]; do N=$((N+1)); done
 VER="$VERDIR/$ATT-$STAGE-check$N.json"
 set +e
-node "$S/baseline-dryrun-inputs.mjs" --verify --inputs "$INPUTS" --expect-sha "$INPUTS_SHA" --repo-root "$R0" --env-dir "$E" --ai-dir "$A" --out "$VER"
+PHASE=after; [ "$STAGE" = run ] && PHASE=before
+node "$S/baseline-dryrun-inputs.mjs" --verify --inputs "$INPUTS" --expect-sha "$INPUTS_SHA" --repo-root "$R0" --env-dir "$E" --ai-dir "$A" --out "$VER" --phase "$PHASE"
 VCODE=$?
 set -e
 set -o pipefail
 if [ $VCODE -ne 0 ]; then echo "INPUTS DIFFER or the check failed (exit $VCODE). Nothing was created for the run. Result: $VER"; exit 3; fi
+
+# Test aid: with DRYRUN_VERIFY_ONLY=1 the runner stops here, after a passing verification, before anything is created or run.
+if [ -n "$DRYRUN_VERIFY_ONLY" ]; then echo "verification passed (verify-only); nothing created: $VER"; exit 0; fi
 
 # (2) previous stage must be recorded with exit code 0; (3) own stage must not exist
 prev() { case "$STAGE" in convert) echo run;; mustreach) echo convert;; analyze) echo mustreach;; esac; }
