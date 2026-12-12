@@ -1,5 +1,7 @@
 # Change proposal (NOT implemented, awaiting owner approval): two `dynamic-callee` classification changes
 
+> **Note added 2026-12-12 (the text below is unchanged and is kept as the historical proposal; it is out of date).** Part P-A was approved by the owner and implemented (DECISIONS row s; `docs/G1_VALIDATION.md` section 9). Part P-B in this file is superseded by `bench/PROPOSAL_P-B.md`, which pre-registers a different design (DECISIONS row t); P-B is **not approved for implementation**. The status line below ("NOT implemented, awaiting owner approval") therefore no longer describes P-A.
+
 Status: proposal only. Baselines `97a1aef`, `7338c24`, `2e6b8c5` stay as the historical record. If approved, the change gets its own commit, its own run ID (for example `g1a-r2`) and its own results folder; thresholds, scope, seeds and benchmark definitions stay as they are. A second-run result is never presented as the original result.
 
 Evidence: `docs/G1_VALIDATION.md` sections 3 to 5, `bench/results/fp-ts/diagnosis-dynamic-callee-detail.json`.

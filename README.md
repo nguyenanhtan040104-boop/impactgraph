@@ -156,6 +156,37 @@ itself has not run on GitHub yet.
   and macOS 3 tests are skipped because they need Windows 8.3 short names). This is not a claim about other Node versions or
   about analysis accuracy.
 
+## Where it resolves more, where it resolves less
+
+Measured, not validated. These numbers come from the G1a runs in `docs/G1_VALIDATION.md` (pinned commits, automatic
+metrics only; the review results for G1a-4 and G1a-5 are not declared as a gate outcome). They describe call-site classification on two public
+repositories, not how accurate the impact reports are.
+
+| Repository (pinned commit) | Calls resolved to one declaration | Unresolved or ambiguous |
+|---|---|---|
+| mikro-orm (class-based, `packages/*/src`, 11,670 call sites) | 89.79% | 5.10% |
+| fp-ts (point-free functional style, `src`, 5,048 call sites) | 54.66% | 45.34% |
+
+These are the baseline values. A later rule change moved some fp-ts sites from unresolved to "declared member of an
+interface" without changing the resolved share (section 9 of `docs/G1_VALIDATION.md`). fp-ts fails two of the pre-registered
+thresholds (G1a-1 and G1a-3); that result is recorded as it was and has not been changed or excused.
+
+What the fp-ts diagnosis found (same document, section 3): most unresolved calls go through a function that the caller
+passes in (13.55% of calls), a constant computed from a call result (11.03%), an interface property typed as a function
+(9.07%) or a chain of `const` aliases to one function (7.90%). The first two are dynamic by nature. The alias-chain case
+is a limitation of this tool that is not fixed.
+
+Other things measured or seen:
+
+- Memory: analyzing mikro-orm (2,140 files in the TypeScript program) ran out of memory with the default Node heap
+  (about 2 GB) and finished with a 12,288 MB heap in about 2.4 minutes. Peak memory was not measured.
+- In an exploratory run on Vendure core, labels written by an AI chat (not gate evidence, no verdict): of 98 change and
+  journey-step pairs labeled as impacted, 50 got `no-evidence` and 16 got `confirmed`, and 69 of the 98 were marked
+  unsure by the labeler (`docs/DECISIONS.md`, row bo). These are counts of labels and report levels only; they are not a
+  measured accuracy.
+- Not decided: the outcome of G1a-4 (edge precision) and G1a-5 (classification accuracy). No repository other than
+  these three was measured.
+
 ## Documents
 
 Start with [`docs/MVP_SPEC.md`](docs/MVP_SPEC.md) (behavior contract) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
