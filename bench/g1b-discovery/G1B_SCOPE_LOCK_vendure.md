@@ -56,7 +56,7 @@ Why this one, and not `packages/core/tsconfig.json`: the latter has no `include`
 |---|---|
 | Node | `engines.node`: `^20.19.0 || >=22.12.0` (the local Node v22.20.0 satisfies this) |
 | Package manager | Root scripts use `bun` (`bun.lock`, `bunfig.toml`, `bun run ...`). Workspaces in root `package.json`. Bun was **not installed** on the owner's machine when this row was written. For the exploratory environment step of 2026-12-10, Bun 1.4.4 (the version pinned by the repository's own `.github/actions/setup/action.yml`) was installed locally, outside this repository (`bench/g1b-discovery/ENVIRONMENT_RECORD_vendure.md`). That is an exploratory record, not a gate approval; a gate run records its own Bun version (U17). |
-| Core build | `packages/core` script `build`: `rimraf dist && tsc -p ./build/tsconfig.build.json && tsc -p ./build/tsconfig.cli.json && ts-node build/copy-static.ts build`. **We do not run this** (it creates `dist`). |
+| Core build | `packages/core` script `build`: `rimraf dist && tsc -p ./build/tsconfig.build.json && tsc -p ./build/tsconfig.cli.json && ts-node build/copy-static.ts build`. The original gate procedure intended not to run this, because it creates `dist` (see 2.3, 3.3 step 2 and S5). Exception, exploratory only: in the exploratory environment step of 2026-12-10 `@vendure/core` was built (`dist/` exists in that clone) because the e2e specs need it (see the "Needed before e2e" row below and the status paragraph in 3.3). How this applies to a gate run is open. |
 | e2e command | In `packages/core`: `cross-env PACKAGE=core vitest --config ../../e2e-common/vitest.config.mts --run`. The config lives in the repo root `e2e-common/` (outside `packages/core`). It uses `unplugin-swc`, `testTimeout` 15s (30s with `CI`), `allowOnly: true`. |
 | Database | e2e default is in-memory `sql.js` (`sql.js 1.14.2`, a core dependency). `better-sqlite3 ^12.11.1` is also a core dependency (native module). Other databases only through `docker-compose.yml` and are not used. |
 | Optional native | `re2 >=1.21.0 <1.24.0` is listed (native). |
@@ -64,7 +64,7 @@ Why this one, and not `packages/core/tsconfig.json`: the latter has no `include`
 
 ### 3.2 Windows feasibility: what is known, what is not
 
-Not yet verified, and I will not claim it. The risks, each to be resolved in 3.3:
+When this section was written (before any environment step) Windows feasibility was not verified, and I did not claim it. The risks below were each to be resolved in 3.3; the result of the exploratory run of 3.3 on Windows 10 (2026-12-10) is in the status paragraph at the end of 3.3. It is an exploratory record and not a gate approval.
 
 1. Bun absent when this item was written. Owner decision U1: use Bun with the frozen lockfile (owner action to install; version recorded in the environment record). npm is not used, so dependency resolution matches the repository. The exploratory environment step of 2026-12-10 used Bun 1.4.4 and `bun install --frozen-lockfile` ended with exit code 0 (2,857 packages, `bun.lock` unchanged); that is an exploratory record, not a gate approval.
 2. A frozen-lockfile install must not change `bun.lock`; any change to it is recorded and stops the step.
@@ -316,7 +316,7 @@ Status: the owner chose **option C together with option D** on 2026-12-07. I3a s
 
 **Status of the numeric cap (added 2026-12-12).** The 2% cap of row U15a-decided in 13.2 (DECISIONS row ac) was decided for the exploratory runs only and is NOT a condition of any gate run. The owner sets, and records before the must-reach draw, a numeric cap for a gate run (or none) after seeing that run's own measurements. The matching rules of 6.3a and the baseline and purity rules of 6.4a are recorded in their own sections.
 
-**What this changes (applied in this draft).** I3 gets a part b; 3.3 step 3 and the environment record add `u` per step with causes; 7.2 adds the "files with unexplained unmapped functions are excluded from the unrelated pool" rule; the dry run (still not authorized) gains one output file `coverage/unmapped-causes.json`. No numeric threshold of IMPLEMENTATION_PLAN 4.2 changes.
+**What this changes (applied in this draft).** I3 gets a part b; 3.3 step 3 and the environment record add `u` per step with causes; 7.2 adds the "files with unexplained unmapped functions are excluded from the unrelated pool" rule; the dry run (still not authorized for a gate run; the exploratory dry run was done on 2026-12-10, see 3.3) gains one output file `coverage/unmapped-causes.json`. No numeric threshold of IMPLEMENTATION_PLAN 4.2 changes.
 
 ## 7. Labeled changes and expected impact
 
