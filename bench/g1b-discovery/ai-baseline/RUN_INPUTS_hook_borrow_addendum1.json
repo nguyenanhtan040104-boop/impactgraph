@@ -1,0 +1,7 @@
+{
+  "note": "Addendum to RUN_INPUTS_hook_borrow.json, written before probe attempt 2. The first probe attempt (all three runs) failed for a harness reason unrelated to any result: the runner did not create the coverage directory before Vitest started, and coverage-hook.mjs reads it at the first hook. The failed attempt is kept unchanged in E/hook-borrow-check/probe-attempt1-failed and is void; no probe result existed. Only the runner changed.",
+  "previousRunnerSha256": "fd3c80327e9eece8bc571c29775ac59fe92ad4d2f0d06d25c1f870a6bfabff52",
+  "runnerSha256": "812d795ce92327c7108b810729fc5c7dfd8b636198f6202f65f7216b774e841f",
+  "changedLine": "mkdir -p \"$D/cov\" added in stage probe",
+  "allOtherInputsAsInFirstRecord": true
+}

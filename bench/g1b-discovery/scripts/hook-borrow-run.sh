@@ -13,7 +13,7 @@ case "$1" in
 probe)
   export PATH="$E/tools/node_modules/.bin:$PATH"
   for i in 1 2 3; do
-    D="$OUT/probe/run$i"; mkdir -p "$D"
+    D="$OUT/probe/run$i"; mkdir -p "$D/cov"
     ( cd "$E/probe-hook" && NODE_V8_COVERAGE="$D/cov" G1B_COVERAGE_META="$D/meta.jsonl" PACKAGE=core node ../vendure/node_modules/vitest/vitest.mjs --config vitest.probe.config.mts --root . --run > "$D/vitest.log" 2>&1 ) || echo "probe run $i vitest exit=$?"
     node "$S/hook-probe-read.mjs" --coverage-dir "$D/cov" --meta "$D/meta.jsonl" --out "$D/markers.json" | cut -c1-600
   done ;;
