@@ -1,0 +1,58 @@
+{
+  "note": "Inputs of the dry run of PROTOCOL_baseline_copy_dry_run.md, hashed BEFORE any run. If an input differs when the run starts, stop and record the lap as void. Hashes written after the last script edit of 2026-12-12; the committed protocol and scripts are the ones listed.",
+  "repoHead": "f860ad587b9e564cfc85cee96fc8a9b2a98ee764",
+  "repoFiles": {
+    "PROTOCOL_baseline_copy_dry_run.md": "b64d322ca681e4f75c965361c7f58c9e0c5ef7154aeb001aa8d93d1fb95e4013",
+    "scripts/baseline-dryrun-run.sh": "c4195fb7d5bf7de25932b85dbef92dd5cc24cb5566c859b95c6118ce1d23feb2",
+    "scripts/baseline-dryrun-merge.mjs": "d74aef0650ed9307fdf8e3aa6b0d82d452f46fe3e81c0967f2735efb7a8d16ae",
+    "scripts/baseline-dryrun-analysis.mjs": "7883060f3effca4931251e6dce62fd8c59686133a00d66fb8447bfcae381b6fd",
+    "scripts/coverage-to-functions.mjs": "960eb1e55a5b94b7ee8428fd5785af7a7420010d537bb5c23d152e4217fa4b6e",
+    "scripts/must-reach.mjs": "e0f19dc8d72117c918a09c23472ef8525f5297606324c164ea2b58e63bc1b78d",
+    "scripts/lib.mjs": "1f66c10f72d0a8d0f11f3716f246bbc1759701d00fc88f0d5272d8ce629c4041",
+    "scripts/baseline-workspace-check.mjs": "f4890cb81a58323caee2b9138451f898d28f03c65ac949c7dcf87b767365be16",
+    "env-record/check-c1.json": "5c83f33fac10044d2fd5762b7f42c6e42fff989cf7c44326f2e9f690f8f2e56b",
+    "G1B_SCOPE_LOCK_vendure.md": "c6b97018b263e86a02f6fad782cc263fe3a93770e07565e1c95f84de264a5480"
+  },
+  "hook": {
+    "records/coverage-hook.mjs": "85e1c2156e0ebc7619c1afb6970aa9f5859ed7357c236c34ffebc287061a278b"
+  },
+  "workspace": {
+    "MANIFEST.json": "7e28a49ee97df3e496c22d655b99c1585b7cc85ca645d6ac226382d1ecc7b9a3",
+    "MANIFEST.sha256": "016350d970d6a63b18fc094a058bfd68505b123d94e15ae6e90849fe26f7fc93",
+    "INSERT_RECORD.json": "a5c9d36ec0edea54cd23cdeaa5f6da48882cd3fc7e9e44f6bd1877ef866e110b",
+    "packages/core/e2e/order-promotion.e2e-spec.ts": "02be3de04e6a98995c2085c5366fcd4a1c4821e7085bec05d75fffc99cb276d1",
+    "packages/core/e2e/shop-auth.e2e-spec.ts": "a8a9c3c2d9f75d09234ea242ce9a9989d38fd0db96162ba04e26347a2c23400b",
+    "packages/core/tsconfig.json": "c9c45a17ba62fa01146fdebc596e3b082c6feea37c4de2e51b81fd6b3d77412d",
+    "tsconfig.json": "e2825b9f270aa924ea42af876988a50763b189dabf6b1294480fd5b206c46297"
+  },
+  "baseConfig": {
+    "vendure/e2e-common/vitest.config.mts": "6f608d1f7e7d9fd6d0557a699b7b8d143ec887077679c6afa7012347187d53ba"
+  },
+  "proposals": {
+    "p4-request/test-proposal.json": "c1014e5f249939a458c49e63caca69c1bafe3e5889e3c23a8d3fc09f9aef3049",
+    "baseline-request/baseline-proposal.json": "304bd091cb1273170e086c1a6c93be74a040c4cda3dd367c9163a7ce8ca4b7e0",
+    "for-writer/step-map.json": "1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8"
+  },
+  "stepmaps": {
+    "stepmap-order-promotion.json": "cfa22812b1f9711d2c6f450ed48880f674dc59e110dfa2833c646d19e9464b8c",
+    "stepmap-order.json": "38e40e0016185f19d69e8d72999cf259b15193738bf84c120cca71d5f9e3d790",
+    "stepmap-shop-auth.json": "4737da4160114cf767f63b0b64e20b8cb78aaaea0be8e217e4498ac82c6e9a37",
+    "stepmap-shop-order.json": "8ff243eec6a46021083e7d40691bf9f868f878a4fabbd6c8851abe7a08e384f4"
+  },
+  "exploratoryComparisonData": {
+    "hook-borrow-check/conv": "50b4d111fbefb712dd9d6ff6873bbe831a1246fd7e8ad9e1c3a9bc02b09c3c40 (12 files)",
+    "hook-borrow-check/mr": "08055b0cd5d78cd7e77e2389dd5db5111be18a6d3a44d8b1cdbf82551e7c3928 (46 files)",
+    "hook-borrow-check/tables/tables.json": "95fc4cf79531a68fc81b343f3fc0b5d53803f0057f8a9ffacae74008844b2033"
+  },
+  "versions": {
+    "node": "v22.20.0",
+    "vitest": "3.2.4",
+    "typescript": "6.0.3"
+  },
+  "vendureCommit": "13b5a596ca20c251c4e0005a091cc2d7354021e3",
+  "voidLapsKeptAsHistory": [
+    "workspace attempt 1 (incomplete file closure, row dd)",
+    "workspace attempt 2 and its preflight C7 attempt 1 (row dg)"
+  ],
+  "command": "ATT=attempt1 bash bench/g1b-discovery/scripts/baseline-dryrun-run.sh run | convert | mustreach | analyze"
+}
