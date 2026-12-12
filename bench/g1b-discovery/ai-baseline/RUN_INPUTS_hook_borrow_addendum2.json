@@ -1,0 +1,5 @@
+{
+  "note": "Addendum 2 to RUN_INPUTS_hook_borrow.json. Stages probe (attempt 2), convert and analyze had run when the crosscheck stage failed for a harness reason unrelated to any result: the runner read the proposal with require() on a path form that Node on Windows does not resolve (MODULE_NOT_FOUND). No crosscheck output existed. Only the runner changed (two lines that read the baseline test names now pass the path as an argument). The analysis script, the other scripts, the probe files and all data inputs are unchanged.",
+  "previousRunnerSha256": "812d795ce92327c7108b810729fc5c7dfd8b636198f6202f65f7216b774e841f",
+  "runnerSha256": "acd2372868b3fc5b14c68d9285634af44853b867abbeeca56fd224f557e13daa"
+}

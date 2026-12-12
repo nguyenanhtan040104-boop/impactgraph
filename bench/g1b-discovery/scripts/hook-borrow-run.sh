@@ -32,8 +32,8 @@ crosscheck)
     local spec=$1 bspec=$2 name=$3 label=$4; local runs="$OUT/conv/run-$spec-r1.json,$OUT/conv/run-$spec-r2.json,$OUT/conv/run-$spec-r3.json"
     if [ "$spec" = "$bspec" ]; then node "$S/must-reach.mjs" --runs "$runs" --out-dir "$OUT/mr/${label//[|:]/_}" --baseline-test "$name" --i3b-runs "$I3B" | cut -c1-400
     else node "$S/must-reach.mjs" --runs "$runs" --out-dir "$OUT/mr/${label//[|:]/_}" --baseline-test "$name" --baseline-runs "$OUT/conv/run-$bspec-r1.json,$OUT/conv/run-$bspec-r2.json,$OUT/conv/run-$bspec-r3.json" --i3b-runs "$I3B" | cut -c1-400; fi; }
-  N_SO=$(node -e "const p=require('$PROP')['shop-order.e2e-spec.ts'].test;console.log([...p.describePath,p.title].join(' > '))")
-  N_OR=$(node -e "const p=require('$PROP')['order.e2e-spec.ts'].test;console.log([...p.describePath,p.title].join(' > '))")
+  N_SO=$(node -e "const p=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))['shop-order.e2e-spec.ts'].test;console.log([...p.describePath,p.title].join(' > '))" "$PROP")
+  N_OR=$(node -e "const p=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))['order.e2e-spec.ts'].test;console.log([...p.describePath,p.title].join(' > '))" "$PROP")
   mr shop-order shop-order "$N_SO" "shop-order|own|shop-order:205"; mr shop-order order "$N_OR" "shop-order|borrowed|order:227"
   mr order order "$N_OR" "order|own|order:227"; mr order shop-order "$N_SO" "order|borrowed|shop-order:205"
   for sp in order-promotion shop-auth; do mr $sp order "$N_OR" "$sp|borrowed|order:227"; mr $sp shop-order "$N_SO" "$sp|borrowed|shop-order:205"; done ;;
