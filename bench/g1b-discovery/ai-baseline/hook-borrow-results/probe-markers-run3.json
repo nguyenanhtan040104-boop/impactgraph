@@ -1,0 +1,118 @@
+{
+  "note": "Marker to phase labels, from raw V8 coverage; a marker with an empty list was not called in any recorded phase.",
+  "rows": [
+    {
+      "seq": 1,
+      "phase": "gap",
+      "name": "beforeAll",
+      "called": []
+    },
+    {
+      "seq": 2,
+      "phase": "gap",
+      "name": "before: T0",
+      "called": [
+        "M1"
+      ]
+    },
+    {
+      "seq": 3,
+      "phase": "test",
+      "name": "T0",
+      "called": [
+        "M2",
+        "M3",
+        "M8",
+        "MT0"
+      ]
+    },
+    {
+      "seq": 4,
+      "phase": "gap",
+      "name": "before: nested > T1",
+      "called": [
+        "M5"
+      ]
+    },
+    {
+      "seq": 5,
+      "phase": "test",
+      "name": "nested > T1",
+      "called": [
+        "M2",
+        "M3",
+        "M6",
+        "M7",
+        "MT1"
+      ]
+    },
+    {
+      "seq": 6,
+      "phase": "gap",
+      "name": "before: nested > T2",
+      "called": []
+    },
+    {
+      "seq": 7,
+      "phase": "test",
+      "name": "nested > T2",
+      "called": [
+        "M2",
+        "M3",
+        "M6",
+        "M7",
+        "MT2"
+      ]
+    },
+    {
+      "seq": 8,
+      "phase": "gap",
+      "name": "afterAll",
+      "called": [
+        "M4"
+      ]
+    }
+  ],
+  "markers": {
+    "M1": [
+      "gap|before: T0"
+    ],
+    "M2": [
+      "test|T0",
+      "test|nested > T1",
+      "test|nested > T2"
+    ],
+    "M3": [
+      "test|T0",
+      "test|nested > T1",
+      "test|nested > T2"
+    ],
+    "M4": [
+      "gap|afterAll"
+    ],
+    "M5": [
+      "gap|before: nested > T1"
+    ],
+    "M6": [
+      "test|nested > T1",
+      "test|nested > T2"
+    ],
+    "M7": [
+      "test|nested > T1",
+      "test|nested > T2"
+    ],
+    "M8": [
+      "test|T0"
+    ],
+    "M9": [],
+    "MT0": [
+      "test|T0"
+    ],
+    "MT1": [
+      "test|nested > T1"
+    ],
+    "MT2": [
+      "test|nested > T2"
+    ]
+  }
+}

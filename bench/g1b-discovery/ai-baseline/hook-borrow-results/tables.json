@@ -1,0 +1,409 @@
+{
+  "note": "Descriptive tables only. No baseline is approved by this output. Function keys are file:line:name.",
+  "tables": {
+    "A2": [
+      {
+        "spec": "shop-order",
+        "test": "shop-order:205",
+        "run": 1,
+        "deltaSize": 148,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1878,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J2-S3"
+        ]
+      },
+      {
+        "spec": "shop-order",
+        "test": "shop-order:205",
+        "run": 2,
+        "deltaSize": 148,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1588,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J2-S3"
+        ]
+      },
+      {
+        "spec": "shop-order",
+        "test": "shop-order:205",
+        "run": 3,
+        "deltaSize": 148,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1552,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J2-S3"
+        ]
+      },
+      {
+        "spec": "order",
+        "test": "order:227",
+        "run": 1,
+        "deltaSize": 167,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1962,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J1-S3",
+          "J1-S4",
+          "J2-S3"
+        ]
+      },
+      {
+        "spec": "order",
+        "test": "order:227",
+        "run": 2,
+        "deltaSize": 170,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1683,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J1-S3",
+          "J1-S4",
+          "J2-S3"
+        ]
+      },
+      {
+        "spec": "order",
+        "test": "order:227",
+        "run": 3,
+        "deltaSize": 167,
+        "entrypointsInDelta": [],
+        "gapBeforeSize": 0,
+        "entrypointsInGapBefore": [],
+        "setupBucketSize": 1683,
+        "entrypointsInSetupBucket": [
+          "J1-S1",
+          "J1-S2a",
+          "J1-S2b",
+          "J1-S3",
+          "J1-S4",
+          "J2-S3"
+        ]
+      }
+    ],
+    "B1": [
+      {
+        "recipient": "shop-order",
+        "test": "shop-order:205",
+        "borrowed": false,
+        "deltaIntersection": 148,
+        "deltaUnion": 148,
+        "entrypointsInIntersection": [],
+        "entrypointsInUnion": [],
+        "intersectionInBootOfRecipient": 1,
+        "unionInBootOfRecipient": 1
+      },
+      {
+        "recipient": "order",
+        "test": "order:227",
+        "borrowed": false,
+        "deltaIntersection": 167,
+        "deltaUnion": 170,
+        "entrypointsInIntersection": [],
+        "entrypointsInUnion": [],
+        "intersectionInBootOfRecipient": 0,
+        "unionInBootOfRecipient": 0
+      },
+      {
+        "recipient": "order-promotion",
+        "test": "order:227",
+        "borrowed": true,
+        "deltaIntersection": 167,
+        "deltaUnion": 170,
+        "entrypointsInIntersection": [],
+        "entrypointsInUnion": [],
+        "intersectionInBootOfRecipient": 0,
+        "unionInBootOfRecipient": 0
+      },
+      {
+        "recipient": "shop-auth",
+        "test": "order:227",
+        "borrowed": true,
+        "deltaIntersection": 167,
+        "deltaUnion": 170,
+        "entrypointsInIntersection": [],
+        "entrypointsInUnion": [],
+        "intersectionInBootOfRecipient": 0,
+        "unionInBootOfRecipient": 0
+      }
+    ],
+    "B2": [
+      {
+        "recipient": "order-promotion",
+        "donor": "order:227",
+        "donorIntersection": 167,
+        "donorUnion": 170,
+        "unionInRecipientBoot": 0,
+        "unionInRecipientGapUnion": 163,
+        "unionRunByRecipientTests": 162,
+        "unionNeverRunByRecipient": 8,
+        "intersectionInRecipientBoot": 0,
+        "intersectionRunByRecipientTests": 159
+      },
+      {
+        "recipient": "shop-auth",
+        "donor": "order:227",
+        "donorIntersection": 167,
+        "donorUnion": 170,
+        "unionInRecipientBoot": 0,
+        "unionInRecipientGapUnion": 151,
+        "unionRunByRecipientTests": 165,
+        "unionNeverRunByRecipient": 5,
+        "intersectionInRecipientBoot": 0,
+        "intersectionRunByRecipientTests": 162
+      }
+    ],
+    "B3": [
+      {
+        "spec": "order-promotion",
+        "step": "J1-S1",
+        "bootOnly": 532,
+        "donorOrder227": 377,
+        "donorShopOrder205": 393,
+        "symDiff_b_c": 96
+      },
+      {
+        "spec": "order-promotion",
+        "step": "J4-S1",
+        "bootOnly": 353,
+        "donorOrder227": 224,
+        "donorShopOrder205": 257,
+        "symDiff_b_c": 67
+      },
+      {
+        "spec": "order-promotion",
+        "step": "J4-S2",
+        "bootOnly": 532,
+        "donorOrder227": 377,
+        "donorShopOrder205": 393,
+        "symDiff_b_c": 96
+      },
+      {
+        "spec": "order-promotion",
+        "step": "J4-S4",
+        "bootOnly": 331,
+        "donorOrder227": 202,
+        "donorShopOrder205": 235,
+        "symDiff_b_c": 67
+      },
+      {
+        "spec": "shop-auth",
+        "step": "J2-S1",
+        "bootOnly": 234,
+        "donorOrder227": 106,
+        "donorShopOrder205": 141,
+        "symDiff_b_c": 57
+      },
+      {
+        "spec": "shop-auth",
+        "step": "J2-S2",
+        "bootOnly": 207,
+        "donorOrder227": 100,
+        "donorShopOrder205": 98,
+        "symDiff_b_c": 46
+      },
+      {
+        "spec": "shop-auth",
+        "step": "J2-S3",
+        "bootOnly": 207,
+        "donorOrder227": 100,
+        "donorShopOrder205": 99,
+        "symDiff_b_c": 45
+      },
+      {
+        "spec": "shop-auth",
+        "step": "J2-S4a",
+        "bootOnly": 161,
+        "donorOrder227": 70,
+        "donorShopOrder205": 73,
+        "symDiff_b_c": 25
+      },
+      {
+        "spec": "shop-auth",
+        "step": "J2-S4b",
+        "bootOnly": 222,
+        "donorOrder227": 123,
+        "donorShopOrder205": 119,
+        "symDiff_b_c": 42
+      }
+    ],
+    "B4": [
+      {
+        "spec": "shop-order",
+        "step": "J1-S2a",
+        "own": "shop-order:205",
+        "ownCandidates": 188,
+        "borrowed": "order:227",
+        "borrowedCandidates": 171,
+        "symDiff": 43
+      },
+      {
+        "spec": "shop-order",
+        "step": "J1-S2b",
+        "own": "shop-order:205",
+        "ownCandidates": 256,
+        "borrowed": "order:227",
+        "borrowedCandidates": 220,
+        "symDiff": 78
+      },
+      {
+        "spec": "shop-order",
+        "step": "J1-S3",
+        "own": "shop-order:205",
+        "ownCandidates": 311,
+        "borrowed": "order:227",
+        "borrowedCandidates": 276,
+        "symDiff": 77
+      },
+      {
+        "spec": "shop-order",
+        "step": "J1-S4",
+        "own": "shop-order:205",
+        "ownCandidates": 307,
+        "borrowed": "order:227",
+        "borrowedCandidates": 274,
+        "symDiff": 79
+      },
+      {
+        "spec": "shop-order",
+        "step": "J4-S3",
+        "own": "shop-order:205",
+        "ownCandidates": 270,
+        "borrowed": "order:227",
+        "borrowedCandidates": 236,
+        "symDiff": 66
+      },
+      {
+        "spec": "order",
+        "step": "J3-S1",
+        "own": "order:227",
+        "ownCandidates": 470,
+        "borrowed": "shop-order:205",
+        "borrowedCandidates": 495,
+        "symDiff": 89
+      },
+      {
+        "spec": "order",
+        "step": "J3-S2",
+        "own": "order:227",
+        "ownCandidates": 228,
+        "borrowed": "shop-order:205",
+        "borrowedCandidates": 249,
+        "symDiff": 55
+      },
+      {
+        "spec": "order",
+        "step": "J3-S3",
+        "own": "order:227",
+        "ownCandidates": 234,
+        "borrowed": "shop-order:205",
+        "borrowedCandidates": 254,
+        "symDiff": 56
+      },
+      {
+        "spec": "order",
+        "step": "J3-S4",
+        "own": "order:227",
+        "ownCandidates": 530,
+        "borrowed": "shop-order:205",
+        "borrowedCandidates": 560,
+        "symDiff": 88
+      },
+      {
+        "spec": "order",
+        "step": "J3-S5",
+        "own": "order:227",
+        "ownCandidates": 173,
+        "borrowed": "shop-order:205",
+        "borrowedCandidates": 195,
+        "symDiff": 54
+      }
+    ]
+  },
+  "crossCheckExpected": {
+    "shop-order|own|shop-order:205": {
+      "J1-S2a": 188,
+      "J1-S2b": 256,
+      "J1-S3": 311,
+      "J1-S4": 307,
+      "J4-S3": 270
+    },
+    "shop-order|borrowed|order:227": {
+      "J1-S2a": 171,
+      "J1-S2b": 220,
+      "J1-S3": 276,
+      "J1-S4": 274,
+      "J4-S3": 236
+    },
+    "order|own|order:227": {
+      "J3-S1": 470,
+      "J3-S2": 228,
+      "J3-S3": 234,
+      "J3-S4": 530,
+      "J3-S5": 173
+    },
+    "order|borrowed|shop-order:205": {
+      "J3-S1": 495,
+      "J3-S2": 249,
+      "J3-S3": 254,
+      "J3-S4": 560,
+      "J3-S5": 195
+    },
+    "order-promotion|borrowed|order:227": {
+      "J1-S1": 377,
+      "J4-S1": 224,
+      "J4-S2": 377,
+      "J4-S4": 202
+    },
+    "order-promotion|borrowed|shop-order:205": {
+      "J1-S1": 393,
+      "J4-S1": 257,
+      "J4-S2": 393,
+      "J4-S4": 235
+    },
+    "shop-auth|borrowed|order:227": {
+      "J2-S1": 106,
+      "J2-S2": 100,
+      "J2-S3": 100,
+      "J2-S4a": 70,
+      "J2-S4b": 123
+    },
+    "shop-auth|borrowed|shop-order:205": {
+      "J2-S1": 141,
+      "J2-S2": 98,
+      "J2-S3": 99,
+      "J2-S4a": 73,
+      "J2-S4b": 119
+    }
+  },
+  "sharedTestNote": "J1-S1 and J4-S2 share one test (DECISIONS row ch); their rows are not two independent results.",
+  "i3bFilesExcluded": [
+    "cache/cache-ttl-provider.ts",
+    "common/configurable-operation.ts",
+    "config/system/in-memory-cache-strategy.ts"
+  ]
+}
