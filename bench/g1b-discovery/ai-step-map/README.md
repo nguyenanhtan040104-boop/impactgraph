@@ -1,0 +1,9 @@
+# Blind AI step-map selection (not gate evidence)
+
+On 2026-12-12 a new Codex chat was launched with configured model `gpt-6.1-sol` and no inherited conversation context. The chat self-described its model as “Codex, based on GPT-6” and did not independently identify a more specific backend; the configuration and self-description are recorded separately rather than reconciled by assumption. The chat reported opening only the isolated input packet, reading seven pinned Vendure e2e spec copies, and running no tests or scripts. Its blindness and expertise statements are unverified.
+
+The raw filled map selected one primary test for each of the 19 R3 steps. It remains outside this repository because it contains Vendure test-title text. SHA-256: `1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8`. The separate report remains outside this repository, SHA-256 `ce8152569d5f0a2472a309ea8ac48d2313bdd34eeebb4f60553a4604135d084c`. The isolated input manifest is `INPUT_SHA256SUMS`, SHA-256 `1e2cc47ff5bbd1d50683e0dd1c5073568a0b186d6fcf13759e6e9dcf9a447bb2`.
+
+`step-map-identifiers.csv` contains only step IDs, spec file names and test-start lines; SHA-256 `c400f93ad039c3324a32ef3ad9f3ac0c0615038c97189dadb2ae4ad9e1d2687e`. The coordinator checked that all 19 entries are filled, the JSON parses, the cited files and titles exist in the isolated copies, and all supplied input files other than the filled template still match their manifest hashes. This is a structure and exact-title check, not a judgment that every selected test is the best semantic match.
+
+The AI report itself flags that J1-S1 and J4-S2 share one test, that the selected J3-S3 test asserts shipping but not delivery, and that some tests depend on prior suite setup. The map has not been run for coverage or approved as a gate step map. The scope lock remains DRAFT and the AI-writer exception in section 5.2b is not human S-B review.

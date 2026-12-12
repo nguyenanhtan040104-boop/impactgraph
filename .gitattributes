@@ -2,3 +2,4 @@
 bench/** linguist-documentation
 examples/** linguist-documentation
 bench/codex-labels-2026-12-11/** -text -eol whitespace=cr-at-eol
+bench/g1b-discovery/ai-step-map/INPUT_SHA256SUMS -text -eol whitespace=cr-at-eol
