@@ -81,4 +81,14 @@ The other steps' output of each run is not used. Rule U24 as written: boot entry
 
 ## 10. Not done
 
-No run, no gate coverage, no draw, no analyzer run, no push. A permission to run is asked separately after the owner has seen this protocol.
+No run, no gate coverage, no draw, no analyzer run, no push. A permission to run is asked separately after the owner has seen this protocol and its addendum.
+
+## 11. Addendum 1 (2026-12-12, after commit e143277; commit e143277 stays as history)
+
+The owner held the run until two operating points were fixed. This addendum changes how the run is launched, not what is measured; sections 1 to 10 stand.
+
+1. **All inputs are verified before anything is created.** `scripts/baseline-dryrun-inputs.mjs --verify` recomputes every value of the inputs file (the repository files of this protocol, scripts and lock; the coverage hook; the workspace manifest, insert record, both specs and both tsconfig copies; the base config; the three proposal files; the four step maps; the exploratory conversion, candidate and table data; the versions of node, vitest and typescript; the clone's commit and that no tracked file of the clone is modified) and compares each with the stored value, together with the inputs file's own sha256 given by the operator from DECISIONS row dl. Every stage does this first, writes the result to `<g1b-env>/baseline-dryrun/verify/<attempt>-<stage>-check<N>.json` (a new file each time), and stops with exit code 3 before creating the run folder or the stage folder if anything differs. The result file is kept either way.
+2. **Four commands, one per stage, in order, never chained.** `run`, `convert`, `mustreach`, `analyze`, each as its own command line (the `|` that appeared in the first inputs file listed the four names, it is not a pipe). Each stage writes its own `stdout.txt`, `stderr.txt`, `exit-code.txt` and `stage-record.json` under `<run folder>/stages/<stage>/`. A stage starts only if the previous stage has a record with exit code 0 (otherwise exit code 4); a stage folder that exists is never reused. The stage exit code is the harness result; the vitest exit code of each of the six test runs is a result of the run (a failing test does not stop the stages) and is read from the table E1.
+3. **The inputs file is now `baseline-copy-dryrun/RUN_INPUTS_dryrun_v2.json`**, written by the same script that verifies it (one code path). The first file stays in the repository as history; its protocol and runner hashes no longer match.
+4. **Tested without running Vendure:** the verify mode on the real inputs gives all equal; a copy with one hash changed gives exit code 1; the runner on a folder where the inputs do not exist stops with exit code 3 and creates no run folder. **Not tested:** stages themselves (they run tests), the stage-record writer, the exit-code 4 path, the analysis on new data.
+5. Unchanged: the dry run is not gate evidence and approves no baseline; no gate draw, no analyzer run, no push.
