@@ -1,0 +1,5 @@
+spec_for,test_spec,test_start_line,borrowed,borrowed_from_spec,borrowed_from_line
+shop-order.e2e-spec.ts,shop-order.e2e-spec.ts,205,no,,
+order.e2e-spec.ts,order.e2e-spec.ts,227,no,,
+order-promotion.e2e-spec.ts,order.e2e-spec.ts,227,yes,order.e2e-spec.ts,227
+shop-auth.e2e-spec.ts,order.e2e-spec.ts,227,yes,order.e2e-spec.ts,227
