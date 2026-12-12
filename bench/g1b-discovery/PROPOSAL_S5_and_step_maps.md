@@ -1,6 +1,6 @@
 # Proposal: S5 with `core/dist`, and who writes the step maps (G1b, DRAFT, nothing decided)
 
-Update 2026-12-12: the owner chose O2 for S5 and S-A for the step map (no fallback test rule; if a chosen test cannot run, stop and record). These choices are written into the lock for review as 3.3a and 5.2a (DECISIONS row bz); the lock stays DRAFT and nothing is performed. The text below is the proposal as it was before the choice and is kept unchanged.
+Update 2026-12-12 (later the same day): S-B replaces S-A for the gate run (DECISIONS row ca; the step map is written by a person who has not seen the exploratory maps or results). Earlier update: the owner chose O2 for S5 and S-A for the step map (no fallback test rule; if a chosen test cannot run, stop and record). These choices are written into the lock for review as 3.3a and 5.2a (DECISIONS row bz); the lock stays DRAFT and nothing is performed. The text below is the proposal as it was before the choice and is kept unchanged.
 
 Status: a proposal from the analyzer author for the owner. It changes no rule. The lock (`G1B_SCOPE_LOCK_vendure.md`) is unchanged and stays DRAFT. No gate draw, no analyzer run, no gate coverage. These are items 1 and 3 of the OPEN list in DECISIONS row bx (lock 13.2). Items 2, 4, 5, 6 and 7 of that list are not touched here.
 
