@@ -234,6 +234,14 @@ Status as of 2026-12-09: every step below is marked `SRC; EXP (owner)`. `SRC` is
 - **No person is named.** Until a person who meets this description is named, G1b stays DRAFT: no gate sample is drawn and no gate coverage is collected. Who qualifies, and how this is checked beyond the writer's own written statement, is not decided here (the lock accepted the journey owner's qualification without an independent check, see 4; the same limit applies).
 - Not decided here: the choice of the baseline tests (6.4a); whether giving the neutral list to another person raises the question of U18 (see 13.2).
 
+### 5.2b AI step-map writer (owner choice, 2026-12-12; exception to S-B for a future amended run)
+
+The owner asked for a new chat using a different configured model (for example GPT-6.1) to write the step map. This replaces the **person** requirement of S-B in 5.2a for a run explicitly declared to use this exception. It does not make the AI chat a person or a Vendure expert, and does not satisfy the original S-B independence claim. This decision was made after the exploratory maps and results were seen. It does not lock this DRAFT, authorize a gate draw, or authorize coverage or analysis.
+
+The writer must be a new chat with no inherited conversation context. It receives only the pinned Vendure checkout's relevant e2e spec files, neutral definitions of the 19 R3 steps, and an empty step-map template. It must not receive the exploratory maps, candidate counts, labels, draws, coverage, analyzer output, or the rest of this lock. It chooses one primary test per step from the source, records the exact spec path, describe path, test title and source line, and reports uncertainty rather than guessing. The coordinating session checks format and exact title matches, not semantic suitability. The writer states its configured model as presented to the coordinator, its own model statement, the files it opened, the date, and whether it saw excluded material; these statements and the separation of chats are recorded but cannot independently prove blindness or domain expertise.
+
+The completed map, input manifest and statement are hashed and committed before gate coverage. The owner reviews the map for completeness without replacing individual choices after seeing coverage; any correction is a separately recorded finding, not a silent edit. Every report using this exception says that the map was chosen by an AI chat after an amendment adopted after exploratory results, not by a person blind to those results. S-B remains the rule for runs not explicitly declared to use this exception. No baseline-test choice is made by this section.
+
 ### 5.3 Known weakness stated in advance
 
 Many Vendure e2e files are stateful sequences (later tests rely on earlier ones, shared database). A single test often cannot be run alone. So step-level isolation is not a given (section 6.3).
