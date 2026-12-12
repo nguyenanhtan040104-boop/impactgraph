@@ -4,7 +4,10 @@
 # Needs the owner's explicit authorization to run (the protocol file says so). Not for gate coverage.
 set -e
 E="${E:-$HOME/Downloads/g1b-env}"; A="${A:-$HOME/Downloads/g1b-ai-stepmap}"
-R="$(cd "$(dirname "$0")/../../.." && pwd)"; S="$R/bench/g1b-discovery/scripts"
+R="$(cd "$(dirname "$0")/../../.." && pwd)"
+# Windows Node does not resolve /c/... inside comma-separated lists: use drive-letter paths when cygpath exists
+if command -v cygpath >/dev/null 2>&1; then E="$(cygpath -m "$E")"; A="$(cygpath -m "$A")"; R="$(cygpath -m "$R")"; fi
+S="$R/bench/g1b-discovery/scripts"
 OUT="$E/hook-borrow-check"; MAP="$A/for-writer/step-map.json"; PROP="$A/baseline-request/baseline-proposal.json"
 export NODE_PATH="$E/vendure/node_modules"
 raw() { case "$1" in shop-order) echo "J1 $E/cov/J1-r$2 $E/cov/J1-r$2-meta.jsonl";; order) echo "J3 $E/cov/J3-r$2 $E/cov/J3-r$2-meta.jsonl";;

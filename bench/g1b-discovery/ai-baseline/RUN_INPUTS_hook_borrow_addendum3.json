@@ -1,0 +1,5 @@
+{
+  "note": "Addendum 3 to RUN_INPUTS_hook_borrow.json. The cross-check stage failed a second time for a harness reason unrelated to any result: with /c/... style paths, Windows Node resolved the later entries of comma-separated lists as C:\\c\\... (ENOENT) at the first must-reach call, before any output was written (no mr folder existed). Only the runner changed: it now converts E, A and R with cygpath -m when available. No script, probe file, rule or data input changed.",
+  "previousRunnerSha256": "acd2372868b3fc5b14c68d9285634af44853b867abbeeca56fd224f557e13daa",
+  "runnerSha256": "669ce4c23cf8fe18ad95efe5ff4e5d6417960337089074c46b0c27a39664b847"
+}
