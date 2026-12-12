@@ -47,10 +47,28 @@ while (queue.length) {
     if (isFile(t)) { runtimeRefs.push({ from: relative(clone, f).split("\\").join("/"), path: rel }); queue.push(t); } else notFiles.push({ from: relative(clone, f).split("\\").join("/"), path: rel });
   }
 }
+// tsconfig files (owner decision after the failed C7 attempt 1, DECISIONS rows dg and dh): the compile plugin looks for tsconfig.json from the folder of each file upwards.
+// Added: every tsconfig.json in the folders on the path from the two specs up to the clone root, and the files they extend (relative paths only; a bare package in extends is reported, not followed).
+const tsconfigFiles = [], extendsUnresolved = [];
+const addTs = (p, why) => { if (!closure.has(p)) { closure.add(p); tsconfigFiles.push({ path: relative(clone, p).split("\\").join("/"), why }); } };
+const followExtends = (p) => {
+  const cfg = ts.readConfigFile(p, ts.sys.readFile);
+  if (cfg.error) { extendsUnresolved.push({ from: relative(clone, p).split("\\").join("/"), problem: "unreadable" }); return; }
+  const ex = cfg.config?.extends; const list = ex === undefined ? [] : Array.isArray(ex) ? ex : [ex];
+  for (const e of list) {
+    if (!e.startsWith(".")) { extendsUnresolved.push({ from: relative(clone, p).split("\\").join("/"), extends: e, problem: "bare package, not followed" }); continue; }
+    let q = resolve(dirname(p), e); if (!q.endsWith(".json")) q += ".json";
+    if (isFile(q)) { const had = closure.has(q); addTs(q, "extended by " + relative(clone, p).split("\\").join("/")); if (!had) followExtends(q); } else extendsUnresolved.push({ from: relative(clone, p).split("\\").join("/"), extends: e, problem: "file not found" });
+  }
+};
+const walkUp = (dir) => { const out = []; let d = dir; for (;;) { const c = join(d, "tsconfig.json"); if (isFile(c)) out.push(c); if (d === clone) break; const up = dirname(d); if (up === d || !up.startsWith(clone)) break; d = up; } return out; };
+for (const s of SPECS) for (const c of walkUp(dirname(join(clone, s)))) { const had = closure.has(c); addTs(c, "on the path from a spec to the clone root"); if (!had) followExtends(c); }
+const otherDirs = new Set([...closure].filter((p) => !p.endsWith("tsconfig.json")).map((p) => dirname(p)));
+const tsconfigOnOtherFolders = []; for (const dd of otherDirs) for (const c of walkUp(dd)) if (!closure.has(c)) tsconfigOnOtherFolders.push(relative(clone, c).split("\\").join("/"));
 const rels = [...closure].map((f) => relative(clone, f).split("\\").join("/")).sort();
 for (const r of rels) { const dst = join(out, r); mkdirSync(dirname(dst), { recursive: true }); copyFileSync(join(clone, r), dst); }
 const manifest = rels.map((r) => ({ path: r, pinnedSha256: fileSha(join(clone, r)), copySha256: fileSha(join(out, r)) }));
-writeFileSync(join(out, "MANIFEST.json"), JSON.stringify({ note: "Written BEFORE any test was added. Every file is a byte copy of the pinned file.", fileCount: manifest.length, unresolvedRelativeImports: unresolved, runtimeReferencedFiles: runtimeRefs, runtimePathsNotFiles: notFiles, files: manifest }, null, 2) + "\n");
+writeFileSync(join(out, "MANIFEST.json"), JSON.stringify({ note: "Written BEFORE any test was added. Every file is a byte copy of the pinned file.", fileCount: manifest.length, tsconfigFilesAdded: tsconfigFiles, tsconfigExtendsNotFollowed: extendsUnresolved, tsconfigOnOtherClosureFoldersNotCopied: [...new Set(tsconfigOnOtherFolders)].sort(), unresolvedRelativeImports: unresolved, runtimeReferencedFiles: runtimeRefs, runtimePathsNotFiles: notFiles, files: manifest }, null, 2) + "\n");
 const manifestSha = fileSha(join(out, "MANIFEST.json"));
 writeFileSync(join(out, "MANIFEST.sha256"), manifestSha + "\n");
 
