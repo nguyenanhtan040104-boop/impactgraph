@@ -17,7 +17,7 @@ if (out.startsWith(clone)) throw new Error("workspace must be outside the clone"
 const SPECS = ["packages/core/e2e/order-promotion.e2e-spec.ts", "packages/core/e2e/shop-auth.e2e-spec.ts"];
 const fileSha = (p) => sha256(readFileSync(p));
 const isFile = (p) => existsSync(p) && statSync(p).isFile();
-const EXT = ["", ".ts", ".tsx", ".d.ts", ".json", "/index.ts", "/index.tsx"];
+const EXT = ["", ".ts", ".tsx", ".d.ts", ".js", ".cjs", ".mjs", ".json", "/index.ts", "/index.tsx", "/index.js"];
 function resolveRel(from, spec) {
   const base = resolve(dirname(from), spec);
   const bases = [base]; if (base.endsWith(".js")) bases.push(base.slice(0, -3));
@@ -30,7 +30,7 @@ while (queue.length) {
   const f = queue.pop();
   if (closure.has(f)) continue;
   closure.add(f);
-  if (!/\.(ts|tsx)$/.test(f)) continue;
+  if (!/\.(ts|tsx|js|cjs|mjs)$/.test(f)) continue;
   const text = readFileSync(f, "utf8").split("\r\n").join("\n");
   const sf = ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true);
   const specs = [];
@@ -39,6 +39,7 @@ while (queue.length) {
     ts.forEachChild(n, visit);
   };
   visit(sf);
+  for (const m of text.matchAll(/require\(\s*['"](\.[^'"]*)['"]\s*\)/g)) specs.push(m[1]);
   for (const s of specs) if (s.startsWith(".")) { const r = resolveRel(f, s); if (r) queue.push(r); else unresolved.push({ from: relative(clone, f).split("\\").join("/"), spec: s }); }
   for (const m of text.matchAll(/path\.(?:join|resolve)\(\s*__dirname\s*,\s*['"]([^'"]+)['"]\s*\)/g)) {
     const t = resolve(dirname(f), m[1]);
