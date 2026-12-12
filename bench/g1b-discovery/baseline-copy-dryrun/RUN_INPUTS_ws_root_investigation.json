@@ -1,0 +1,34 @@
+{
+  "note": "Inputs of the read-only investigation, hashed BEFORE it is run. attempt1 is not modified.",
+  "repoHead": "c3199ae72ff13f237fcc508cf1e42657e8956022",
+  "repoFiles": {
+    "PROTOCOL_ws_root_unmapped_investigation.md": "f868abfcd02685e898fef40c7b0b302fd3148cab1dbb7b2083c0a639d0f03fef",
+    "scripts/ws-root-unmapped-investigation.mjs": "313984c048bcad024b60a972b76515c429526d9edd65cded1e8404ed632ab8a9",
+    "scripts/must-reach.mjs": "e0f19dc8d72117c918a09c23472ef8525f5297606324c164ea2b58e63bc1b78d",
+    "scripts/lib.mjs": "1f66c10f72d0a8d0f11f3716f246bbc1759701d00fc88f0d5272d8ce629c4041",
+    "scripts/baseline-dryrun-run.sh": "9b87e5a548afa6abf9fb4f4f0321e2bb51330d12b81380cff6bd8a05e0b2e024",
+    "scripts/baseline-dryrun-merge.mjs": "d74aef0650ed9307fdf8e3aa6b0d82d452f46fe3e81c0967f2735efb7a8d16ae",
+    "scripts/baseline-workspace-check.mjs": "f4890cb81a58323caee2b9138451f898d28f03c65ac949c7dcf87b767365be16",
+    "scripts/coverage-to-functions.mjs": "960eb1e55a5b94b7ee8428fd5785af7a7420010d537bb5c23d152e4217fa4b6e"
+  },
+  "attempt1": {
+    "conv": "749e9dfa168aa6cc1c0ed182e225dd87452820aedbfddbdb4a967ddf791ce508 (18 files)",
+    "mr": "52531515a2aee0c37d360b63983da3da26387c61000970eade50dd459b649d0d (28 files)",
+    "run-order-promotion-r1": "0315b07084a96da119eae158891ea4efb51a587b992acca5c0bad0f14a30dbec (158 files)",
+    "run-order-promotion-r2": "7e0de000b2dd9dceeedb823cf8c6b8f27494f80d36c5125414a57e2332b191fe (158 files)",
+    "run-order-promotion-r3": "32b6df9a16a9745f3355944d5c6f87473b27665e92b1900c00e104211217f9a6 (158 files)",
+    "run-shop-auth-r1": "fe48a80401774b6c78991ad5f7b0a928ad4a286c30366fd839ad69daae062c99 (114 files)",
+    "run-shop-auth-r2": "5153b098ca230816da47ba8aa894322a801fe41ca17a2355dd53bf594f33a874 (114 files)",
+    "run-shop-auth-r3": "d309659245b1ba9855cb8887fc43021daef864235838826cbe3a47febfb59de7 (114 files)",
+    "stages": "341390af404c437faf8f7d61e545f8b969725c072ae9eae31b5981b7b6305ffb (16 files)"
+  },
+  "attempt1Tables": "7135251f209cea4e11419aad532319e9f18f3f19a7c255ec6466e1c0a4af4aef",
+  "other": {
+    "hook-borrow-check/conv": "6d0fbff6999ab5c0c17e2a5750cdc86b8915f42fe85ad2444404646045280be0 (12 files)",
+    "preflight list.json": "0c7d4d92ea5348bce222cf789f5feceb9a992a7e3e5dadc4ebfdf83d380703fe",
+    "attempt3-check.json": "a47a4c05dee18f4ad6c15cfbf63d3f0406321ea50824ef7746ee68f08b97a823",
+    "test-proposal.json": "c1014e5f249939a458c49e63caca69c1bafe3e5889e3c23a8d3fc09f9aef3049",
+    "workspace MANIFEST.json": "7e28a49ee97df3e496c22d655b99c1585b7cc85ca645d6ac226382d1ecc7b9a3"
+  },
+  "command": "node bench/g1b-discovery/scripts/ws-root-unmapped-investigation.mjs --env C:/Users/TAN/Downloads/g1b-env --attempt C:/Users/TAN/Downloads/g1b-env/baseline-dryrun/attempt1 --proposal C:/Users/TAN/Downloads/g1b-ai-stepmap/p4-request/test-proposal.json --scripts bench/g1b-discovery/scripts --out-dir C:/Users/TAN/Downloads/g1b-env/baseline-dryrun-investigation/ws-root-unmapped"
+}
