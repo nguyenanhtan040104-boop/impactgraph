@@ -1,0 +1,2119 @@
+{
+  "note": "Read-only list of I3a-pool functions with a status not counted as resolved (6.3a). Descriptive; not gate evidence; no rule changed.",
+  "seed": 7,
+  "allConsistent": true,
+  "distinctUnresolved": 20,
+  "distinctByCategory": {
+    "qualified-v8-name": 2,
+    "anonymous-source-function": 15,
+    "typescript-enum-function": 3
+  },
+  "distinct": [
+    {
+      "key": "api/resolvers/admin/promotion.resolver.ts:159:PromotionResolver.encodeConditionsAndActions",
+      "file": "api/resolvers/admin/promotion.resolver.ts",
+      "line": 159,
+      "v8Name": "PromotionResolver.encodeConditionsAndActions",
+      "status": "name-mismatch",
+      "category": "qualified-v8-name",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J4-S2",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "PromotionResolver.encodeConditionsAndActions",
+        "cleanName": "PromotionResolver.encodeConditionsAndActions",
+        "startsHere": [
+          {
+            "kind": "PropertyDeclaration",
+            "name": "encodeConditionsAndActions"
+          },
+          {
+            "kind": "PrivateKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "PromotionResolver",
+            "startLine": 30,
+            "endLine": 176
+          },
+          {
+            "kind": "PropertyDeclaration",
+            "name": "encodeConditionsAndActions",
+            "startLine": 159,
+            "endLine": 175
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 159,
+            "endLine": 175
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "encodeConditionsAndActions",
+            "kind": "ArrowFunction",
+            "parentKind": "PropertyDeclaration",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": true
+      }
+    },
+    {
+      "key": "common/constants.ts:60:exports.DEFAULT_PERMISSIONS",
+      "file": "common/constants.ts",
+      "line": 60,
+      "v8Name": "exports.DEFAULT_PERMISSIONS",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "exports.DEFAULT_PERMISSIONS",
+        "cleanName": "exports.DEFAULT_PERMISSIONS",
+        "startsHere": [
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "operation"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          },
+          {
+            "kind": "TemplateExpression",
+            "name": null
+          },
+          {
+            "kind": "TemplateHead",
+            "name": null
+          },
+          {
+            "kind": "TemplateSpan",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 20,
+            "endLine": 88
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 60,
+            "endLine": 60
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "NewExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "common/constants.ts:64:exports.DEFAULT_PERMISSIONS",
+      "file": "common/constants.ts",
+      "line": 64,
+      "v8Name": "exports.DEFAULT_PERMISSIONS",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "exports.DEFAULT_PERMISSIONS",
+        "cleanName": "exports.DEFAULT_PERMISSIONS",
+        "startsHere": [
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "operation"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 20,
+            "endLine": 88
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 64,
+            "endLine": 65
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "NewExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "common/self-refreshing-cache.ts:119:getTimeNow",
+      "file": "common/self-refreshing-cache.ts",
+      "line": 119,
+      "v8Name": "getTimeNow",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "getTimeNow",
+        "cleanName": "getTimeNow",
+        "startsHere": [
+          {
+            "kind": "FirstStatement",
+            "name": null
+          },
+          {
+            "kind": "VariableDeclarationList",
+            "name": null
+          },
+          {
+            "kind": "VariableDeclaration",
+            "name": "getTimeNow"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "QuestionQuestionToken",
+            "name": null
+          },
+          {
+            "kind": "ParenthesizedExpression",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "createSelfRefreshingCache",
+            "startLine": 114,
+            "endLine": 181
+          },
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 119,
+            "endLine": 119
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 119,
+            "endLine": 119
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "ParenthesizedExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "config/logger/vendure-logger.ts:9:",
+      "file": "config/logger/vendure-logger.ts",
+      "line": 9,
+      "v8Name": "",
+      "status": "no-function-node-at-line",
+      "category": "typescript-enum-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "",
+        "cleanName": "",
+        "startsHere": [
+          {
+            "kind": "EnumDeclaration",
+            "name": "LogLevel"
+          },
+          {
+            "kind": "ExportKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "EnumDeclaration",
+            "name": "LogLevel",
+            "startLine": 9,
+            "endLine": 38
+          }
+        ],
+        "fnAt": [],
+        "enumStart": true,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "config/shipping-method/default-shipping-calculator.ts:7:",
+      "file": "config/shipping-method/default-shipping-calculator.ts",
+      "line": 7,
+      "v8Name": "",
+      "status": "no-function-node-at-line",
+      "category": "typescript-enum-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "",
+        "cleanName": "",
+        "startsHere": [
+          {
+            "kind": "EnumDeclaration",
+            "name": "TaxSetting"
+          },
+          {
+            "kind": "ExportKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "EnumDeclaration",
+            "name": "TaxSetting",
+            "startLine": 7,
+            "endLine": 11
+          }
+        ],
+        "fnAt": [],
+        "enumStart": true,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/asset/asset-usage.ts:6:",
+      "file": "entity/asset/asset-usage.ts",
+      "line": 6,
+      "v8Name": "",
+      "status": "no-function-node-at-line",
+      "category": "typescript-enum-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "",
+        "cleanName": "",
+        "startsHere": [
+          {
+            "kind": "SourceFile",
+            "name": null
+          },
+          {
+            "kind": "EnumDeclaration",
+            "name": "AssetUsage"
+          },
+          {
+            "kind": "ExportKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "EnumDeclaration",
+            "name": "AssetUsage",
+            "startLine": 6,
+            "endLine": 9
+          }
+        ],
+        "fnAt": [],
+        "enumStart": true,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/register-custom-entity-fields.ts:196:cascade.cascade",
+      "file": "entity/register-custom-entity-fields.ts",
+      "line": 196,
+      "v8Name": "cascade.cascade",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "cascade.cascade",
+        "cleanName": "cascade.cascade",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "type"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "registerCustomFieldsForEntity",
+            "startLine": 125,
+            "endLine": 325
+          },
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 162,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 162,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 196,
+            "endLine": 196
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "CallExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/register-custom-entity-fields.ts:204:cascade.cascade",
+      "file": "entity/register-custom-entity-fields.ts",
+      "line": 204,
+      "v8Name": "cascade.cascade",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "cascade.cascade",
+        "cleanName": "cascade.cascade",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "type"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "registerCustomFieldsForEntity",
+            "startLine": 125,
+            "endLine": 325
+          },
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 162,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 162,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 204,
+            "endLine": 204
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "CallExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/typeorm-deep-value-fix.ts:36:OrmUtils_1.OrmUtils.deepValue",
+      "file": "entity/typeorm-deep-value-fix.ts",
+      "line": 36,
+      "v8Name": "OrmUtils_1.OrmUtils.deepValue",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "OrmUtils_1.OrmUtils.deepValue",
+        "cleanName": "OrmUtils_1.OrmUtils.deepValue",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "deepValue"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "obj"
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "patchTypeOrmDeepValue",
+            "startLine": 30,
+            "endLine": 46
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null,
+            "startLine": 36,
+            "endLine": 45
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "FunctionExpression",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/typeorm-duplicate-eager-load-fix.ts:45:proto.executeEntitiesAndRawResults",
+      "file": "entity/typeorm-duplicate-eager-load-fix.ts",
+      "line": 45,
+      "v8Name": "proto.executeEntitiesAndRawResults",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J2-S1",
+        "J2-S2",
+        "J2-S3",
+        "J2-S4a",
+        "J2-S4b",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "proto.executeEntitiesAndRawResults",
+        "cleanName": "proto.executeEntitiesAndRawResults",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "executeEntitiesAndRawResults"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "this"
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "patchTypeOrmDuplicateEagerLoad",
+            "startLine": 36,
+            "endLine": 59
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null,
+            "startLine": 45,
+            "endLine": 58
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "FunctionExpression",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/typeorm-eager-relation-join-fix.ts:47:proto.setFindOptions",
+      "file": "entity/typeorm-eager-relation-join-fix.ts",
+      "line": 47,
+      "v8Name": "proto.setFindOptions",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J2-S1",
+        "J2-S2",
+        "J2-S3",
+        "J2-S4a",
+        "J2-S4b",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "proto.setFindOptions",
+        "cleanName": "proto.setFindOptions",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "setFindOptions"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "this"
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "patchTypeOrmEagerRelationJoins",
+            "startLine": 30,
+            "endLine": 52
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null,
+            "startLine": 47,
+            "endLine": 51
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "FunctionExpression",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/typeorm-embedded-relation-fix.ts:36:ColumnMetadata_1.ColumnMetadata.getEntityValue",
+      "file": "entity/typeorm-embedded-relation-fix.ts",
+      "line": 36,
+      "v8Name": "ColumnMetadata_1.ColumnMetadata.getEntityValue",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J2-S1",
+        "J2-S2",
+        "J2-S3",
+        "J2-S4a",
+        "J2-S4b",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "ColumnMetadata_1.ColumnMetadata.getEntityValue",
+        "cleanName": "ColumnMetadata_1.ColumnMetadata.getEntityValue",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "getEntityValue"
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "prototype"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "patchTypeOrmEmbeddedRelationColumns",
+            "startLine": 28,
+            "endLine": 61
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null,
+            "startLine": 36,
+            "endLine": 60
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "FunctionExpression",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "entity/typeorm-relation-id-loader-fix.ts:56:proto.<computed>",
+      "file": "entity/typeorm-relation-id-loader-fix.ts",
+      "line": 56,
+      "v8Name": "proto.<computed>",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-auth-r1",
+        "shop-auth-r2",
+        "shop-auth-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S1",
+        "J1-S2a",
+        "J1-S2b",
+        "J1-S3",
+        "J1-S4",
+        "J3-S1",
+        "J3-S2",
+        "J3-S3",
+        "J3-S4",
+        "J3-S5",
+        "J4-S1",
+        "J4-S2",
+        "J4-S3",
+        "J4-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "proto.<computed>",
+        "cleanName": "proto.<computed>",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "ElementAccessExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null
+          },
+          {
+            "kind": "AsyncKeyword",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "FunctionDeclaration",
+            "name": "patchTypeOrmRelationIdLoader",
+            "startLine": 43,
+            "endLine": 65
+          },
+          {
+            "kind": "FunctionExpression",
+            "name": null,
+            "startLine": 56,
+            "endLine": 63
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "FunctionExpression",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "job-queue/polling-job-queue-strategy.ts:340:PollingJobQueueStrategy.setRetries",
+      "file": "job-queue/polling-job-queue-strategy.ts",
+      "line": 340,
+      "v8Name": "PollingJobQueueStrategy.setRetries",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-order-r1"
+      ],
+      "places": [
+        "J3-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "PollingJobQueueStrategy.setRetries",
+        "cleanName": "PollingJobQueueStrategy.setRetries",
+        "startsHere": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null
+          },
+          {
+            "kind": "BinaryExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "setRetries"
+          },
+          {
+            "kind": "ThisKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "FirstAssignment",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "_"
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "PollingJobQueueStrategy",
+            "startLine": 317,
+            "endLine": 400
+          },
+          {
+            "kind": "Constructor",
+            "name": null,
+            "startLine": 328,
+            "endLine": 343
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 340,
+            "endLine": 340
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "BinaryExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "service/services/channel.service.ts:288:channel.cached.maxSize",
+      "file": "service/services/channel.service.ts",
+      "line": 288,
+      "v8Name": "channel.cached.maxSize",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3"
+      ],
+      "places": [
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "channel.cached.maxSize",
+        "cleanName": "channel.cached.maxSize",
+        "startsHere": [
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "repository"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "ChannelService",
+            "startLine": 68,
+            "endLine": 774
+          },
+          {
+            "kind": "MethodDeclaration",
+            "name": "getChannelFromToken",
+            "startLine": 270,
+            "endLine": 298
+          },
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 283,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 288,
+            "endLine": 291
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "CallExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "service/services/collection.service.ts:975:CollectionService.chunkArray",
+      "file": "service/services/collection.service.ts",
+      "line": 975,
+      "v8Name": "CollectionService.chunkArray",
+      "status": "name-mismatch",
+      "category": "qualified-v8-name",
+      "runs": [
+        "order-promotion-r1",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-order-r1",
+        "shop-order-r2"
+      ],
+      "places": [
+        "J3-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "CollectionService.chunkArray",
+        "cleanName": "CollectionService.chunkArray",
+        "startsHere": [
+          {
+            "kind": "PropertyDeclaration",
+            "name": "chunkArray"
+          },
+          {
+            "kind": "PrivateKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "TypeParameter",
+            "name": "T"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "array"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "CollectionService",
+            "startLine": 121,
+            "endLine": 1396
+          },
+          {
+            "kind": "PropertyDeclaration",
+            "name": "chunkArray",
+            "startLine": 975,
+            "endLine": 982
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 975,
+            "endLine": 982
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "chunkArray",
+            "kind": "ArrowFunction",
+            "parentKind": "PropertyDeclaration",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": true
+      }
+    },
+    {
+      "key": "service/services/facet-value.service.ts:167:dataloader_1.default.cache",
+      "file": "service/services/facet-value.service.ts",
+      "line": 167,
+      "v8Name": "dataloader_1.default.cache",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3"
+      ],
+      "places": [
+        "J3-S4",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "dataloader_1.default.cache",
+        "cleanName": "dataloader_1.default.cache",
+        "startsHere": [
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "ids"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "PropertyAccessExpression",
+            "name": "batchLoadProductFacetValues"
+          },
+          {
+            "kind": "ThisKeyword",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "FacetValueService",
+            "startLine": 43,
+            "endLine": 373
+          },
+          {
+            "kind": "MethodDeclaration",
+            "name": "getProductFacetValuesLoader",
+            "startLine": 161,
+            "endLine": 171
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 165,
+            "endLine": 169
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 167,
+            "endLine": 167
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "NewExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "service/services/promotion.service.ts:287:promotion.connection.getRepository.findOne.where.couponCode.couponCode.couponCode",
+      "file": "service/services/promotion.service.ts",
+      "line": 287,
+      "v8Name": "promotion.connection.getRepository.findOne.where.couponCode.couponCode.couponCode",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3"
+      ],
+      "places": [
+        "J4-S1"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "promotion.connection.getRepository.findOne.where.couponCode.couponCode.couponCode",
+        "cleanName": "promotion.connection.getRepository.findOne.where.couponCode.couponCode.couponCode",
+        "startsHere": [
+          {
+            "kind": "PropertyAssignment",
+            "name": "couponCode"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "CallExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          },
+          {
+            "kind": "Parameter",
+            "name": "alias"
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "EqualsGreaterThanToken",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "PromotionService",
+            "startLine": 60,
+            "endLine": 578
+          },
+          {
+            "kind": "MethodDeclaration",
+            "name": "validateCouponCode",
+            "startLine": 276,
+            "endLine": 318
+          },
+          {
+            "kind": "FirstStatement",
+            "name": null,
+            "startLine": 282,
+            "endLine": 293
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 287,
+            "endLine": 287
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "CallExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    },
+    {
+      "key": "service/services/stock-level.service.ts:169:dataloader_1.default.cache",
+      "file": "service/services/stock-level.service.ts",
+      "line": 169,
+      "v8Name": "dataloader_1.default.cache",
+      "status": "name-mismatch",
+      "category": "anonymous-source-function",
+      "runs": [
+        "order-promotion-r1",
+        "order-promotion-r2",
+        "order-promotion-r3",
+        "order-r1",
+        "order-r2",
+        "order-r3",
+        "shop-order-r1",
+        "shop-order-r2",
+        "shop-order-r3"
+      ],
+      "places": [
+        "J1-S3",
+        "J3-S1",
+        "J3-S4",
+        "J4-S3",
+        "gap"
+      ],
+      "facts": {
+        "readable": true,
+        "v8Name": "dataloader_1.default.cache",
+        "cleanName": "dataloader_1.default.cache",
+        "startsHere": [
+          {
+            "kind": "NewExpression",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "TypeReference",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrayType",
+            "name": null
+          },
+          {
+            "kind": "TypeReference",
+            "name": null
+          },
+          {
+            "kind": "Identifier",
+            "name": null
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null
+          }
+        ],
+        "enclosing": [
+          {
+            "kind": "ClassDeclaration",
+            "name": "StockLevelService",
+            "startLine": 91,
+            "endLine": 478
+          },
+          {
+            "kind": "MethodDeclaration",
+            "name": "getStockLevelLoader",
+            "startLine": 164,
+            "endLine": 173
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 168,
+            "endLine": 171
+          },
+          {
+            "kind": "ArrowFunction",
+            "name": null,
+            "startLine": 169,
+            "endLine": 169
+          }
+        ],
+        "fnAt": [
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "CallExpression",
+            "inDecorator": false
+          },
+          {
+            "name": "",
+            "kind": "ArrowFunction",
+            "parentKind": "NewExpression",
+            "inDecorator": false
+          }
+        ],
+        "enumStart": false,
+        "moduleStart": false,
+        "decoratorCovers": false,
+        "classInitCovers": false
+      }
+    }
+  ],
+  "perRun": [
+    {
+      "run": "shop-order-r1",
+      "poolSize": 1970,
+      "statusCounts": {
+        "exact": 1845,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1970,
+      "storedStatusCounts": {
+        "exact": 1845,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 16,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "shop-order-r2",
+      "poolSize": 1784,
+      "statusCounts": {
+        "exact": 1671,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1784,
+      "storedStatusCounts": {
+        "exact": 1671,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 15,
+      "seed7SampleUnresolved": [
+        "config/logger/vendure-logger.ts:9:"
+      ],
+      "storedSeed7Unresolved": [
+        "config/logger/vendure-logger.ts:9:"
+      ]
+    },
+    {
+      "run": "shop-order-r3",
+      "poolSize": 1647,
+      "statusCounts": {
+        "exact": 1535,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 11,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1647,
+      "storedStatusCounts": {
+        "exact": 1535,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 11,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 14,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-r1",
+      "poolSize": 2090,
+      "statusCounts": {
+        "exact": 1966,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 2090,
+      "storedStatusCounts": {
+        "exact": 1966,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 15,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-r2",
+      "poolSize": 1811,
+      "statusCounts": {
+        "exact": 1698,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1811,
+      "storedStatusCounts": {
+        "exact": 1698,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 15,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-r3",
+      "poolSize": 1811,
+      "statusCounts": {
+        "exact": 1698,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1811,
+      "storedStatusCounts": {
+        "exact": 1698,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 12,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 15,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-promotion-r1",
+      "poolSize": 1897,
+      "statusCounts": {
+        "exact": 1770,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 15,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1897,
+      "storedStatusCounts": {
+        "exact": 1770,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 19,
+        "name-mismatch": 15,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 18,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-promotion-r2",
+      "poolSize": 1639,
+      "statusCounts": {
+        "exact": 1525,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1639,
+      "storedStatusCounts": {
+        "exact": 1525,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 16,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "order-promotion-r3",
+      "poolSize": 1740,
+      "statusCounts": {
+        "exact": 1626,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1740,
+      "storedStatusCounts": {
+        "exact": 1626,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 13,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 16,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "shop-auth-r1",
+      "poolSize": 1298,
+      "statusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1298,
+      "storedStatusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 11,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "shop-auth-r2",
+      "poolSize": 1298,
+      "statusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1298,
+      "storedStatusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 11,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    },
+    {
+      "run": "shop-auth-r3",
+      "poolSize": 1298,
+      "statusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "storedPoolSize": 1298,
+      "storedStatusCounts": {
+        "exact": 1189,
+        "matched-decorator-position": 78,
+        "matched-implicit-constructor": 12,
+        "matched-reexport-getter": 8,
+        "name-mismatch": 8,
+        "no-function-node-at-line": 3
+      },
+      "consistent": true,
+      "unresolvedCount": 11,
+      "seed7SampleUnresolved": [],
+      "storedSeed7Unresolved": []
+    }
+  ]
+}
