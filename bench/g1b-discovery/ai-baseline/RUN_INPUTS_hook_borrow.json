@@ -1,0 +1,114 @@
+{
+  "note": "RUN_INPUTS for PROTOCOL_hook_boundary_and_borrow.md, written before any part was run (2026-12-12). A changed input voids the run. Paths are relative to the repository, to the exploratory environment folder (E) or to the AI step-map folder (A).",
+  "repoHeadBeforeThisCommit": "3295b91",
+  "repoFiles": {
+    "scripts/coverage-hook.mjs": "85e1c2156e0ebc7619c1afb6970aa9f5859ed7357c236c34ffebc287061a278b",
+    "scripts/coverage-to-functions.mjs": "960eb1e55a5b94b7ee8428fd5785af7a7420010d537bb5c23d152e4217fa4b6e",
+    "scripts/must-reach.mjs": "e0f19dc8d72117c918a09c23472ef8525f5297606324c164ea2b58e63bc1b78d",
+    "scripts/lib.mjs": "1f66c10f72d0a8d0f11f3716f246bbc1759701d00fc88f0d5272d8ce629c4041",
+    "scripts/hook-probe-read.mjs": "99768c362f77f16b6cb99a095cee4ce959900dabe2928564c47b119ad4f5298c",
+    "scripts/hook-borrow-analysis.mjs": "a9b06d91c542bfc6c2406017b736f2c3da8c68becca8436fa6e5cb488ebf81cf",
+    "scripts/hook-borrow-run.sh": "fd3c80327e9eece8bc571c29775ac59fe92ad4d2f0d06d25c1f870a6bfabff52",
+    "probe-hook/probe.e2e-spec.ts": "6b3f08be4b5406431f48e29066a99ac20f22444f4f869ef7d5f1b8b84379d04f",
+    "probe-hook/probe-markers.mjs": "e67afe9c0ce8526aada019d31a4262ed6a959b7938f57c08e8c41eba1fcfcc6b",
+    "env-record/check-c1.json": "5c83f33fac10044d2fd5762b7f42c6e42fff989cf7c44326f2e9f690f8f2e56b",
+    "PROTOCOL_hook_boundary_and_borrow.md": "08c478e175ea68d90ef432d29802a2130e9d8d2a32d74d73ddc3c4949fc66c63",
+    "ai-step-map/step-map-identifiers.csv": "c400f93ad039c3324a32ef3ad9f3ac0c0615038c97189dadb2ae4ad9e1d2687e",
+    "ai-baseline/baseline-identifiers.csv": "9167faac9bd0d05f492b8b07d7f80fcd2ba49c25333fe8cb35289e530251afb6"
+  },
+  "envFiles": {
+    "E/records/vitest.cov.config.mts": "1dd3a25256323fca83f41d3a7706522f766f809a3cad9f46dfc1971f4f9e4b5c",
+    "E/records/coverage-hook.mjs": "85e1c2156e0ebc7619c1afb6970aa9f5859ed7357c236c34ffebc287061a278b",
+    "E/probe-hook/vitest.probe.config.mts": "1dd3a25256323fca83f41d3a7706522f766f809a3cad9f46dfc1971f4f9e4b5c",
+    "E/probe-hook/probe.e2e-spec.ts": "6b3f08be4b5406431f48e29066a99ac20f22444f4f869ef7d5f1b8b84379d04f",
+    "E/probe-hook/probe-markers.mjs": "e67afe9c0ce8526aada019d31a4262ed6a959b7938f57c08e8c41eba1fcfcc6b"
+  },
+  "aiFiles": {
+    "A/for-writer/step-map.json": "1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8",
+    "A/baseline-request/baseline-proposal.json": "304bd091cb1273170e086c1a6c93be74a040c4cda3dd367c9163a7ce8ca4b7e0",
+    "A/baseline-request/BASELINE_REPORT.md": "4241214afdf1a1d8a1d68cbe9304fbc63a37ef53a7d4e5e4bf8429612a902b65"
+  },
+  "spec_files_sha256": {
+    "fulfillment-process.e2e-spec.ts": "1a5e302a142c830199764c73e076dd538a501dd9a458f2a89bf8852ed75711f5",
+    "order-fulfillment.e2e-spec.ts": "753d83743bf864fa024c1d105db5d81ca7a59439825847c31fab25603ad98efd",
+    "order-promotion.e2e-spec.ts": "ad074beef7cb0f386c665ad0ec1b4071262e070653aad07c0c12bd079a0f90e4",
+    "order.e2e-spec.ts": "25b4adf7f2ed2b30a5c7b7d480c99b2302d696834a38e8304bfdccd4f86cb526",
+    "payment-process.e2e-spec.ts": "174aa7d58c1a2d8195cdf8688cb3480dfb4ee2ab5eefd875ba39b321e604c122",
+    "shop-auth.e2e-spec.ts": "623853daa8334a17cf19fe8c86c7b4b13e005370bfa838baa76d6fc094bc4a32",
+    "shop-order.e2e-spec.ts": "207326070dd730d48c1fe3c62d72c244d31fc711f31cc02ad2a764833d85afe3"
+  },
+  "vendureCommit": "13b5a596ca20c251c4e0005a091cc2d7354021e3",
+  "versions": {
+    "vitest": "3.2.4",
+    "vitestInEnvNodeModules": "3.2.4",
+    "node": "v22.20.0"
+  },
+  "recordedRuns": {
+    "E/cov/J1-r1": {
+      "files": 211,
+      "metaSha256": "d8fcaaf9fb2179031db5bd3bdb3eaf8c97bd2c82d070373ee181174ce9d99012",
+      "listingSha256": "3b1d2e08b7cccef6817f30acfd18c0d584588d7a3c4e89da75ebfdf59da53600"
+    },
+    "E/cov/J1-r2": {
+      "files": 211,
+      "metaSha256": "ec1ad2950ea9cdb2ae14a945162b0145943da476926aa473c08327fd486ff1c3",
+      "listingSha256": "56b7d846de6882c5dda13fe0aa42ff9c234066c782e97f7a7cba64a8ee68b326"
+    },
+    "E/cov/J1-r3": {
+      "files": 211,
+      "metaSha256": "62cadbd03d31c25559fe8330a5d9212db829e72d6d49058c35358038a3222abb",
+      "listingSha256": "0f996d59c8a2426c255e8c018a145628956bf32325d19ec55d2daa23f52603e6"
+    },
+    "E/cov/J3-r1": {
+      "files": 195,
+      "metaSha256": "e1b960764a8deee47f5a728b242390391a3fc286c8395558efbdf6ae92c9101b",
+      "listingSha256": "72add71e337206865a4943dc27cef8592cf42fe39339cb5c5dafe8041d21a228"
+    },
+    "E/cov/J3-r2": {
+      "files": 195,
+      "metaSha256": "9a4dc6dbd79baad5964b89ab12423e8c10d9cf727d189e9f5437bbbf53f1c473",
+      "listingSha256": "9fbb6a5d8f36230a899cfc8beebb0735a94687a2d34f224d6048ec9f34cb8bf0"
+    },
+    "E/cov/J3-r3": {
+      "files": 195,
+      "metaSha256": "18548843f81d5fcc8d9f3c43f4242dc959512fe801aaa69026e21f4e7e196a03",
+      "listingSha256": "9ef397b06c99269dfc3d613a056a991848cd542755f94f20faa7c3ee28f8a250"
+    },
+    "E/cov/J4-r1": {
+      "files": 149,
+      "metaSha256": "e60620a201b3782e5f63701b32b7227356208dfc9b0ae56fba8e744814bc8029",
+      "listingSha256": "30e1f66b8f4138675d55e433d2e70dc2cb00cb91088eae6ef337ca7d39313b08"
+    },
+    "E/cov/J4-r2": {
+      "files": 149,
+      "metaSha256": "12ba49ece8f04b3e4feb09819f34887f230b507f31ddd64fd2d696c6784e752b",
+      "listingSha256": "1761bd50cb8aa90eef9fbf8cc2a6ccc67d4155692912abe227749e405b3e79c5"
+    },
+    "E/cov/J4-r3": {
+      "files": 149,
+      "metaSha256": "b5efffbe1428194b8df97dd1791d93bbd4b9302446f5ea51474d2647ec4355dc",
+      "listingSha256": "0512af592239df5e0f096547792d83cee26b75b622e53663bb4e59309763d675"
+    },
+    "E/cov/r1": {
+      "files": 103,
+      "metaSha256": "319c50c87b00e3371676b7853a77313b787b7a9090acd27dfd3e1b5271f73fc0",
+      "listingSha256": "27b9744ad03c1682957717c7c1d87cf8cb0a6b3f094943e5c01cd00af5cdb248"
+    },
+    "E/cov/r2": {
+      "files": 103,
+      "metaSha256": "64c33969281ea5eddb6fedd0a429f1382cac1d6f3cc8f0c9615532e56957ee96",
+      "listingSha256": "6754386a02f72b7ae7f58003ccbff7a10661f1f5f8e64bb6a178a711dc240ffc"
+    },
+    "E/cov/r3": {
+      "files": 103,
+      "metaSha256": "6d546d3f5de515ac636a96d3660ae82dd7b9e9b12812df69415d4d1fe569c0cb",
+      "listingSha256": "f788e305db66992ca6285cf809e6ad77d21b1cae8d063a4e0396c23d6ec6eca7"
+    }
+  },
+  "analysisNotes": [
+    "Clarification fixed before the run: candidates use the baseline as must-reach.mjs does (union over the three runs of the baseline test delta plus the union over the runs of the boot entry, U15a I3b files from all twelve conversions excluded, no U25 subtraction, no u-cap); tables B1 and B2 report both the intersection over the three runs (the protocol's Delta) and the union.",
+    "Recorded runs: shop-order = J1 runs, order = J3 runs, order-promotion = J4 runs, shop-auth = r1 to r3 (the first shop-auth runs). They are reconverted with the committed coverage-to-functions.mjs (--per-test, --i3-seed 7) and the step maps generated from the AI map; the conversion outputs go to E/hook-borrow-check/conv.",
+    "Cross-check: counts per step of the analysis script are compared with must-reach.mjs for every configuration it supports (own or borrowed baseline); the boot-only configuration is computed by the analysis script only.",
+    "Stages in order: probe (three runs), convert, analyze, crosscheck, via scripts/hook-borrow-run.sh. If a technical failure unrelated to results stops a stage, it is recorded and the cause fixed in a new commit before that stage is repeated; results already seen are not used to change a rule."
+  ]
+}
