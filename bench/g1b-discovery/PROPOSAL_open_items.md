@@ -30,7 +30,22 @@ Exploratory facts, for reference only: `u` was 0 in 17 of 19 steps, maximum 0.59
 
 ## 3. Seed of the 20-pair review sample (lock 8.1, 8.2, 8.5, S10)
 
-Fixed already: the second reviewer reviews a seeded sample of 20 labeled pairs, the seed is fixed before review; more than 2 disagreements (unsure counts) is S10. The seeds 20261210 (must-reach) and 20261211 (change draw) are reserved and were not used in exploratory mode (DECISIONS row bx, ENVIRONMENT_RECORD_vendure.md); 8.4 ("Contamination") says the exploratory changes, pools, draws and seeds are burned for the gate and a gate run needs new seeds and a new draw. Which seeds a gate run uses is not settled by this file.
+Correction (2026-12-12, DECISIONS row cc): the first version of this section wrote that a gate run needs new seeds and wrongly applied it to the two reserved gate draws. The lock (8.4, "Contamination"; "Seeds"; U21) says the opposite for them: they were not used in exploratory mode, so they stay valid.
+
+Three kinds of seed, kept apart (reserved gate draws, which take two rows; exploratory draws; the review sample):
+
+| Kind | Value | State |
+|---|---|---|
+| Gate must-reach draw | 20261210 (U7) | Reserved and registered for the gate; not used in exploratory mode. Not a value to choose again. |
+| Gate labeled-change draw | 20261211 (U7) | Same. |
+| Exploratory draws | 20270101 (must-reach), 20270102 (changes) (U21) | Registered 2026-12-10, used in exploratory mode only; burned for the gate (8.4). |
+| Seed of the 20-pair review sample | none | The only seed of this item that is not registered. The lock says only "seed fixed before review" (8.1, 8.2, 8.5). |
+
+Whether the review-sample seed must differ from 20261210 and 20261211 is a choice for the owner, not something the lock says. Reusing a reserved value for a different purpose would make that draw share a seed with another one; a separate value avoids that. This is written as an option and not as a rule.
+
+Not in the owner's list but seen while correcting this: the lock also says "seed fixed before running" for the I3a sample of 30 functions (I3) and a seeded sample of 100 for I3b when more than 200 functions are unmapped (6.6, option C). I found no gate value registered for either; the exploratory I3a runs used seed 7, a dry-run seed that is not a gate seed (6.3a). Whether these two are registered with the others is for the owner.
+
+Fixed already for the sample itself: the second reviewer reviews a seeded sample of 20 labeled pairs; more than 2 disagreements (unsure counts) is S10.
 
 Open: the seed value, the sampling frame and the algorithm. No script exists for this sample (`draw.mjs` handles the must-reach and change draws only).
 
@@ -38,7 +53,7 @@ Open: the seed value, the sampling frame and the algorithm. No script exists for
 |---|---|
 | Sampling frame | F1: all labeled (change, step) pairs. F2: stratified by label (impacted and not-impacted) so that both kinds are in the 20. The lock says only "20 labeled pairs". |
 | Algorithm | The same ordinal sort and seeded shuffle as 7.2, applied to the frame sorted by (change id, step id). Written down and hashed before use. |
-| Seed value | A new value chosen and registered by the owner before labeling starts, not 20261210 or 20261211. I do not propose a value. |
+| Seed value | One value for this sample, chosen and registered by the owner before labeling starts. Whether it may equal a reserved gate seed is the owner's choice (see the table above). I do not propose a value. |
 | When drawn | After the label freeze (the frame is the labeled pairs), with the seed registered before the labels exist. |
 
 ## 4. U18 (lock 13.2, U10): license review and what "distribution" covers
