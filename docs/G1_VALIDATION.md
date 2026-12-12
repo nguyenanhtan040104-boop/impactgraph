@@ -1,5 +1,7 @@
 # G1 validation report
 
+**Update 2026-12-12:** The baseline G1a-4 and G1a-5 samples have since been labeled by a non-author Codex chat. Their counts and limits are recorded in [G1A_REVIEW_STATUS.md](G1A_REVIEW_STATUS.md). The fp-ts baseline remains below the written G1a-1 and G1a-3 thresholds, and its 26/50 G1a-5 classification count is below 90%. The status statements and pending-review cells below describe the state when this original report was written; they are retained as the historical record. Three-OS CI has also since run, as recorded in DECISIONS row bm. No threshold is retroactively ratified by this update.
+
 **Status: IN PROGRESS. Both baselines measured. fp-ts FAILS G1a-1 and G1a-3; mikro-orm passes the three automatic metrics. Independent review has not happened.**
 **Explicit results: fp-ts FAILS G1a-1 (54.66%) and G1a-3 (45.34%). mikro-orm passes ONLY the three automatic metrics (G1a-1, G1a-2, G1a-3); its G1a-4 and G1a-5 are unreviewed. A mikro-orm pass does not offset an fp-ts fail.**
 **Recommendation: none. No GO, CONDITIONAL GO or NO-GO is issued until both baselines, the independent reviews and the three-OS CI exist.**
