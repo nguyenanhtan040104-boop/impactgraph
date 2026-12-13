@@ -1,6 +1,6 @@
 # Preparation of chats L and R for the gate run (DRAFT for the owner; nothing started)
 
-Status 2026-12-13. **Nothing here starts a chat, draws a sample, runs coverage or the analyzer.** The owner's instruction was to continue preparing L and R after U18 was taken off the gate blockers (DECISIONS row em). This file lists what is ready, what is blocked until the owner authorizes gate steps, and what only the owner can decide. The templates in this folder hold placeholders, identifiers and rules; no Vendure text.
+Status 2026-12-13 (items 1 and 2 of section 3 decided, row eo). **Nothing here starts a chat, draws a sample, runs coverage or the analyzer.** The owner's instruction was to continue preparing L and R after U18 was taken off the gate blockers (DECISIONS row em). This file lists what is ready, what is blocked until the owner authorizes gate steps, and what only the owner can decide. The templates in this folder hold placeholders, identifiers and rules; no Vendure text.
 
 Authority: lock 8.5 (amendment A1: labeler L and reviewer R as two new AI chats, three passes of R), 7.4 (label columns), 8.2 (order), 9.2 and 9.3 (dispatch catalog and G1b-D). Under the U18 policy of row em, L and R read the pinned Vendure checkout only (form F1: a pointer, no packet, no copy) and every gate report states the exception and that the review behind it was done by AI.
 
@@ -28,10 +28,10 @@ After each pass the coordinating session records the output hash and the input m
 - `CHAT_RECORD_templates.md`: the statement each chat must write (8.5 rule 8), the role record, and the input manifest of a pass (rule 11).
 - Existing tools: `labels.mjs` (blind sheet, `validate`, `join`), `draw.mjs`, `evaluate-g1b.mjs`, `title-guard.mjs`, `overlap-scan.mjs`.
 
-## 3. What only the owner can decide (none of it is decided here)
+## 3. What only the owner decides (items 1 and 2 decided 2026-12-13; items 3 to 7 still open and must be settled before any chat is given its task)
 
-1. **Chats L and R.** Which two new chats (model and provider as presented by the chat), and that neither is a chat that produced or saw exploratory labels, exploratory results, analyzer output or the label files (8.5 rules 1 and 3). The step-map writer chat (`gpt-6.1-sol`) saw only spec packets; whether it may serve as L or R is for the owner, and rule 1 says a fresh start for both.
-2. **U3b (open in the lock, section 8.3).** Does L see the `reachable` column? The lock recommends option 2, blind first pass, `reachable` joined by script afterwards; `labels.mjs blind` already writes a sheet without the column. Confirm option 2 for the gate.
+1. **Chats L and R: DECIDED by the owner on 2026-12-13 (row eo).** L and R are two completely new chats, opened only after the gate template and the locked input package exist. Not reused: the exploratory labeling chat, the step-map chat `gpt-6.1-sol`, this coordinating session, or any Claude session (all have prior context). Record names: `G1b-L-gate` and `G1b-R-gate`. The role record holds the model actually configured when each chat is created and each chat's own statement (unverified). Two AI chats are still not two people under the old rule (8.5 rule 12).
+2. **U3b: DECIDED by the owner on 2026-12-13 (row eo), option 2.** L labels blind and never sees `reachable`. L's sheet is locked and hashed first; only then is `reachable` joined by the mechanical step (`labels.mjs join`) for R in pass 2 (A1 rule 5). The column is not handed to L while it labels.
 3. **U3c.** Whether the owner counts as an analyzer author and holds any role.
 4. **Where each chat is started.** F1 gives a pointer to the read-only checkout, not a copy. The lock bans the chats from seeing analyzer output, but the checkout at `bench/g1b-discovery/work/vendure` sits inside the project folder, which holds that output. I suggest starting each chat with the checkout as its working directory and giving it a separate, empty output folder that holds only its prompt and sheets (as the exploratory labeler was run). The prompt forbids reading anything else, and that rule is by instruction only; the owner decides whether that is enough.
 5. **File formats for passes 2 and 3** (section 4) and for the chat statement: the lock describes the content, not the columns.

@@ -14,6 +14,7 @@ The coordinating session records the statement **as stated and unverified**, bec
 | Field | Value |
 |---|---|
 | Role (L, R pass 1, R pass 2, R pass 3) | `<fill>` |
+| Record name (owner, row eo) | `G1b-L-gate` for L, `G1b-R-gate` for R |
 | Chat identifier or conversation reference as the owner has it | `<fill>` |
 | Model and provider as configured by the owner | `<fill>` |
 | Model as the chat states it | `<fill>` |
