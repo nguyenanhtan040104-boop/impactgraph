@@ -4,6 +4,9 @@ Chat R is a new chat, different from chat L, with no prior Vendure output or exp
 
 Fields: `<CHECKOUT_PATH>`, `<PACKET_PATH>`, `<DATE>`, `<SAMPLE_FILE>` (the 20 sampled pair identifiers), `<SEED_RECORD>` (the committed record of the draw with seed 20261212).
 
+## Where you run (owner decision, row ep)
+You run as a projectless chat with your own empty output folder `<PACKET_PATH>`. You were given only the files in the input manifest of the pass and the absolute path of the Vendure checkout (read only). You have no access to the ImpactGraph repository and must not look for it. In pass 1 you receive no file written by L. The isolation rests on this instruction and on the list of files you report as opened; it is not a technical barrier, so be exact in that list.
+
 ## Common rules for all passes
 1. Source: the read-only checkout at `<CHECKOUT_PATH>` (pinned commit `13b5a596ca20c251c4e0005a091cc2d7354021e3`). Do not modify it. 2. Open nothing under the ImpactGraph project folder except `<PACKET_PATH>`; do not open folders with analysis output, coverage, logs, labels or reports. 3. Do not run tests, coverage, builds or scripts. 4. **Do not copy Vendure source, test titles or log text into any output**; symbol names, file names, line numbers and levels only. 5. Write only in `<PACKET_PATH>`. 6. `unsure` is a valid answer and counts as not verified; do not guess to finish. 7. End each pass with a statement (template in `CHAT_RECORD_templates.md`): model name and version as you give it, the date, files given, files opened, and that you have not seen the output you are not supposed to have seen at that point.
 

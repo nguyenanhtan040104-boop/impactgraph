@@ -21,6 +21,7 @@ The coordinating session records the statement **as stated and unverified**, bec
 | Started new for the gate run (yes or no) | `<fill>` |
 | Was it ever used for exploratory labels, exploratory results, analyzer output or analysis of them (must be no) | `<fill>` |
 | Conflict check against the matrix of 8.3 (not the analyzer author, not the other role, not the coordinating session) | `<fill>` |
+| Chat started as projectless, folder it ran in (must be its own empty output folder, not the ImpactGraph repository) | `<fill>` |
 | Provider terms | not checked (row em); `<fill if the owner reads them>` |
 
 ## 3. Input manifest of a pass (lock 8.5 rule 11)

@@ -4,6 +4,9 @@ Fields the coordinator fills: `<CHECKOUT_PATH>` (the read-only pinned Vendure ch
 
 You are an independent labeler. Read `JOURNEYS.md` (the 19 journey steps) and the blank sheet `labels-blind.csv` (`<N_ROWS>` rows: each drawn change against each step). `changes.json` lists the changes (file, symbol, start line, kind, category); `entry.json` maps each step to its entrypoint symbol.
 
+## Where you run (owner decision, row ep)
+You run as a projectless chat. Your working folder is your own empty output folder `<PACKET_PATH>`; you were given only the files listed in your input manifest and the absolute path of the Vendure checkout. You have no access to the ImpactGraph repository and must not look for it. This isolation rests on this instruction and on the list of files you report as opened; it is not a technical barrier, so be exact in that list.
+
 ## The code
 Read-only checkout of Vendure at `<CHECKOUT_PATH>`. Source paths in the sheet are relative to `packages/core/src/` inside it. Do not modify anything there.
 
