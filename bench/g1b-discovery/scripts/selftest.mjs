@@ -3,7 +3,8 @@
 // It checks evaluate-g1b.mjs (formulas and denominators), labels.mjs (validate and join) and m-a-checks.mjs on tiny fixtures. Passing proves only that the
 // scripts compute what these fixtures say, not that the protocol is right.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 const require_exists = (p) => existsSync(p);
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -148,6 +149,48 @@ check("converter, gate mode: refuses an I3a seed other than 20261213", /requires
 check("converter, gate mode: refuses an I3b seed other than 20261214", /requires --i3b-seed 20261214/.test(cv(["--mode", "gate", "--i3-seed", "20261213", "--i3b-seed", "8"]).out));
 check("converter refuses a reserved seed without gate mode", /only with --mode gate/.test(cv(["--mode", "exploratory", "--i3-seed", "20261213", "--i3b-seed", "8"]).out) && /only with --mode gate/.test(cv(["--i3-seed", "20261212"]).out));
 check("converter: --i3b-seed needs a mode, exploratory mode needs --i3b-seed", /needs --mode/.test(cv(["--i3-seed", "7", "--i3b-seed", "8"]).out) && /needs --i3b-seed/.test(cv(["--mode", "exploratory", "--i3-seed", "7"]).out));
+
+// ---------- I3b identities joined to cause and review entries (row dv) ----------
+const ent = (file, off, name, cause, reason = "no-source-map-cache-entry") => ({ file, startOffset: off, name, cause, reason });
+const mkEntries = (n) => Array.from({ length: n }, (_, i) => ent("f" + (i % 7) + ".ts", i * 3, "n" + i, i % 5 === 0 ? "anonymous-needs-review" : i % 5 === 1 ? "src-written-candidate" : lib.NO_REVIEW_CAUSE));
+const b201 = lib.i3bBuild(mkEntries(201), 20261214), b200 = lib.i3bBuild(mkEntries(200), 20261214);
+const idOf = (x) => x.file + "|" + x.symbol;
+const causeOf = new Map(lib.i3bBuild(mkEntries(201), 1).all.map((x) => [idOf(x), x.cause]));
+check("I3b build, 201 identities: frame 201, exactly 100 selected, not all classified", b201.identityCount === 201 && b201.selected.length === 100 && b201.classifyAll === false && new Set(b201.selected.map(idOf)).size === 100);
+check("I3b build, 201: each selected identity carries its own cause", b201.selected.every((x) => x.cause === causeOf.get(idOf(x))));
+check("I3b build, 201: the review list holds only selected identities that need review", b201.needsHumanReview.length === b201.selected.filter((x) => x.cause !== lib.NO_REVIEW_CAUSE).length && b201.needsHumanReview.every((x) => b201.selected.some((s) => idOf(s) === idOf(x)) && x.cause !== lib.NO_REVIEW_CAUSE));
+check("I3b build, 201: the cause counts of the sample add up to 100 and those of the frame to 201", Object.values(b201.selectedCauseCounts).reduce((p, c) => p + c, 0) === 100 && Object.values(b201.frameCauseCounts).reduce((p, c) => p + c, 0) === 201);
+check("I3b build, 201: the selection is the same whatever the order or the causes of the input", JSON.stringify(lib.i3bBuild(mkEntries(201).reverse(), 20261214).selected.map(idOf)) === JSON.stringify(b201.selected.map(idOf)));
+check("I3b build, 200: all identities are selected and the review list is all non-generated ones", b200.classifyAll === true && b200.selected.length === 200 && b200.needsHumanReview.length === b200.all.filter((x) => x.cause !== lib.NO_REVIEW_CAUSE).length);
+const twoPos = [ent("a.ts", 5, "f", "src-written-candidate"), ent("a.ts", 90, "f", "src-written-candidate"), ent("a.ts", 5, "f", "src-written-candidate", "source-map-unusable")];
+check("two V8 positions with the same file, name and cause are two identities, the old grouping counts one", lib.i3bBuild(twoPos, 1).identityCount === 2 && lib.legacyKeyCount(twoPos) === 1);
+check("the same identity seen again keeps its reasons, not a second identity", JSON.stringify(lib.i3bBuild(twoPos, 1).all.find((x) => x.startOffset === 5).reasons) === JSON.stringify(["no-source-map-cache-entry", "source-map-unusable"]));
+let conflictErr = null; try { lib.i3bBuild([ent("a.ts", 5, "f", "src-written-candidate"), ent("a.ts", 5, "f", "tool-generated-no-source-counterpart")], 1); } catch (e) { conflictErr = e; }
+check("a conflicting cause for the same identity stops the build and names it", conflictErr !== null && /conflicting cause/.test(conflictErr.message) && /a\.ts/.test(conflictErr.message) && conflictErr.conflicts.length === 1);
+// converter end to end on a synthetic coverage file: 205 identities (202 written in the source, 2 generated at two positions, 1 anonymous), 203 by the old grouping
+const fx = join(tmp, "fx"); mkdirSync(join(fx, "src"), { recursive: true });
+const srcFns = Array.from({ length: 201 }, (_, i) => `function f${i}() {}`).join("\n") + "\n";
+writeFileSync(join(fx, "src", "a.js"), srcFns);
+const covFns = [...Array.from({ length: 201 }, (_, i) => ({ functionName: "f" + i, ranges: [{ startOffset: 10 + i * 20, endOffset: 25 + i * 20, count: 1 }] })), { functionName: "f0", ranges: [{ startOffset: 9000, endOffset: 9010, count: 1 }] }, { functionName: "gen", ranges: [{ startOffset: 9100, endOffset: 9110, count: 1 }] }, { functionName: "gen", ranges: [{ startOffset: 9200, endOffset: 9210, count: 1 }] }, { functionName: "", ranges: [{ startOffset: 9300, endOffset: 9310, count: 1 }] }];
+mkdirSync(join(fx, "cov")); writeFileSync(join(fx, "cov", "c1.json"), JSON.stringify({ result: [{ scriptId: "1", url: pathToFileURL(join(fx, "src", "a.js")).href, functions: covFns }] }));
+writeFileSync(join(fx, "meta.jsonl"), [{ seq: 1, pid: 1, phase: "gap", name: "(boot)", files: ["c1.json"] }, { seq: 2, pid: 1, phase: "test", name: "T", files: ["c1.json"] }].map((r) => JSON.stringify(r)).join("\n") + "\n");
+writeFileSync(join(fx, "stepmap.json"), "{}");
+const cvArgs = (extra, out) => ["--coverage-dir", join(fx, "cov"), "--meta", join(fx, "meta.jsonl"), "--scope-root", join(fx, "src"), "--journey", "J", "--step-map", join(fx, "stepmap.json"), "--i3-seed", "7", "--out", join(tmp, out), ...extra];
+const m1 = run("coverage-to-functions.mjs", cvArgs(["--mode", "exploratory", "--i3b-seed", "8"], "fx-mode.json"), true);
+const fxm = m1.ok ? JSON.parse(readFileSync(join(tmp, "fx-mode.json"), "utf8")) : null;
+check("converter in a mode: 205 identities by V8 identity, 203 by the old grouping, reported separately", m1.ok && fxm.i3b.unmappedInScopeCount === 205 && fxm.i3b.legacy.unmappedInScopeCount === 203 && fxm.i3b.sample.frameCount === 205 && fxm.i3b.countBasis.startsWith("V8 identity"), m1.out);
+check("converter in a mode: more than 200 gives a sample of exactly 100, and says it did not classify all", m1.ok && fxm.i3b.sample.selectedCount === 100 && fxm.i3b.sample.classifyAll === false);
+check("converter in a mode: frame causes are 202 written, 2 generated, 1 anonymous", m1.ok && fxm.i3b.causeCounts["src-written-candidate"] === 202 && fxm.i3b.causeCounts["tool-generated-no-source-counterpart"] === 2 && fxm.i3b.causeCounts["anonymous-needs-review"] === 1);
+check("converter in a mode: every selected identity has the cause of its function, and the review list is only from the sample", m1.ok && fxm.i3b.sample.selected.every((x) => x.cause === (x.name === "gen" ? "tool-generated-no-source-counterpart" : x.name === "" ? "anonymous-needs-review" : "src-written-candidate")) && fxm.i3b.needsHumanReview.length === fxm.i3b.sample.selected.filter((x) => x.cause !== "tool-generated-no-source-counterpart").length && fxm.i3b.needsHumanReview.every((x) => fxm.i3b.sample.selected.some((s) => s.file === x.file && s.symbol === x.symbol)));
+check("converter in a mode: srcWrittenFilesInSample lists only files of selected identities", m1.ok && JSON.stringify(fxm.i3b.srcWrittenFilesInSample) === JSON.stringify([...new Set(fxm.i3b.sample.selected.filter((x) => x.cause === "src-written-candidate").map((x) => x.file))].sort()));
+const m0 = run("coverage-to-functions.mjs", cvArgs([], "fx-nomode.json"), true);
+const fx0 = m0.ok ? JSON.parse(readFileSync(join(tmp, "fx-nomode.json"), "utf8")) : null;
+check("converter without --mode: old grouping (203), no mode field, no sample", m0.ok && fx0.i3b.unmappedInScopeCount === 203 && fx0.mode === undefined && fx0.i3b.sample === undefined && fx0.i3b.legacy === undefined, m0.out);
+writeFileSync(join(fx, "cov", "c2.json"), JSON.stringify({ result: [{ scriptId: "1", url: pathToFileURL(join(fx, "src", "a.js")).href, functions: covFns.slice(0, 3) }] }));
+writeFileSync(join(fx, "meta2.jsonl"), JSON.stringify({ seq: 1, pid: 1, phase: "gap", name: "(boot)", files: ["c2.json"] }) + "\n");
+const m2 = run("coverage-to-functions.mjs", ["--coverage-dir", join(fx, "cov"), "--meta", join(fx, "meta2.jsonl"), "--scope-root", join(fx, "src"), "--journey", "J", "--step-map", join(fx, "stepmap.json"), "--i3-seed", "7", "--i3b-seed", "8", "--mode", "exploratory", "--out", join(tmp, "fx-small.json")], true);
+const fxs = m2.ok ? JSON.parse(readFileSync(join(tmp, "fx-small.json"), "utf8")) : null;
+check("converter in a mode, 3 identities: all classified, the review list holds all three", m2.ok && fxs.i3b.sample.classifyAll === true && fxs.i3b.sample.selectedCount === 3 && fxs.i3b.needsHumanReview.length === 3, m2.out);
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

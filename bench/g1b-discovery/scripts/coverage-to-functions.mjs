@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { RESERVED_GATE_SEEDS, i3aApplicability, i3bFrame, i3bSelect, args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+import { RESERVED_GATE_SEEDS, i3aApplicability, i3bBuild, args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
 
 const a = args();
 for (const need of ["coverage-dir", "meta", "scope-root", "journey", "step-map", "i3-seed", "out"]) if (a[need] === undefined) throw new Error(`missing --${need}`);
@@ -180,7 +180,7 @@ function processEntry(row) {
           else if (nm === "") cause = "anonymous-needs-review";
           else cause = nodes.some((n) => n.name === nm) ? "src-written-candidate" : "tool-generated-no-source-counterpart";
           unmapped.push({ file: rel(scriptPath), name: fn.functionName, reason: reason ?? "mapped-outside-scope", cause });
-          unmappedIds.push({ file: rel(scriptPath), startOffset: start, name: fn.functionName });
+          unmappedIds.push({ file: rel(scriptPath), startOffset: start, name: fn.functionName, reason: reason ?? "mapped-outside-scope", cause });
         }
       }
     }
@@ -255,9 +255,20 @@ if (MODE !== undefined) {
   const applicability = i3aApplicability(pool.length);
   result.mode = MODE;
   result.i3a.applicability = applicability;
-  const frame = i3bFrame(unmappedIdAll);
-  const sel = i3bSelect(frame, i3bSeed);
-  result.i3b.sample = { seed: i3bSeed, key: "file, V8 start offset (10 digits), V8 function name; the cause is not part of the key", frameCount: sel.frameCount, frameSha256: sha256(JSON.stringify(frame)), classifyAll: sel.classifyAll, selectedCount: sel.selected.length, selected: sel.selected, selectedSha256: sha256(JSON.stringify(sel.selected)) };
+  // I3b by V8 identity (row dv): the count, the causes, the review list and the files all come from the same identities as the sample. The old grouping (file, name, cause) is kept under i3b.legacy only.
+  let b;
+  try { b = i3bBuild(unmappedIdAll, i3bSeed); }
+  catch (e) { if (e.conflicts) { console.error("STOP: " + e.message); process.exit(4); } throw e; }
+  const legacy = { unmappedInScopeCount: result.i3b.unmappedInScopeCount, causeCounts: result.i3b.causeCounts, srcWrittenFiles: result.i3b.srcWrittenFiles, needsHumanReviewCount: result.i3b.needsHumanReview.length, note: "grouped by file, function name and cause; not the I3b sample frame" };
+  const files = (list) => [...new Set(list.filter((x) => x.cause === "src-written-candidate").map((x) => x.file))].sort();
+  result.i3b = {
+    countBasis: "V8 identity: file, V8 start offset, V8 function name",
+    unmappedInScopeCount: b.identityCount, causeCounts: b.frameCauseCounts,
+    srcWrittenFiles: files(b.all), srcWrittenFilesInSample: files(b.selected),
+    needsHumanReview: b.needsHumanReview,
+    legacy,
+    sample: { seed: i3bSeed, key: "file, V8 start offset (10 digits), V8 function name; the cause is not part of the key", frameCount: b.identityCount, frameSha256: sha256(JSON.stringify(b.frame)), classifyAll: b.classifyAll, selectedCount: b.selected.length, selectedCauseCounts: b.selectedCauseCounts, selected: b.selected, selectedSha256: sha256(JSON.stringify(b.selected.map((x) => ({ file: x.file, symbol: x.symbol })))), selectedWithCauseSha256: sha256(JSON.stringify(b.selected)) },
+  };
   if (MODE === "gate") {
     if (applicability === "insufficient-pool-stop") { modeExit = 2; modeMessage = `STOP (6.3b): the I3a pool of this root has ${pool.length} functions, fewer than 30; missing data, no sample reduced`; }
     else if (applicability === "evaluate-30-of-30" && !result.i3a.pass30of30) { modeExit = 3; modeMessage = "STOP (H1): I3a is not 30 of 30 for this root; no new draw, no earlier result is used"; }

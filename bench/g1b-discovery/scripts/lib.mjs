@@ -33,6 +33,27 @@ export function i3bFrame(functions) {
   return sortCandidates([...seen.values()]);
 }
 // At most 200 functions: all are classified. More than 200: exactly 100, drawn once with the registered seed; no new draw.
+// I3b build (row dv): joins the sampled identities to their cause, reasons and review entries. entries: every unmapped in-scope function seen in any coverage entry, {file, startOffset, name, reason, cause}.
+// The same identity seen again with another cause is a conflict and stops the run (no choice is made between the two). The frame and the draw never read the cause.
+export const NO_REVIEW_CAUSE = "tool-generated-no-source-counterpart";
+export function i3bBuild(entries, seed) {
+  const byId = new Map(), conflicts = [];
+  for (const e of entries) {
+    if (typeof e.cause !== "string" || typeof e.reason !== "string") throw new Error("i3b entry needs cause and reason");
+    const [fr] = i3bFrame([e]);
+    const k = `${fr.file}|${fr.symbol}`, cur = byId.get(k);
+    if (!cur) byId.set(k, { file: fr.file, symbol: fr.symbol, startOffset: e.startOffset, name: e.name, cause: e.cause, reasons: new Set([e.reason]) });
+    else { if (cur.cause !== e.cause) conflicts.push({ file: fr.file, symbol: fr.symbol, causes: [cur.cause, e.cause] }); cur.reasons.add(e.reason); }
+  }
+  if (conflicts.length) throw Object.assign(new Error(`conflicting cause for the same V8 identity (${conflicts.length}): ` + conflicts.slice(0, 5).map((c) => `${c.file} ${c.symbol} ${c.causes.join(" / ")}`).join("; ")), { conflicts });
+  const frame = i3bFrame([...byId.values()]);
+  const sel = i3bSelect(frame, seed);
+  const detail = (x) => { const v = byId.get(`${x.file}|${x.symbol}`); return { file: v.file, symbol: v.symbol, name: v.name, startOffset: v.startOffset, cause: v.cause, reasons: [...v.reasons].sort() }; };
+  const all = frame.map(detail), selected = sel.selected.map(detail);
+  const counts = (list) => list.reduce((m, x) => ((m[x.cause] = (m[x.cause] ?? 0) + 1), m), {});
+  return { identityCount: frame.length, frame, classifyAll: sel.classifyAll, all, selected, frameCauseCounts: counts(all), selectedCauseCounts: counts(selected), needsHumanReview: selected.filter((x) => x.cause !== NO_REVIEW_CAUSE) };
+}
+export const legacyKeyCount = (entries) => new Set(entries.map((e) => `${e.file}:${e.name}:${e.cause}`)).size;
 export function i3bSelect(frame, seed) {
   if (frame.length <= I3B_ALL_LIMIT) return { classifyAll: true, frameCount: frame.length, selected: frame };
   return { classifyAll: false, frameCount: frame.length, selected: partialShuffle(frame, I3B_SAMPLE_K, mulberry32(seed)) };
