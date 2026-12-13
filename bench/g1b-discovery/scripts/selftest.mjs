@@ -132,7 +132,7 @@ const d20 = run("draw.mjs", drawArgs(c20, 20261212, 20, "gate", "review-sample",
 const rs5 = JSON.parse(readFileSync(join(tmp, "rs5.json"), "utf8"));
 check("review sample with exactly 20 pairs takes all 20", rs5.selected.length === 20 && new Set(rs5.selected.map((x) => x.file)).size === 20);
 for (const s of [20261210, 20261211, 20261212, 20261213, 20261214]) check("exploratory draw refuses reserved seed " + s, !run("draw.mjs", drawArgs(c25, s, 5, "exploratory", "review-sample", "ex" + s + ".json"), true).ok);
-check("must-reach gate draw still needs 20261210", !run("draw.mjs", drawArgs(c25, 20261212, 5, "gate", "must-reach", "mr1.json"), true).ok && run("draw.mjs", drawArgs(c25, 20261210, 5, "gate", "must-reach", "mr2.json"), true).ok);
+check("must-reach gate draw needs seed 20261210 and, since row dy, the u decision", !run("draw.mjs", drawArgs(c25, 20261212, 5, "gate", "must-reach", "mr1.json"), true).ok && /STOP \(6\.6\)/.test(run("draw.mjs", drawArgs(c25, 20261210, 5, "gate", "must-reach", "mr2.json"), true).out));
 check("draw.mjs does not draw I3a or I3b (they are sampled in the converter)", !run("draw.mjs", drawArgs(c25, 20261213, 5, "gate", "i3a", "i3a1.json"), true).ok);
 check("I3a applicability: 0 not applicable, 1 and 29 stop, 30 and 31 evaluate", lib.i3aApplicability(0) === "not-applicable" && lib.i3aApplicability(1) === "insufficient-pool-stop" && lib.i3aApplicability(29) === "insufficient-pool-stop" && lib.i3aApplicability(30) === "evaluate-30-of-30" && lib.i3aApplicability(31) === "evaluate-30-of-30");
 const fns = [{ file: "b.ts", startOffset: 10, name: "g", cause: "x" }, { file: "a.ts", startOffset: 9, name: "f", cause: "y" }, { file: "a.ts", startOffset: 10, name: "f" }, { file: "a.ts", startOffset: 9, name: "f", cause: "z" }];
@@ -222,6 +222,42 @@ check("exploratory mode refuses a reserved gate seed", aggBad("res", [["A", conv
 check("a conversion whose applicability does not match its pool is refused", aggBad("app", [["A", conv("ap", 0, { applicability: "evaluate-30-of-30" })]]));
 check("a duplicate label is refused", aggBad("dup", [["A", p30], ["A", p45]]));
 check("a conversion written without --mode is refused", aggBad("nomode", [["A", w("nomode.json", JSON.stringify({ i3a: { seed: 7, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true } }))]]));
+
+// ---------- u report and the mandatory stop before the must-reach draw (row dy) ----------
+const uconv = (name, steps, { mode = "gate", seed = 20261213 } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, steps, i3a: { seed, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true, applicability: "evaluate-30-of-30" }, i3b: { countBasis: "V8 identity: file, V8 start offset, V8 function name", unmappedInScopeCount: 39, causeCounts: { "anonymous-needs-review": 25 }, needsHumanReview: [{}, {}], srcWrittenFiles: ["a.ts"], sample: { classifyAll: true, selectedCount: 39 } } }));
+const S1 = { "J4-S1": { mappedCount: 0, unmappedInScopeCount: 26, unmappedShare_u: 1 }, "J4-S2": { mappedCount: 0, unmappedInScopeCount: 0, unmappedShare_u: null } };
+const S2 = { "J4-S1": { mappedCount: 90, unmappedInScopeCount: 10, unmappedShare_u: 0.1 }, "J4-S2": { mappedCount: 50, unmappedInScopeCount: 0, unmappedShare_u: 0 } };
+const uA = uconv("ua", S1), uB = uconv("ub", S2);
+const i3aRec = w("i3arec.json", JSON.stringify({ decision: "continue" }));
+const rep = (spec, extra = [], mode = "gate") => { const out = join(tmp, "urep" + ++n + ".json"); const md = join(tmp, "urep" + n + ".md"); const r = run("u-report.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out, "--md", md, ...extra], true); return { ...r, out, md, rep: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null }; };
+const ur = rep([["op-r1-ws", uA], ["op-r1-clone", uB]], ["--i3a-record", i3aRec]);
+check("u report: one row per conversion and step, 1 and null kept as written, nothing aggregated", ur.ok && ur.rep.rows.length === 4 && ur.rep.rows.find((r) => r.label === "op-r1-ws" && r.step === "J4-S1").u === 1 && ur.rep.rows.find((r) => r.label === "op-r1-ws" && r.step === "J4-S2").u === null && !/max|cap":|threshold|pass":/i.test(JSON.stringify(ur.rep.rows)) && ur.rep.i3aRecordSha256 === sha256(readFileSync(i3aRec, "utf8")), ur.out);
+check("u report: the markdown shows 1 and null and the I3b summary per conversion", /\| op-r1-ws \| J4-S1 \| 0 \| 26 \| 1 \|/.test(readFileSync(ur.md, "utf8")) && /null \(no function\)/.test(readFileSync(ur.md, "utf8")) && /39 \(V8 identity/.test(readFileSync(ur.md, "utf8")));
+check("u report: refuses a conversion whose u does not match its counts, a non-gate file, a gate report without the I3a record", !rep([["x", uconv("ubad", { "J4-S1": { mappedCount: 90, unmappedInScopeCount: 10, unmappedShare_u: 0.5 } })]], ["--i3a-record", i3aRec]).ok && !rep([["x", uconv("uexp", S2, { mode: "exploratory", seed: 7 })]], ["--i3a-record", i3aRec]).ok && !rep([["x", uB]]).ok);
+const reportSha = sha256(readFileSync(ur.out, "utf8"));
+const dec = (name, rowText) => w(name + ".md", "| a | x | y | z |\n" + rowText + "\n| b | x | y | z |\n");
+const rowNo = `| dz | **u: no cap** | u-report-sha256: ${reportSha}; u-decision: no cap; reason: written by the owner | rows dy |`;
+const rowCap = `| dz | **u: cap** | u-report-sha256: ${reportSha}; u-decision: cap 0.05; u-application: applies to each root separately, a root of pool 0 and a null u are not capped, they are reported | rows dy |`;
+const dNo = dec("decNo", rowNo), dCap = dec("decCap", rowCap);
+const ud = (decisions, row, report = ur.out) => lib.readUDecision({ reportPath: report, decisionsPath: decisions, rowId: row });
+const tryUd = (f) => { try { f(); return null; } catch (e) { return e.message; } };
+check("u decision: a row with the report hash and 'no cap' is read as no cap", ud(dNo, "dz").cap === null && ud(dNo, "dz").reportSha256 === reportSha);
+check("u decision: a row with 'cap 0.05' and its application is read as a cap of 0.05", ud(dCap, "dz").cap === 0.05 && /each root separately/.test(ud(dCap, "dz").application));
+check("u decision: stops without the row, with the wrong report hash, without a decision mark, with two marks, a cap without application", /no row "dq9"/.test(tryUd(() => ud(dNo, "dq9")) ?? "") && /does not name this u report/.test(tryUd(() => ud(dec("decWrong", rowNo.replace(reportSha, "0".repeat(64))), "dz")) ?? "") && /exactly one/.test(tryUd(() => ud(dec("decNone", `| dz | x | u-report-sha256: ${reportSha}; reason only | r |`), "dz")) ?? "") && /exactly one/.test(tryUd(() => ud(dec("decTwo", rowNo.replace("reason", "u-decision: cap 0.1; reason")), "dz")) ?? "") && /u-application/.test(tryUd(() => ud(dec("decNoApp", rowCap.replace(/; u-application:[^|]+/, "")), "dz")) ?? ""));
+check("u decision: stops on a report that is not gate mode or whose rows hash is wrong", /not a gate-mode/.test(tryUd(() => ud(dNo, "dz", w("repx.json", JSON.stringify({ kind: "u-report", mode: "exploratory", rows: [] })))) ?? "") && /rows hash/.test(tryUd(() => ud(dNo, "dz", w("repy.json", JSON.stringify({ ...ur.rep, rows: [] })))) ?? ""));
+const gateDraw = (extra, out) => run("draw.mjs", [...drawArgs(c25, 20261210, 5, "gate", "must-reach", out), ...extra], true);
+const mrSum = (name, row) => w(name + ".json", JSON.stringify({ uDecision: row }));
+const info = ud(dNo, "dz");
+const sumOk = mrSum("sumok", { rowId: "dz", rowSha256: info.rowSha256, reportSha256: info.reportSha256, cap: null });
+check("gate must-reach draw: stops without the u decision flags", /STOP \(6\.6\)/.test(gateDraw([], "g0.json").out) && !existsSync(join(tmp, "g0.json")));
+check("gate must-reach draw: stops when the row is missing, and when the candidate summary was not written under this row", /no row/.test(gateDraw(["--u-report", ur.out, "--decisions", dNo, "--u-decision-row", "dq9", "--must-reach-summary", sumOk], "g1.json").out) && /not written under this u decision/.test(gateDraw(["--u-report", ur.out, "--decisions", dNo, "--u-decision-row", "dz", "--must-reach-summary", mrSum("sumbad", { rowId: "dz", rowSha256: "0".repeat(64), reportSha256: info.reportSha256 })], "g2.json").out));
+check("gate must-reach draw: a cap row is refused (application to two roots not scripted)", /not scripted/.test(gateDraw(["--u-report", ur.out, "--decisions", dCap, "--u-decision-row", "dz", "--must-reach-summary", sumOk], "g3.json").out));
+const gOk = gateDraw(["--u-report", ur.out, "--decisions", dNo, "--u-decision-row", "dz", "--must-reach-summary", sumOk], "g4.json");
+const gOkRec = gOk.ok ? JSON.parse(readFileSync(join(tmp, "g4.json"), "utf8")) : null;
+check("gate must-reach draw: with the no-cap row, the report and its summary it draws, and records the row and report hashes", gOk.ok && gOkRec.seed === 20261210 && gOkRec.uDecision.rowSha256 === info.rowSha256 && gOkRec.uDecision.reportSha256 === reportSha && gOkRec.uDecision.cap === null, gOk.out);
+check("exploratory must-reach draw is not affected by the u decision", run("draw.mjs", drawArgs(c25, 5, 5, "exploratory", "must-reach", "ex-mr.json"), true).ok);
+const mrGate = (extra) => run("must-reach.mjs", ["--runs", "a,b,c", "--out-dir", join(tmp, "mrout"), "--mode", "gate", ...extra], true).out;
+check("must-reach.mjs gate mode: stops without the decision, refuses --u-cap, refuses a cap row; a no-cap row passes the stop and fails later on the missing runs", /STOP \(6\.6\)/.test(mrGate([])) && /not from --u-cap/.test(mrGate(["--u-cap", "0.02"])) && /not scripted yet/.test(mrGate(["--u-report", ur.out, "--decisions", dCap, "--u-decision-row", "dz"])) && !/STOP \(6/.test(mrGate(["--u-report", ur.out, "--decisions", dNo, "--u-decision-row", "dz"])));
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

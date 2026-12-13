@@ -16,10 +16,20 @@
 // Usage: node must-reach.mjs --runs r1.json,r2.json,r3.json --out-dir DIR [--baseline-test "NAME"]
 // Writes DIR/candidates-<step>.json (input of draw.mjs) and DIR/must-reach-summary.json. Never overwrites. Does not draw. NOT RUN.
 import { join } from "node:path";
-import { args, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+import { args, readJson, readUDecision, sha256, sortCandidates, writeNew } from "./lib.mjs";
 
 const a = args();
 if (!a.runs || !a["out-dir"]) throw new Error("need --runs a,b,c and --out-dir");
+// Gate mode (lock 6.6, DECISIONS row dy): the candidates are built only after the owner's DECISIONS row on the cap of u, which names the locked u report. The cap comes
+// from that row and from nowhere else; a cap needs its application to two roots to be scripted first (6.3b point 3), which is not done, so only "no cap" runs.
+// Without --mode the behaviour is exactly as before. In gate mode the per-step maxU (a maximum over runs and roots) is not written.
+if (a.mode !== undefined && a.mode !== "gate" && a.mode !== "exploratory") throw new Error("--mode must be gate or exploratory");
+let uDecision = null;
+if (a.mode === "gate") {
+  if (a["u-cap"] !== undefined) throw new Error("gate mode takes the cap from the DECISIONS row, not from --u-cap");
+  uDecision = readUDecision({ reportPath: a["u-report"], decisionsPath: a.decisions, rowId: a["u-decision-row"] });
+  if (uDecision.cap !== null) throw new Error(`STOP (6.3b point 3): row ${uDecision.rowId} sets a cap of ${uDecision.cap}; how a cap applies to the two roots is not scripted yet, register that script step and its selftest first`);
+}
 const runs = String(a.runs).split(",").map((p) => ({ p, j: readJson(p) }));
 if (runs.length !== 3) throw new Error("exactly three runs are required (I4)");
 const journeys = new Set(runs.map((r) => r.j.journey));
@@ -55,7 +65,7 @@ const i3bFiles = new Set(runs.flatMap((r) => r.j.i3b?.srcWrittenFiles ?? []));
 for (const p of a["i3b-runs"] === undefined ? [] : String(a["i3b-runs"]).split(",")) for (const f of readJson(p).i3b?.srcWrittenFiles ?? []) i3bFiles.add(f);
 const uCap = a["u-cap"] === undefined ? null : Number(a["u-cap"]);
 if (uCap !== null) for (const r of runs) for (const [s, v] of Object.entries(r.j.steps)) if (v.unmappedShare_u > uCap) throw new Error(`STOP (U15a): u of ${s} in ${r.p} is ${v.unmappedShare_u} > cap ${uCap}`);
-const summary = { note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, i3bFilesExcluded: [...i3bFiles].sort(), uCap, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
+const summary = { ...(uDecision ? { mode: "gate", uDecision: { rowId: uDecision.rowId, rowSha256: uDecision.rowSha256, reportSha256: uDecision.reportSha256, cap: null } } : {}), note: "Candidates are reachability evidence only; not impact labels.", exclusionRule: baselineName === undefined ? "whole setup bucket (original 6.3)" : `boot entry plus baseline test delta (U24): ${baselineName}`, i3bFilesExcluded: [...i3bFiles].sort(), uCap, baselineFrom: a["baseline-runs"] === undefined ? "same runs" : String(a["baseline-runs"]), journey: [...journeys][0], runs: runs.map((r) => ({ path: r.p, sha256: sha256(JSON.stringify(r.j)) })), setupBucketExcluded: setup.size, steps: {} };
 
 const subtractCfg = a["subtract-config"] === undefined ? {} : readJson(a["subtract-config"]);
 const foreignOf = (s) => {
@@ -82,7 +92,7 @@ for (const s of [...stepIds].sort()) {
   writeNew(out, JSON.stringify(candidates, null, 2));
   summary.steps[s] = {
     unionSize: union.size, intersectionSize: inter.length, unionMinusIntersection: union.size - inter.length,
-    excludedBySetupBucket: inter.filter((k) => setup.has(k)).length, excludedAsI3bFile: inter.filter((k) => !setup.has(k) && !foreign.has(k) && i3bFiles.has(k.split(":")[0])).length, maxU: Math.max(0, ...runs.map((r) => r.j.steps[s]?.unmappedShare_u ?? 0)), excludedAsForeignStep: foreign.size ? inter.filter((k) => !setup.has(k) && foreign.has(k)).length : 0, candidateCount: candidates.length,
+    excludedBySetupBucket: inter.filter((k) => setup.has(k)).length, excludedAsI3bFile: inter.filter((k) => !setup.has(k) && !foreign.has(k) && i3bFiles.has(k.split(":")[0])).length, ...(uDecision ? {} : { maxU: Math.max(0, ...runs.map((r) => r.j.steps[s]?.unmappedShare_u ?? 0)) }), excludedAsForeignStep: foreign.size ? inter.filter((k) => !setup.has(k) && foreign.has(k)).length : 0, candidateCount: candidates.length,
     atLeast3: candidates.length >= 3, // S2 counts steps with fewer than 3 as not counting
     candidatesFile: out, candidatesSha256: sha256(JSON.stringify(candidates)),
   };

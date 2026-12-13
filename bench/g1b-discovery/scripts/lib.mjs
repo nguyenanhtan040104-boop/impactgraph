@@ -187,3 +187,31 @@ export function toCsv(header, rows) {
   const esc = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return [header.join(","), ...rows.map((r) => header.map((h) => esc(r[h])).join(","))].join("\n") + "\n";
 }
+
+// ---- Mandatory stop between the gate dry run and the must-reach draw (lock 6.6, DECISIONS row dy) ----
+// The cap on u (a number, or "no cap") is decided by the owner in ONE DECISIONS row, after the u report of the gate dry run is locked and before the must-reach
+// candidates are built or drawn. This reads the row; it never writes it and never chooses a value. The row must contain, as plain text:
+//   u-report-sha256: <sha256 of the u report file>      (so the row cannot predate the report)
+//   u-decision: no cap        or        u-decision: cap <number>   (exactly one such mark in the row)
+//   for a cap also  u-application: <how the cap applies to each root, to a root of pool 0 and to a null u, at least 20 characters>
+export function readUDecision({ reportPath, decisionsPath, rowId }) {
+  for (const [k, v] of Object.entries({ reportPath, decisionsPath, rowId })) if (typeof v !== "string" || v === "") throw new Error(`STOP (6.6): the u decision needs ${k}`);
+  const reportText = readFileSync(reportPath, "utf8"), rep = JSON.parse(reportText);
+  if (rep.kind !== "u-report" || rep.mode !== "gate") throw new Error("STOP (6.6): the file is not a gate-mode u report");
+  if (sha256(JSON.stringify(rep.rows)) !== rep.rowsSha256) throw new Error("STOP (6.6): the u report does not match its own rows hash");
+  const reportSha256 = sha256(reportText);
+  const row = readFileSync(decisionsPath, "utf8").split(/\r?\n/).find((l) => l.startsWith(`| ${rowId} | `));
+  if (!row) throw new Error(`STOP (6.6): no row "${rowId}" in ${decisionsPath}; the owner decides the cap or no cap in a DECISIONS row first`);
+  if (!row.includes(`u-report-sha256: ${reportSha256}`)) throw new Error(`STOP (6.6): row ${rowId} does not name this u report (u-report-sha256: ${reportSha256})`);
+  const marks = [...row.matchAll(/u-decision: (no cap|cap (\d+(?:\.\d+)?))(?![\d.])/g)];
+  if (marks.length !== 1 || (row.match(/u-decision:/g) ?? []).length !== 1) throw new Error(`STOP (6.6): row ${rowId} must contain exactly one "u-decision: no cap" or "u-decision: cap <number>"`);
+  const cap = marks[0][1] === "no cap" ? null : Number(marks[0][2]);
+  if (cap !== null && !(cap > 0 && cap <= 1)) throw new Error("STOP (6.6): a cap must be greater than 0 and at most 1");
+  let application = null;
+  if (cap !== null) {
+    const m = /u-application: ([^|]+)/.exec(row);
+    application = m ? m[1].trim() : "";
+    if (application.length < 20) throw new Error(`STOP (6.6): a cap needs "u-application:" in row ${rowId} saying how it applies to each root, to a root of pool 0 and to a null u (6.3b point 3)`);
+  }
+  return { rowId, reportSha256, rowSha256: sha256(row), cap, application };
+}
