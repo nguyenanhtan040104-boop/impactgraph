@@ -70,6 +70,8 @@ New point from S-B: the neutral list of test titles (343 titles from seven spec 
 
 ## 5. Coverage collected again after `dist` is deleted (lock 3.3a)
 
+**Decided 2026-12-13: R1 (owner; DECISIONS row ea; written in lock 3.3b).**
+
 3.3a deletes `dist` after coverage and before the analyzer. If step 6 fails for an environment reason and the fix needs a rebuild, coverage would have to be collected again.
 
 | Option | Meaning | Note |
@@ -79,6 +81,8 @@ New point from S-B: the neutral list of test titles (343 titles from seven spec 
 | R3 | Allowed for the failed step only. | I do not recommend it: a partial re-collection mixes states. |
 
 ## 6. Environment record template for a gate run (lock 3.3a)
+
+**Written 2026-12-13 as `TEMPLATE_gate_environment_record.json` and `.md` (row ea); fields added to the list below are marked there. Not yet accepted by the owner.**
 
 Fields proposed, for the owner to accept or change; the file is not created: Vendure commit; `core.autocrlf`; Bun version; Node version; OS; `bun install --frozen-lockfile` exit code, duration and package count; hashes of `bun.lock`, `bunfig.toml`, `package.json` before and after; packages built and commands; hash of the file tree of `packages/core/src` (before coverage, and after the delete); verification run result (131 spec files; pass, skip, fail lists; failed specs excluded from ground truth with reasons); signed step map (writer's name, date, hash, statement of what the writer has seen); baseline tests named and approved; I3a seed and result; I3b classification and `u` per step; the cap (if any) and the date it was registered; coverage output hashes; `dist` listing deleted and time; S5, C1 and S4 outputs and hashes; analyzer version and hash; seeds registered with dates (must-reach, change draw, review sample).
 

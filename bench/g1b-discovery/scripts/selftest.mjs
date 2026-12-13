@@ -3,7 +3,7 @@
 // It checks evaluate-g1b.mjs (formulas and denominators), labels.mjs (validate and join) and m-a-checks.mjs on tiny fixtures. Passing proves only that the
 // scripts compute what these fixtures say, not that the protocol is right.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync, renameSync, symlinkSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const require_exists = (p) => existsSync(p);
 import { tmpdir } from "node:os";
@@ -302,6 +302,84 @@ const sumOk2 = mrSum("sumok2", { rowId: "dz", rowSha256: ud(dNo, "dz").rowSha256
 const uncommitted2 = decUncommitted("decUnc2", rowNo);
 check("gate must-reach draw: a decision row that is not committed does not unlock the draw", /not a tracked file/.test(gateDraw(["--u-report", ur.out, "--decisions", uncommitted2, "--u-decision-row", "dz", "--must-reach-summary", sumOk2], "g5.json").out) && !existsSync(join(tmp, "g5.json")));
 check("must-reach.mjs gate mode: a decision row that is not committed does not unlock the candidates", /not a tracked file/.test(mrGate(["--u-report", ur.out, "--decisions", uncommitted2, "--u-decision-row", "dz"])));
+
+// ---------- src tree hash and attempts of a gate run (rows ea; lock 3.3a, 3.3b) ----------
+const sth = await import("./src-tree-hash.mjs");
+const mkTree = (name, files) => { const root = join(tmp, name); for (const [p, c] of Object.entries(files)) { const full = join(root, p); mkdirSync(dirname(full), { recursive: true }); writeFileSync(full, c); } return root; };
+const tree = { "b/z.ts": "zz\r\nline\n", "a.ts": "aa", "b/a.ts": "" };
+const t1 = mkTree("tree1", tree), t2 = mkTree("tree2", Object.fromEntries(Object.entries(tree).reverse()));
+const expectLines = [["a.ts", "aa"], ["b/a.ts", ""], ["b/z.ts", "zz\r\nline\n"]].map(([p, c]) => p + "\t" + sha256(Buffer.from(c)) + "\t" + Buffer.byteLength(c) + "\n").join("");
+const tr1 = sth.treeRecord(t1), tr2 = sth.treeRecord(t2);
+check("tree hash: the sha256 of the lines path TAB sha256 TAB size, sorted by path, bytes as on disk (CRLF kept)", tr1.treeSha256 === sha256(expectLines) && tr1.fileCount === 3 && tr1.totalBytes === 2 + 0 + 9);
+check("tree hash: the same whatever the order in which the files were created", tr1.treeSha256 === tr2.treeSha256);
+mkdirSync(join(t2, "emptydir"));
+check("tree hash: an empty directory has no effect", sth.treeRecord(t2).treeSha256 === tr1.treeSha256);
+const mut = (name, f) => { const root = mkTree(name, tree); f(root); return sth.treeRecord(root); };
+check("tree hash: a changed byte, an added file, a removed file and a renamed file each change it", mut("tm1", (r) => writeFileSync(join(r, "a.ts"), "ab")).treeSha256 !== tr1.treeSha256 && mut("tm2", (r) => writeFileSync(join(r, "new.ts"), "")).treeSha256 !== tr1.treeSha256 && mut("tm3", (r) => unlinkSync(join(r, "a.ts"))).treeSha256 !== tr1.treeSha256 && mut("tm4", (r) => renameSync(join(r, "a.ts"), join(r, "c.ts"))).treeSha256 !== tr1.treeSha256 && mut("tm5", (r) => writeFileSync(join(r, "a.ts"), "aa\r\n")).treeSha256 !== tr1.treeSha256);
+const cmpR = sth.compareRecords(tr1, mut("tm6", (r) => { writeFileSync(join(r, "a.ts"), "ab"); writeFileSync(join(r, "n.ts"), ""); unlinkSync(join(r, "b/a.ts")); }));
+check("tree compare: names the changed, added and removed paths", cmpR.equal === false && JSON.stringify(cmpR.changed) === '["a.ts"]' && JSON.stringify(cmpR.onlyInB) === '["n.ts"]' && JSON.stringify(cmpR.onlyInA) === '["b/a.ts"]' && sth.compareRecords(tr1, tr2).equal);
+const outTree = join(tmp, "tree-out.json");
+const cliT = run("src-tree-hash.mjs", ["hash", "--root", t1, "--out", outTree]);
+check("tree hash: the command writes the record and does not overwrite it", JSON.parse(readFileSync(outTree, "utf8")).treeSha256 === tr1.treeSha256 && !run("src-tree-hash.mjs", ["hash", "--root", t1, "--out", outTree], true).ok);
+check("tree compare: exit 0 for equal records and 2 for different ones", run("src-tree-hash.mjs", ["compare", "--a", outTree, "--b", outTree], true).ok && (() => { const o2 = join(tmp, "tree-out2.json"); run("src-tree-hash.mjs", ["hash", "--root", mut("tm7", (r) => writeFileSync(join(r, "a.ts"), "x")) && join(tmp, "tm7"), "--out", o2]); return !run("src-tree-hash.mjs", ["compare", "--a", outTree, "--b", o2], true).ok; })());
+let linkOk = true; const lroot = mkTree("treelink", { "a.ts": "aa" }); try { symlinkSync(join(lroot, "a.ts"), join(lroot, "link.ts")); } catch { linkOk = null; }
+if (linkOk) check("tree hash: a symbolic link stops the script", /symbolic link/.test(tryUd(() => sth.treeRecord(lroot)) ?? "")); else console.log("skip tree hash symbolic link (the system does not allow creating one here)");
+const grepo = join(tmp, "gitrepo2"); mkdirSync(join(grepo, "src"), { recursive: true });
+const g2 = (...argv) => execFileSync("git", ["-C", grepo, "-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "-c", "core.autocrlf=false", ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+g2("init", "-q"); writeFileSync(join(grepo, "src", "t.ts"), "t"); writeFileSync(join(grepo, "src", "u.ts"), "u"); g2("add", "."); g2("commit", "-q", "-m", "x");
+writeFileSync(join(grepo, "src", "stray.ts"), "s"); unlinkSync(join(grepo, "src", "u.ts"));
+const gr = sth.treeRecord(join(grepo, "src"), { clone: grepo, gitPrefix: "src" });
+check("tree hash with git: a file on disk but not tracked and a tracked file missing are written, not hidden", gr.git.trackedCount === 2 && JSON.stringify(gr.git.onDiskNotTracked) === '["stray.ts"]' && JSON.stringify(gr.git.trackedNotOnDisk) === '["u.ts"]' && gr.fileCount === 2);
+// attempts
+const ga = (argv, allowFail = true) => run("gate-attempt.mjs", argv, allowFail);
+const runsDir = join(tmp, "runs"); mkdirSync(runsDir);
+const A1 = join(runsDir, "attempt-1"), A2 = join(runsDir, "attempt-2");
+check("attempt: attempt 1 opens, writes attempt-open.json and cannot be opened again", ga(["open", "--runs-dir", runsDir, "--attempt", "1"]).ok && existsSync(join(A1, "attempt-open.json")) && /already exists/.test(ga(["open", "--runs-dir", runsDir, "--attempt", "1"]).out));
+check("attempt: attempt 2 is refused while attempt 1 is not closed", /not closed/.test(ga(["open", "--runs-dir", runsDir, "--attempt", "2"]).out) && !existsSync(A2));
+writeFileSync(join(A1, "coverage-1.txt"), "cov"); writeFileSync(join(A1, "step.txt"), "s");
+check("attempt: a completed attempt without its environment record is refused", /needs environment-record\.json/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out) && !existsSync(join(A1, "attempt-closed.json")));
+const tplRec = readFileSync(join(here, "..", "TEMPLATE_gate_environment_record.json"), "utf8");
+writeFileSync(join(A1, "environment-record.json"), tplRec);
+check("attempt: the unfilled template does not make a completed attempt", /not filled/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
+const fillRec = (rec) => { const f = (v) => (typeof v === "string" && v.startsWith("<fill") ? "x" : Array.isArray(v) ? v : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f(x)])) : v); return f(rec); };
+const filled = fillRec(JSON.parse(tplRec)); filled.attempt = 1; filled.previousAttempt = null;
+writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, inputsFromOtherAttempts: ["attempt-0/x"] }));
+check("attempt: data taken from another attempt is refused", /inputsFromOtherAttempts must be \[\]/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
+writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, seeds: { ...filled.seeds, mustReach: { value: 7, registeredOn: "x" } } }));
+check("attempt: a seed other than the registered one is refused", /seeds\.mustReach\.value/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
+writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, extraField: 1 }));
+check("attempt: a field that is not in the template is refused", /extraField is not in the template/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
+writeFileSync(join(A1, "environment-record.json"), JSON.stringify(filled));
+const cl1 = ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]);
+check("attempt: a complete environment record lets the attempt close as completed, with a manifest of every other file", cl1.ok && JSON.parse(readFileSync(join(A1, "attempt-closed.json"), "utf8")).files.map((f) => f.path).join() === "attempt-open.json,coverage-1.txt,environment-record.json,step.txt");
+check("attempt: a closed attempt cannot be closed again", /already closed/.test(ga(["close", "--attempt-dir", A1, "--status", "stopped", "--reason-code", "x"]).out));
+check("attempt: a completed attempt does not open a next one", /only "r1-recollect-after-dist-deleted"/.test(ga(["open", "--runs-dir", runsDir, "--attempt", "2"]).out) && !existsSync(A2));
+// a stopped attempt for an R1 reason
+const R2d = join(tmp, "runs2"); mkdirSync(R2d); const B1 = join(R2d, "attempt-1"), B2 = join(R2d, "attempt-2"), B3 = join(R2d, "attempt-3");
+ga(["open", "--runs-dir", R2d, "--attempt", "1"]); writeFileSync(join(B1, "cov.txt"), "c");
+ga(["close", "--attempt-dir", B1, "--status", "stopped", "--reason-code", "s5-failed"]);
+check("attempt: a stop for another reason does not open a new attempt (the owner decides that)", /only "r1-recollect-after-dist-deleted"/.test(ga(["open", "--runs-dir", R2d, "--attempt", "2"]).out));
+const R3d = join(tmp, "runs3"); mkdirSync(R3d); const C1d = join(R3d, "attempt-1"), C2d = join(R3d, "attempt-2");
+ga(["open", "--runs-dir", R3d, "--attempt", "1"]); writeFileSync(join(C1d, "cov.txt"), "c");
+ga(["close", "--attempt-dir", C1d, "--status", "stopped", "--reason-code", "r1-recollect-after-dist-deleted", "--note", "step 6 failed"]);
+const hBefore = sha256(readFileSync(join(C1d, "attempt-closed.json"), "utf8"));
+check("attempt: after an R1 stop attempt 2 opens, with the hash of attempt 1's closing file and manifest as lineage", ga(["open", "--runs-dir", R3d, "--attempt", "2"]).ok && (() => { const o = JSON.parse(readFileSync(join(C2d, "attempt-open.json"), "utf8")); return o.previousAttempt.closedSha256 === hBefore && o.previousAttempt.dir === "attempt-1" && o.previousAttempt.reasonCode === "r1-recollect-after-dist-deleted" && o.attempt === 2; })());
+check("attempt: opening attempt 2 leaves every file of attempt 1 as it was", ga(["verify", "--attempt-dir", C1d]).ok && sha256(readFileSync(join(C1d, "attempt-closed.json"), "utf8")) === hBefore);
+check("attempt: attempt 3 is refused while attempt 2 is open and not closed", /not closed/.test(ga(["open", "--runs-dir", R3d, "--attempt", "3"]).out));
+writeFileSync(join(C1d, "cov.txt"), "changed");
+check("attempt: verify finds a file of a closed attempt that was changed, added or removed afterwards", (() => { const v = ga(["verify", "--attempt-dir", C1d]); const j = JSON.parse(v.out.trim().split("\n").pop()); return !v.ok && JSON.stringify(j.changed) === '["cov.txt"]'; })() && (writeFileSync(join(C1d, "late.txt"), "l"), JSON.parse(ga(["verify", "--attempt-dir", C1d]).out.trim().split("\n").pop()).added.join() === "late.txt") && (unlinkSync(join(C1d, "late.txt")), unlinkSync(join(C1d, "cov.txt")), JSON.parse(ga(["verify", "--attempt-dir", C1d]).out.trim().split("\n").pop()).missing.join() === "cov.txt"));
+writeFileSync(join(C1d, "cov.txt"), "c");
+check("attempt: once restored, verify passes again; an attempt changed after its close gives no next attempt", ga(["verify", "--attempt-dir", C1d]).ok);
+const hMod = join(tmp, "runs4"); mkdirSync(hMod); const D1 = join(hMod, "attempt-1");
+ga(["open", "--runs-dir", hMod, "--attempt", "1"]); writeFileSync(join(D1, "cov.txt"), "c"); ga(["close", "--attempt-dir", D1, "--status", "stopped", "--reason-code", "r1-recollect-after-dist-deleted"]); writeFileSync(join(D1, "cov.txt"), "edited");
+check("attempt: a stopped attempt edited after its close does not open a next attempt", /no longer matches its manifest/.test(ga(["open", "--runs-dir", hMod, "--attempt", "2"]).out) && !existsSync(join(hMod, "attempt-2")));
+// an attempt 2 that completes needs its lineage in the environment record
+writeFileSync(join(C2d, "cov.txt"), "c2");
+const filled2 = { ...filled, attempt: 2, previousAttempt: { dir: "attempt-1", closedSha256: hBefore, reasonCode: "r1-recollect-after-dist-deleted" } };
+writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, previousAttempt: { ...filled2.previousAttempt, closedSha256: "0".repeat(64) } }));
+check("attempt: attempt 2's environment record must carry the lineage of attempt-open.json", /previousAttempt does not match/.test(ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).out));
+writeFileSync(join(C2d, "environment-record.json"), JSON.stringify(filled2));
+check("attempt: with the lineage right, attempt 2 closes as completed", ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).ok);
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

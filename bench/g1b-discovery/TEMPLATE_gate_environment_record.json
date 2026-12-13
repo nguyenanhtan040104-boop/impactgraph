@@ -1,0 +1,43 @@
+{
+  "templateVersion": 1,
+  "attempt": "<fill: attempt number, same as the folder name attempt-N>",
+  "previousAttempt": "<fill: null for attempt 1; otherwise folder, sha256 of its attempt-closed.json and the reason code r1-recollect-after-dist-deleted>",
+  "inputsFromOtherAttempts": [],
+  "vendure": { "commit": "<fill>", "coreAutocrlf": "<fill>" },
+  "tools": { "bun": "<fill>", "node": "<fill>", "os": "<fill>" },
+  "install": { "command": "<fill>", "exitCode": "<fill>", "durationSeconds": "<fill>", "packageCount": "<fill>" },
+  "fileHashes": {
+    "bunLock": { "before": "<fill>", "after": "<fill>" },
+    "bunfigToml": { "before": "<fill>", "after": "<fill>" },
+    "packageJson": { "before": "<fill>", "after": "<fill>" }
+  },
+  "build": { "packagesBuilt": "<fill>", "commands": "<fill>" },
+  "srcTree": {
+    "algorithm": "<fill: the TREE_ALGORITHM text of src-tree-hash.mjs>",
+    "beforeCoverage": { "record": "<fill: file name>", "recordSha256": "<fill>", "treeSha256": "<fill>", "fileCount": "<fill>" },
+    "afterDistDelete": { "record": "<fill: file name>", "recordSha256": "<fill>", "treeSha256": "<fill>", "fileCount": "<fill>", "equalToBefore": "<fill>" }
+  },
+  "verificationRun": { "specFileCount": "<fill: 131 expected, a different number is reported>", "passed": "<fill>", "skipped": "<fill>", "failed": "<fill: list with a reason for each spec excluded from ground truth>" },
+  "stepMap": { "writer": "<fill: name>", "date": "<fill>", "sha256": "<fill>", "statementOfWhatWriterHasSeen": "<fill>", "reviewer": "<fill: not decided in the lock>" },
+  "baselineTests": { "named": "<fill>", "approvedBy": "<fill>", "approvalDecisionRow": "<fill>" },
+  "i3a": { "seed": 20261213, "recordSha256": "<fill: i3a-across-roots record>", "decision": "<fill>", "perConversion": "<fill: label, pool, result>" },
+  "i3b": { "seed": 20261214, "summaryPerConversion": "<fill: identity count and basis, causes, classified or drawn, needing review>" },
+  "uReport": { "reportSha256": "<fill>", "rowsSha256": "<fill>", "lockedResultDecisionRow": "<fill>" },
+  "cap": { "decisionRow": "<fill: id of the owner's row>", "decision": "<fill: no cap or cap number>", "registeredOn": "<fill: date>" },
+  "coverageOutputHashes": "<fill: every coverage output file and its sha256>",
+  "distDeleted": { "listing": "<fill: file name and sha256 of the listing>", "time": "<fill>" },
+  "stopConditionChecks": {
+    "S5": { "output": "<fill: file name>", "sha256": "<fill>" },
+    "C1": { "output": "<fill: file name>", "sha256": "<fill>" },
+    "S4": { "output": "<fill: file name>", "sha256": "<fill>" }
+  },
+  "analyzer": { "version": "<fill>", "sha256": "<fill>" },
+  "scripts": { "libSha256": "<fill>", "converterSha256": "<fill>", "drawSha256": "<fill>", "mustReachSha256": "<fill>", "uReportSha256": "<fill>", "i3aAcrossRootsSha256": "<fill>", "srcTreeHashSha256": "<fill>", "gateAttemptSha256": "<fill>", "selftestSha256": "<fill>" },
+  "seeds": {
+    "mustReach": { "value": 20261210, "registeredOn": "<fill>" },
+    "changeDraw": { "value": 20261211, "registeredOn": "<fill>" },
+    "reviewSample": { "value": 20261212, "registeredOn": "<fill>" },
+    "i3a": { "value": 20261213, "registeredOn": "<fill>" },
+    "i3b": { "value": 20261214, "registeredOn": "<fill>" }
+  }
+}
