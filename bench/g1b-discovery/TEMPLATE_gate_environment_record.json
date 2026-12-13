@@ -3,7 +3,7 @@
   "attempt": "<fill: attempt number, same as the folder name attempt-N>",
   "previousAttempt": "<fill: null for attempt 1; otherwise folder, sha256 of its attempt-closed.json and the reason code r1-recollect-after-dist-deleted>",
   "inputsFromOtherAttempts": [],
-  "cloneReuse": "<fill: null for attempt 1. For attempt 2 and later an object: reused (true or false), pinnedCommitChecked (the commit read again), trackedFilesUnchanged (true), trackedFilesCheck (file name and sha256 of the output), previousAttemptSrcTreeSha256 (the step 1 tree hash of the previous attempt), srcTreeEqualsPreviousAttempt (true), installBuildCoverageChecksRepeated (true)>",
+  "cloneReuse": "<fill: null for attempt 1. For attempt 2 and later an object: reused (true or false), pinnedCommitChecked (the commit read again), trackedFilesUnchanged (true), trackedFilesCheck ({file: clone-check.json, sha256}), previousAttemptSrcTreeSha256 (the tree hash in src-tree-before-coverage.json of the previous attempt), srcTreeEqualsPreviousAttempt (true), installBuildCoverageChecksRepeated (true). When reused is true the close command does not trust these values: it compares them with the records, see TEMPLATE_gate_environment_record.md>",
   "vendure": { "commit": "<fill>", "coreAutocrlf": "<fill>" },
   "tools": { "bun": "<fill>", "node": "<fill>", "os": "<fill>" },
   "install": { "command": "<fill>", "exitCode": "<fill>", "durationSeconds": "<fill>", "packageCount": "<fill>" },
@@ -15,7 +15,7 @@
   "build": { "packagesBuilt": "<fill>", "commands": "<fill>" },
   "srcTree": {
     "algorithm": "<fill: the TREE_ALGORITHM text of src-tree-hash.mjs>",
-    "beforeCoverage": { "record": "<fill: file name>", "recordSha256": "<fill>", "treeSha256": "<fill>", "fileCount": "<fill>" },
+    "beforeCoverage": { "record": "<fill: src-tree-before-coverage.json>", "recordSha256": "<fill>", "treeSha256": "<fill>", "fileCount": "<fill>" },
     "afterDistDelete": { "record": "<fill: file name>", "recordSha256": "<fill>", "treeSha256": "<fill>", "fileCount": "<fill>", "equalToBefore": "<fill>" }
   },
   "verificationRun": { "specFileCount": "<fill: 131 expected, a different number is reported>", "passed": "<fill>", "skipped": "<fill>", "failed": "<fill: list with a reason for each spec excluded from ground truth>" },

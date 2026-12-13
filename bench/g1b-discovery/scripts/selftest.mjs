@@ -379,14 +379,69 @@ ga(["open", "--runs-dir", hMod, "--attempt", "1"]); writeFileSync(join(D1, "cov.
 check("attempt: a stopped attempt edited after its close does not open a next attempt", /no longer matches its manifest/.test(ga(["open", "--runs-dir", hMod, "--attempt", "2"]).out) && !existsSync(join(hMod, "attempt-2")));
 // an attempt 2 that completes needs its lineage in the environment record
 writeFileSync(join(C2d, "cov.txt"), "c2");
-const reuseOk = { reused: true, pinnedCommitChecked: PIN, trackedFilesUnchanged: true, trackedFilesCheck: "x", previousAttemptSrcTreeSha256: "x", srcTreeEqualsPreviousAttempt: true, installBuildCoverageChecksRepeated: true };
+const reuseOk = { reused: true, pinnedCommitChecked: PIN, trackedFilesUnchanged: true, trackedFilesCheck: { file: "clone-check.json", sha256: "x" }, previousAttemptSrcTreeSha256: "x", srcTreeEqualsPreviousAttempt: true, installBuildCoverageChecksRepeated: true };
 const filled2 = { ...filled, attempt: 2, previousAttempt: { dir: "attempt-1", closedSha256: hBefore, reasonCode: "r1-recollect-after-dist-deleted" }, cloneReuse: reuseOk };
 const reuseTry = (cr, srcHash) => { writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, cloneReuse: cr, ...(srcHash ? { srcTree: { ...filled2.srcTree, beforeCoverage: { ...filled2.srcTree.beforeCoverage, treeSha256: srcHash } } } : {}) })); return ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).out; };
-check("attempt: a reused clone is refused with another pinned commit, tracked files changed, a different tree hash or a check not repeated", /pinnedCommitChecked is not the pinned/.test(reuseTry({ ...reuseOk, pinnedCommitChecked: "abc" })) && /trackedFilesUnchanged is not true/.test(reuseTry({ ...reuseOk, trackedFilesUnchanged: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry({ ...reuseOk, srcTreeEqualsPreviousAttempt: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry(reuseOk, "y")) && /installBuildCoverageChecksRepeated is not true/.test(reuseTry({ ...reuseOk, installBuildCoverageChecksRepeated: false })) && /cloneReuse must be an object/.test(reuseTry(null)) && /cloneReuse\.trackedFilesCheck is missing/.test(reuseTry((({ trackedFilesCheck, ...r }) => r)(reuseOk))));
+check("attempt: a reused clone is refused with another pinned commit, tracked files changed, a different tree hash flag or a check not repeated (flags)", /pinnedCommitChecked is not the pinned/.test(reuseTry({ ...reuseOk, pinnedCommitChecked: "abc" })) && /trackedFilesUnchanged is not true/.test(reuseTry({ ...reuseOk, trackedFilesUnchanged: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry({ ...reuseOk, srcTreeEqualsPreviousAttempt: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry(reuseOk, "y")) && /installBuildCoverageChecksRepeated is not true/.test(reuseTry({ ...reuseOk, installBuildCoverageChecksRepeated: false })) && /cloneReuse must be an object/.test(reuseTry(null)) && /cloneReuse\.trackedFilesCheck is missing/.test(reuseTry((({ trackedFilesCheck, ...r }) => r)(reuseOk))) && /must be \{file, sha256\}/.test(reuseTry({ ...reuseOk, trackedFilesCheck: "x" })));
 writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, previousAttempt: { ...filled2.previousAttempt, closedSha256: "0".repeat(64) } }));
 check("attempt: attempt 2's environment record must carry the lineage of attempt-open.json", /previousAttempt does not match/.test(ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).out));
-writeFileSync(join(C2d, "environment-record.json"), JSON.stringify(filled2));
-check("attempt: with the lineage right, attempt 2 closes as completed", ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).ok);
+writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, cloneReuse: { ...reuseOk, reused: false } }));
+check("attempt: with the lineage right and a clone that is not reused, attempt 2 closes as completed", ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).ok);
+// row ec: a reused clone is checked against the records of both attempts, not against the flags
+const isoAt = (t0, ms) => new Date(t0 + ms).toISOString();
+const scenario = (name, m = {}) => {
+  const runs = join(tmp, "sc-" + name); mkdirSync(runs);
+  const dirA = join(runs, "attempt-1"), dirB = join(runs, "attempt-2");
+  const treeA = mkTree("sc-" + name + "-a", { "x.ts": "1", "y/z.ts": "2" }), treeB = m.differentTree ? mkTree("sc-" + name + "-b", { "x.ts": "1", "y/z.ts": "CHANGED", "extra.ts": "n" }) : treeA;
+  ga(["open", "--runs-dir", runs, "--attempt", "1"]);
+  const recA = sth.treeRecord(treeA);
+  if (!m.noPrevSrc) writeFileSync(join(dirA, "src-tree-before-coverage.json"), JSON.stringify(recA));
+  const instA = { kind: "install-record", attempt: 1, command: "bun install --frozen-lockfile", exitCode: 0, startedAt: "2026-01-01T00:00:00.000Z", finishedAt: "2026-01-01T00:04:00.000Z", packageCount: 2857 };
+  writeFileSync(join(dirA, "install-record.json"), JSON.stringify(instA));
+  ga(["close", "--attempt-dir", dirA, "--status", "stopped", "--reason-code", "r1-recollect-after-dist-deleted"]);
+  ga(["open", "--runs-dir", runs, "--attempt", "2"]);
+  const open2 = JSON.parse(readFileSync(join(dirB, "attempt-open.json"), "utf8")), t0 = Date.parse(open2.openedAt);
+  const at = (ms) => isoAt(t0, ms), W = (n, o) => { const text = JSON.stringify(o); writeFileSync(join(dirB, n), text); return text; };
+  const recB = sth.treeRecord(treeB), srcText = W("src-tree-before-coverage.json", m.srcRecordTamper ? { ...recB, treeSha256: sha256("lie") } : recB);
+  const cc = W("clone-check.json", { kind: "clone-check", checkedAt: at(500), head: PIN, headEqualsPinned: true, trackedStatus: [], trackedFilesUnchanged: true, ...(m.cloneCheck ?? {}) });
+  const rec = (o) => ({ attempt: 2, exitCode: 0, startedAt: at(1000), finishedAt: at(2000), ...o });
+  const inst = W("install-record.json", m.sameInstall ? instA : rec({ kind: "install-record", command: "bun install --frozen-lockfile", packageCount: 2857, ...(m.install ?? {}) }));
+  W("build-record.json", rec({ kind: "build-record", commands: "b1;b2", ...(m.build ?? {}) }));
+  const outputs = [{ path: "cov/a", sha256: "aa" }];
+  W("coverage-record.json", rec({ kind: "coverage-record", command: "c", outputs: m.coverageOutputs ?? outputs }));
+  const chk = {}; for (const k of ["S5", "C1", "S4"]) { const text = k + " output of attempt 2"; writeFileSync(join(dirB, k + ".txt"), text); chk[k] = { output: k + ".txt", sha256: m.badCheckSha === k ? "0".repeat(64) : sha256(text) }; }
+  if (m.missingCheck) unlinkSync(join(dirB, "C1.txt"));
+  const prevTreeHash = recA.treeSha256, newTreeHash = recB.treeSha256;
+  const env = { ...filled, attempt: 2, previousAttempt: { dir: "attempt-1", closedSha256: open2.previousAttempt.closedSha256, reasonCode: "r1-recollect-after-dist-deleted" },
+    cloneReuse: { reused: true, pinnedCommitChecked: PIN, trackedFilesUnchanged: true, trackedFilesCheck: { file: "clone-check.json", sha256: sha256(cc) }, previousAttemptSrcTreeSha256: m.claimPrevHash ?? prevTreeHash, srcTreeEqualsPreviousAttempt: true, installBuildCoverageChecksRepeated: true },
+    srcTree: { ...filled.srcTree, beforeCoverage: { record: "src-tree-before-coverage.json", recordSha256: sha256(srcText), treeSha256: m.recordTreeClaim ?? newTreeHash, fileCount: recB.fileCount } },
+    install: { command: "bun install --frozen-lockfile", exitCode: 0, durationSeconds: 1, packageCount: m.envPackageCount ?? 2857 }, build: { packagesBuilt: "x", commands: m.envBuild ?? "b1;b2" }, coverageOutputHashes: outputs, stopConditionChecks: chk };
+  if (m.selfConsistentLie) { env.cloneReuse.previousAttemptSrcTreeSha256 = newTreeHash; }
+  writeFileSync(join(dirB, "environment-record.json"), JSON.stringify(env));
+  return ga(["close", "--attempt-dir", dirB, "--status", "completed", "--reason-code", "done"]);
+};
+const sOk = scenario("ok");
+check("attempt: a reused clone closes as completed when the records of both attempts agree with the record", sOk.ok, sOk.out);
+const sLie = scenario("lie", { differentTree: true, selfConsistentLie: true });
+check("attempt: attempt 1 and 2 have different src trees but the new record says equal (its own two values agree): refused, the differing paths are named", !sLie.ok && /the tree of src differs from the previous attempt's/.test(sLie.out) && /extra\.ts|y\/z\.ts/.test(sLie.out), sLie.out);
+const sLie2 = scenario("lie2", { differentTree: true });
+check("attempt: different trees with the previous hash claimed truthfully but the new record saying equal is refused", !sLie2.ok && /tree hash of src before coverage is not the one of the previous attempt/.test(sLie2.out), sLie2.out);
+check("attempt: a previous-attempt hash that is not the one in the previous attempt's record is refused", /not the tree hash in the previous attempt's record/.test(scenario("claim", { claimPrevHash: sha256("other"), recordTreeClaim: sha256("other") }).out));
+check("attempt: the previous attempt has no src record in its manifest: refused", /has no src-tree-before-coverage\.json in its manifest/.test(scenario("noprev", { noPrevSrc: true }).out));
+check("attempt: a src record of this attempt that does not match its own file list is refused", /does not match its own list of files/.test(scenario("tamper", { srcRecordTamper: true }).out));
+check("attempt: the record's tree hash that differs from its src record is refused", /srcTree\.beforeCoverage does not match/.test(scenario("rtc", { recordTreeClaim: sha256("z"), claimPrevHash: sha256("z") }).out));
+check("attempt: clone-check with a changed tracked file, another commit or an old time is refused although the flag says unchanged", /lists changed tracked files/.test(scenario("cc1", { cloneCheck: { trackedStatus: [" M a.ts"] } }).out) && /not the pinned one/.test(scenario("cc2", { cloneCheck: { head: "abc" } }).out) && /before this attempt was opened/.test(scenario("cc3", { cloneCheck: { checkedAt: "2000-01-01T00:00:00.000Z" } }).out) && /not unchanged in clone-check/.test(scenario("cc4", { cloneCheck: { trackedFilesUnchanged: false } }).out));
+check("attempt: an install record of another attempt, with exit code other than 0, from before the attempt, or with the bytes of the previous attempt is refused", /is of attempt 1/.test(scenario("i1", { install: { attempt: 1 } }).out) && /exit code 1/.test(scenario("i2", { install: { exitCode: 1 } }).out) && /started before this attempt was opened/.test(scenario("i3", { install: { startedAt: "2000-01-01T00:00:00.000Z" } }).out) && /same bytes as the one of attempt-1/.test(scenario("i4", { sameInstall: true }).out));
+check("attempt: install, build and coverage fields that differ from their records are refused", /install in the record differs/.test(scenario("e1", { envPackageCount: 1 }).out) && /build\.commands differs/.test(scenario("e2", { envBuild: "other" }).out) && /coverageOutputHashes differs/.test(scenario("e3", { coverageOutputs: [{ path: "cov/b", sha256: "bb" }] }).out));
+check("attempt: an S5, C1 or S4 output that is missing or has another sha256 is refused", /stopConditionChecks\.C1/.test(scenario("k1", { missingCheck: true }).out) && /stopConditionChecks\.S5/.test(scenario("k2", { badCheckSha: "S5" }).out));
+const ccRepo = join(tmp, "ccrepo"); mkdirSync(ccRepo); const gcc = (...argv) => execFileSync("git", ["-C", ccRepo, "-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "-c", "core.autocrlf=false", ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+gcc("init", "-q"); writeFileSync(join(ccRepo, "t.ts"), "t"); writeFileSync(join(ccRepo, "u.ts"), "u"); gcc("add", "."); gcc("commit", "-q", "-m", "x"); writeFileSync(join(ccRepo, "untracked.ts"), "n");
+const ccOut = join(tmp, "cc-out.json"); run("clone-check.mjs", ["--clone", ccRepo, "--out", ccOut]);
+const ccRec = JSON.parse(readFileSync(ccOut, "utf8"));
+check("clone-check: records HEAD, the pin comparison and an empty status although an untracked file exists", ccRec.kind === "clone-check" && ccRec.head === gcc("rev-parse", "HEAD").trim() && ccRec.headEqualsPinned === false && ccRec.trackedStatus.length === 0 && ccRec.trackedFilesUnchanged === true);
+writeFileSync(join(ccRepo, "t.ts"), "changed"); const ccOut2 = join(tmp, "cc-out2.json"); run("clone-check.mjs", ["--clone", ccRepo, "--out", ccOut2]);
+const ccRec2 = JSON.parse(readFileSync(ccOut2, "utf8"));
+check("clone-check: a modified tracked file is listed and the flag is false; the output is never overwritten", ccRec2.trackedFilesUnchanged === false && ccRec2.trackedStatus.length === 1 && /t\.ts/.test(ccRec2.trackedStatus[0]) && !run("clone-check.mjs", ["--clone", ccRepo, "--out", ccOut2], true).ok);
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
