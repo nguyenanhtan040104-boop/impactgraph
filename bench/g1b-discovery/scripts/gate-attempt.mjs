@@ -9,7 +9,9 @@
 //           r1-recollect-after-dist-deleted; any other reason does not allow a new attempt here (the owner decides that separately).
 //   close:  writes attempt-closed.json once: status, reason code, note, and the sha256 and size of every other file in the folder (manifest) with manifestSha256.
 //           completed needs environment-record.json in the folder, with every field of TEMPLATE_gate_environment_record.json filled (no "<fill" left),
-//           inputsFromOtherAttempts equal to [], the registered seeds, the attempt number of the folder and, for N above 1, the lineage of attempt-open.json.
+//           inputsFromOtherAttempts equal to [], the registered seeds, the attempt number of the folder and, for N above 1, the lineage of attempt-open.json,
+//           and the step map checks: stepMap.sha256 equal to the raw map hash of row ed, ai-step-map/COMPLETENESS_REVIEW.md with the hash of row ed, and a
+//           stepMap.reviewer that starts with the fixed statement (AI, non-blind, completeness only, not reviewer R, not a human Vendure review).
 //   verify: recomputes the manifest of a closed attempt; exit 0 if equal, 2 if a file changed, is missing or was added after the close.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -22,6 +24,12 @@ export const R1_REASON = "r1-recollect-after-dist-deleted";
 export const FILES = { srcBefore: "src-tree-before-coverage.json", cloneCheck: "clone-check.json", install: "install-record.json", build: "build-record.json", coverage: "coverage-record.json" };
 export const PINNED_COMMIT = "13b5a596ca20c251c4e0005a091cc2d7354021e3"; // the pin of the lock (section 3.1)
 const here = dirname(fileURLToPath(import.meta.url));
+// Step map (lock 5.2b; DECISIONS rows ed, ee, and the row that registers this check). A completed attempt must carry the raw step map that the narrow review of row ed covered,
+// the review report with the hash recorded in row ed, and a reviewer statement that says what that review was and was not. The raw map itself stays outside the repository (U10).
+export const STEP_MAP_RAW_SHA256 = "1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8";
+export const COMPLETENESS_REVIEW_SHA256 = "937dde323f9e9d121b7b89c81932c63a0be7b1684d90d56322232e13ba8234fd";
+export const COMPLETENESS_REVIEW_FILE = join(here, "..", "ai-step-map", "COMPLETENESS_REVIEW.md");
+export const REVIEWER_STATEMENT = "coordinating Codex chat; AI; non-blind; completeness only; not A1 reviewer R or human Vendure review";
 const TEMPLATE = join(here, "..", "TEMPLATE_gate_environment_record.json");
 
 function listFiles(dir, skip) {
@@ -106,7 +114,18 @@ export function checkCloneReuse(dir, n, rec, open) {
   return problems;
 }
 
-export function checkEnvironmentRecord(rec, attempt, lineage) {
+// The three step map checks. Wrong or missing: a problem, so a completed attempt is not closed. Nothing here judges the map's content.
+export function checkStepMap(rec, reviewFile = COMPLETENESS_REVIEW_FILE) {
+  const problems = [], sm = rec?.stepMap, isFill = (v) => typeof v === "string" && v.startsWith("<fill");
+  if (!sm || typeof sm !== "object") return ["stepMap is missing"];
+  if (isFill(sm.sha256) === false && sm.sha256 !== STEP_MAP_RAW_SHA256) problems.push(`stepMap.sha256 is ${JSON.stringify(sm.sha256)}, not the hash of the raw map reviewed in DECISIONS row ed (${STEP_MAP_RAW_SHA256}); the review does not cover another map`);
+  if (!existsSync(reviewFile)) problems.push("the review report ai-step-map/COMPLETENESS_REVIEW.md is missing, so the review of row ed cannot be checked");
+  else { const h = sha256(readFileSync(reviewFile)); if (h !== COMPLETENESS_REVIEW_SHA256) problems.push(`ai-step-map/COMPLETENESS_REVIEW.md has sha256 ${h}, not the ${COMPLETENESS_REVIEW_SHA256} recorded in row ed`); }
+  if (isFill(sm.reviewer) === false && !(typeof sm.reviewer === "string" && sm.reviewer.trim().startsWith(REVIEWER_STATEMENT))) problems.push(`stepMap.reviewer must start with: ${REVIEWER_STATEMENT}`);
+  return problems;
+}
+
+export function checkEnvironmentRecord(rec, attempt, lineage, opts = {}) {
   const problems = [];
   const tpl = JSON.parse(readFileSync(TEMPLATE, "utf8"));
   problems.push(...shapeDiff(tpl, rec));
@@ -117,6 +136,7 @@ export function checkEnvironmentRecord(rec, attempt, lineage) {
   const seeds = { mustReach: "must-reach", changeDraw: "change-draw", reviewSample: "review-sample", i3a: "i3a", i3b: "i3b" };
   for (const [k, purpose] of Object.entries(seeds)) if (rec.seeds?.[k]?.value !== RESERVED_GATE_SEEDS[purpose]) problems.push(`seeds.${k}.value is not the registered ${RESERVED_GATE_SEEDS[purpose]}`);
   if (attempt === 1 && rec.previousAttempt !== null) problems.push("previousAttempt must be null for attempt 1");
+  problems.push(...checkStepMap(rec, opts.reviewFile));
   if (rec.vendure?.commit !== PINNED_COMMIT) problems.push(`vendure.commit is not the pinned ${PINNED_COMMIT}`);
   // Lock 3.3b point 5 (owner, 2026-12-13): the same clone may be used again for an R1 attempt only after the pinned commit, the tracked files and the tree hash of src were checked again and the whole install, build, coverage and checks were repeated; a difference or a missing check stops (the attempt is closed as stopped, nothing is mixed).
   if (attempt === 1) { if (rec.cloneReuse !== null) problems.push("cloneReuse must be null for attempt 1"); }

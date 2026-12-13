@@ -344,6 +344,10 @@ check("attempt: the unfilled template does not make a completed attempt", /not f
 const fillRec = (rec) => { const f = (v) => (typeof v === "string" && v.startsWith("<fill") ? "x" : Array.isArray(v) ? v : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f(x)])) : v); return f(rec); };
 const PIN = "13b5a596ca20c251c4e0005a091cc2d7354021e3";
 const filled = fillRec(JSON.parse(tplRec)); filled.attempt = 1; filled.previousAttempt = null; filled.cloneReuse = null; filled.vendure.commit = PIN;
+// row ef: the three step map checks. The expected values are written here as literals, apart from the script, so a wrong constant in the script is caught.
+const RAW_MAP = "1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8", REVIEW_HASH = "937dde323f9e9d121b7b89c81932c63a0be7b1684d90d56322232e13ba8234fd";
+const STATEMENT = "coordinating Codex chat; AI; non-blind; completeness only; not A1 reviewer R or human Vendure review";
+filled.stepMap = { writer: "x", date: "x", sha256: RAW_MAP, statementOfWhatWriterHasSeen: "x", reviewer: STATEMENT + ". Reference: DECISIONS row ed, ai-step-map/COMPLETENESS_REVIEW.md, SHA-256 " + REVIEW_HASH };
 check("attempt: a record whose commit is not the pinned one is refused", /vendure\.commit is not the pinned/.test((writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, vendure: { ...filled.vendure, commit: "abc" } })), ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out)));
 check("attempt: cloneReuse other than null is refused for attempt 1", /cloneReuse must be null/.test((writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, cloneReuse: { reused: false } })), ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out)));
 check("attempt: an empty or too short reason code does not close an attempt", /clear reason/.test(ga(["close", "--attempt-dir", A1, "--status", "stopped", "--reason-code", " "]).out) && !existsSync(join(A1, "attempt-closed.json")));
@@ -353,6 +357,23 @@ writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, s
 check("attempt: a seed other than the registered one is refused", /seeds\.mustReach\.value/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
 writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, extraField: 1 }));
 check("attempt: a field that is not in the template is refused", /extraField is not in the template/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
+const smTry = (sm) => { writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, stepMap: sm })); return ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]); };
+const smDel = (k) => { const o = { ...filled.stepMap }; delete o[k]; return o; };
+{
+  const gam = await import("./gate-attempt.mjs");
+  check("step map: the constants in the script are the hashes and the statement of row ed, and the report on disk has that hash", gam.STEP_MAP_RAW_SHA256 === RAW_MAP && gam.COMPLETENESS_REVIEW_SHA256 === REVIEW_HASH && gam.REVIEWER_STATEMENT === STATEMENT && sha256(readFileSync(join(here, "..", "ai-step-map", "COMPLETENESS_REVIEW.md"))) === REVIEW_HASH);
+  const r0 = smTry({ ...filled.stepMap, sha256: sha256("another map") });
+  check("step map: a stepMap.sha256 that is not the raw map hash of row ed stops the close and names both", !r0.ok && /stepMap\.sha256 is/.test(r0.out) && r0.out.includes(RAW_MAP) && !existsSync(join(A1, "attempt-closed.json")));
+  check("step map: a missing, upper-case or empty stepMap.sha256 is refused", /stepMap\.sha256 is/.test(smTry(smDel("sha256")).out) && /stepMap\.sha256 is/.test(smTry({ ...filled.stepMap, sha256: RAW_MAP.toUpperCase() }).out) && /stepMap\.sha256 is/.test(smTry({ ...filled.stepMap, sha256: "" }).out));
+  check("step map: a reviewer that is missing or empty is refused", /stepMap\.reviewer/.test(smTry(smDel("reviewer")).out) && /stepMap\.reviewer must start with/.test(smTry({ ...filled.stepMap, reviewer: "" }).out));
+  check("step map: a reviewer that says blind, human Vendure review, reviewer R, a name, or no completeness-only limit is refused", [STATEMENT.replace("non-blind", "blind"), "human Vendure review", "A1 reviewer R", "Alice", STATEMENT.replace("; completeness only", ""), STATEMENT.replace("AI; ", ""), STATEMENT.replace("; not A1 reviewer R or human Vendure review", "")].every((v) => /stepMap\.reviewer must start with/.test(smTry({ ...filled.stepMap, reviewer: v }).out)));
+  check("step map: the statement placed after other text is refused (it must come first)", /stepMap\.reviewer must start with/.test(smTry({ ...filled.stepMap, reviewer: "Alice, then " + STATEMENT }).out));
+  check("step map: an unfilled placeholder in stepMap.reviewer or stepMap.sha256 is refused as not filled", /stepMap\.reviewer is not filled/.test(smTry({ ...filled.stepMap, reviewer: "<fill: x>" }).out) && /stepMap\.sha256 is not filled/.test(smTry({ ...filled.stepMap, sha256: "<fill>" }).out));
+  const fakeReview = join(tmp, "fake-review.md"); writeFileSync(fakeReview, "not the report");
+  check("step map: a review report whose hash is not the one of row ed, or that is missing, is refused", gam.checkStepMap(filled, fakeReview).some((p) => /COMPLETENESS_REVIEW\.md has sha256/.test(p)) && gam.checkStepMap(filled, join(tmp, "no-such-review.md")).some((p) => /is missing/.test(p)) && gam.checkEnvironmentRecord(filled, 1, null, { reviewFile: fakeReview }).some((p) => /COMPLETENESS_REVIEW\.md has sha256/.test(p)));
+  check("step map: a right map hash, report and reviewer statement give no step map problem, and the statement may be followed by the reference", gam.checkStepMap(filled).length === 0 && gam.checkEnvironmentRecord(filled, 1, null).length === 0);
+  check("step map: a wrong statement or map hash is not hidden by a second right field (each is checked alone)", gam.checkStepMap({ stepMap: { ...filled.stepMap, reviewer: "x" } }).length === 1 && gam.checkStepMap({ stepMap: { ...filled.stepMap, sha256: "x" } }).length === 1 && gam.checkStepMap({ stepMap: { ...filled.stepMap, reviewer: "x", sha256: "x" } }).length === 2 && gam.checkStepMap({}).length === 1);
+}
 writeFileSync(join(A1, "environment-record.json"), JSON.stringify(filled));
 const cl1 = ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]);
 check("attempt: a complete environment record lets the attempt close as completed, with a manifest of every other file", cl1.ok && JSON.parse(readFileSync(join(A1, "attempt-closed.json"), "utf8")).files.map((f) => f.path).join() === "attempt-open.json,coverage-1.txt,environment-record.json,step.txt");
