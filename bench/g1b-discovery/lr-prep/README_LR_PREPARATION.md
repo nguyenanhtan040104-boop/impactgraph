@@ -1,0 +1,51 @@
+# Preparation of chats L and R for the gate run (DRAFT for the owner; nothing started)
+
+Status 2026-12-13. **Nothing here starts a chat, draws a sample, runs coverage or the analyzer.** The owner's instruction was to continue preparing L and R after U18 was taken off the gate blockers (DECISIONS row em). This file lists what is ready, what is blocked until the owner authorizes gate steps, and what only the owner can decide. The templates in this folder hold placeholders, identifiers and rules; no Vendure text.
+
+Authority: lock 8.5 (amendment A1: labeler L and reviewer R as two new AI chats, three passes of R), 7.4 (label columns), 8.2 (order), 9.2 and 9.3 (dispatch catalog and G1b-D). Under the U18 policy of row em, L and R read the pinned Vendure checkout only (form F1: a pointer, no packet, no copy) and every gate report states the exception and that the review behind it was done by AI.
+
+## 1. Order of the gate run (lock 8.2 and 8.5) and what each step needs
+
+| # | Step | Needs, before it can start | Status |
+|---|---|---|---|
+| 1 | Coverage lists, pools, must-reach (8.2 step 1) | A gate environment attempt (3.3a, 3.3b), the gate dry run, the `u` report and the owner's cap decision (6.6), then the must-reach draw (seed 20261210), I3a and I3b | **Blocked: each needs the owner's explicit permission; not started** |
+| 2 | Change draw (seed 20261211), change list and recipes committed (7.2) | Step 1 | Blocked |
+| 3 | Chat L fills the blind sheet | Step 2; `labels.mjs blind` builds the sheet with no coverage column (U3b, section 3); chat L chosen and its role record filled | Blocked by 2; the sheet tool and the prompt template exist (this folder) |
+| 4 | Pass 1: chat R labels the 20 sampled pairs blind | L's file finished and hashed; the sample drawn with seed 20261212 from L's file (fewer than 20 pairs stops the run) | Blocked by 3; template exists |
+| 5 | Agreement check: at most 2 disagreements of 20 (`unsure` counts) | Pass 1 file hashed and committed | Rule fixed; `evaluate-g1b.mjs` covers metrics; no change |
+| 6 | Pass 2: R compares with L, with `reachable` and mechanical evidence | Pass 1 committed; `labels.mjs join` run | Template exists, file format proposed (section 4) |
+| 7 | Label freeze, hash; analyzer run (owner authorization, S8 and S11) | Steps 3 to 6 done | Blocked; not mine to start |
+| 8 | Pass 3: R's post-run dispatch check | Analyzer run done; evidence paths as ids and hops, no source text | Template exists, format proposed |
+
+Every gate report that uses A1 carries the statement of lock 8.5 rule 12, and (row em) also states the U18 exception and that the review behind it was done by AI.
+
+After each pass the coordinating session records the output hash and the input manifest hash in a DECISIONS row before the next pass starts (8.5 rule 11).
+
+## 2. What is ready now (this folder)
+
+- `PROMPT_L_template.md`: the task for chat L.
+- `PROMPT_R_template.md`: the task for chat R, passes 1, 2 and 3.
+- `CHAT_RECORD_templates.md`: the statement each chat must write (8.5 rule 8), the role record, and the input manifest of a pass (rule 11).
+- Existing tools: `labels.mjs` (blind sheet, `validate`, `join`), `draw.mjs`, `evaluate-g1b.mjs`, `title-guard.mjs`, `overlap-scan.mjs`.
+
+## 3. What only the owner can decide (none of it is decided here)
+
+1. **Chats L and R.** Which two new chats (model and provider as presented by the chat), and that neither is a chat that produced or saw exploratory labels, exploratory results, analyzer output or the label files (8.5 rules 1 and 3). The step-map writer chat (`gpt-6.1-sol`) saw only spec packets; whether it may serve as L or R is for the owner, and rule 1 says a fresh start for both.
+2. **U3b (open in the lock, section 8.3).** Does L see the `reachable` column? The lock recommends option 2, blind first pass, `reachable` joined by script afterwards; `labels.mjs blind` already writes a sheet without the column. Confirm option 2 for the gate.
+3. **U3c.** Whether the owner counts as an analyzer author and holds any role.
+4. **Where each chat is started.** F1 gives a pointer to the read-only checkout, not a copy. The lock bans the chats from seeing analyzer output, but the checkout at `bench/g1b-discovery/work/vendure` sits inside the project folder, which holds that output. I suggest starting each chat with the checkout as its working directory and giving it a separate, empty output folder that holds only its prompt and sheets (as the exploratory labeler was run). The prompt forbids reading anything else, and that rule is by instruction only; the owner decides whether that is enough.
+5. **File formats for passes 2 and 3** (section 4) and for the chat statement: the lock describes the content, not the columns.
+6. **Output check before anything is committed.** I propose that every file returned by L or R is checked with `labels.mjs validate` where it applies, then with `title-guard.mjs` (titles) and `overlap-scan.mjs` (lines of 30 or more characters shared with the checkout; any match is read by a person) before it is committed, so no Vendure text enters the repository (U10, row em). A match is a prompt for a human look, not a certificate.
+7. **Provider terms** of the chosen services stay unchecked under row em; the owner may read them before the chats start.
+
+## 4. Proposed file formats (not in the lock; for the owner to approve or change)
+
+- **L sheet:** exactly the sheet from `labels.mjs blind` (columns `change_id, category, file, symbol, journey, step, impact, impact_basis, chain, confidence`).
+- **Pass 1 (R):** the same columns for the 20 sampled pairs only.
+- **Pass 2 (R), one row per pair in the sample and per pair with a dispatch hop or `not-executed` reachability:** `change_id, step, selection (sample | dispatch | not-executed), l_impact, r_pass1_impact (sample rows only), verdict (agree | disagree | unsure), reason (one sentence), chain_check (verified | not-verified | not-applicable)`.
+- **Pass 3 (R), one row per pair or triple reported above `no-evidence`:** `pair_id, level, dispatch_kind (id from the catalog of 9.2, or none), hops_verified (yes | no | unsure | not-applicable), note (one sentence)`.
+- All files are CSV, UTF-8, with the header fixed by the coordinator; no Vendure source, test title or log line in any cell (symbol names, file names and line numbers only).
+
+## 5. Limits
+
+The statements chats make about what they opened or saw cannot be checked from the files and are recorded as unverified (8.5 rule 8). This preparation is not a step of the gate and no part of it is gate evidence.
