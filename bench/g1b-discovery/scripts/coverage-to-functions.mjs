@@ -12,10 +12,26 @@ import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+import { RESERVED_GATE_SEEDS, i3aApplicability, i3bFrame, i3bSelect, args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
 
 const a = args();
 for (const need of ["coverage-dir", "meta", "scope-root", "journey", "step-map", "i3-seed", "out"]) if (a[need] === undefined) throw new Error(`missing --${need}`);
+// Mode (registered 2026-12-13, lock 7.2, DECISIONS rows dt and du). Without --mode the behaviour and the output are exactly as before, except that a reserved gate seed is refused.
+// --mode gate: --i3-seed must be 20261213 and --i3b-seed 20261214. --mode exploratory: no reserved gate seed, --i3b-seed required. Only with --mode the output gets i3a.applicability and the i3b sample.
+const MODE = a.mode;
+if (MODE !== undefined && MODE !== "gate" && MODE !== "exploratory") throw new Error("--mode must be gate or exploratory");
+const reservedSeeds = Object.values(RESERVED_GATE_SEEDS);
+const i3aSeed = Number(a["i3-seed"]), i3bSeed = a["i3b-seed"] === undefined ? undefined : Number(a["i3b-seed"]);
+if (!Number.isSafeInteger(i3aSeed) || i3aSeed < 0 || i3aSeed > 0xffffffff) throw new Error("--i3-seed must be an unsigned 32-bit integer");
+if (i3bSeed !== undefined && (!Number.isSafeInteger(i3bSeed) || i3bSeed < 0 || i3bSeed > 0xffffffff)) throw new Error("--i3b-seed must be an unsigned 32-bit integer");
+if (MODE === undefined && i3bSeed !== undefined) throw new Error("--i3b-seed needs --mode");
+if (MODE === "gate") {
+  if (i3aSeed !== RESERVED_GATE_SEEDS.i3a) throw new Error(`gate mode requires --i3-seed ${RESERVED_GATE_SEEDS.i3a}`);
+  if (i3bSeed !== RESERVED_GATE_SEEDS.i3b) throw new Error(`gate mode requires --i3b-seed ${RESERVED_GATE_SEEDS.i3b}`);
+} else {
+  if (reservedSeeds.includes(i3aSeed) || (i3bSeed !== undefined && reservedSeeds.includes(i3bSeed))) throw new Error("a reserved gate seed may be used only with --mode gate");
+  if (MODE === "exploratory" && i3bSeed === undefined) throw new Error("--mode exploratory needs --i3b-seed");
+}
 const scopeRoot = resolve(a["scope-root"]);
 const norm = (p) => resolve(p).split("\\").join("/").toLowerCase();
 const scopeNorm = norm(scopeRoot) + "/";
@@ -131,6 +147,7 @@ const groupOf = (relPath) => relPath.split("/").slice(0, 2).join("/");
 function processEntry(row) {
   const mapped = new Map(); // key -> {file,line,name,status}
   const unmapped = []; // {file,name,reason,cause}
+  const unmappedIds = []; // {file,startOffset,name}: stable V8 identity, input of the I3b sample (the cause is not part of it)
   let wrappers = 0;
   for (const f of row.files) {
     const doc = JSON.parse(readFileSync(join(a["coverage-dir"], f), "utf8"));
@@ -163,17 +180,19 @@ function processEntry(row) {
           else if (nm === "") cause = "anonymous-needs-review";
           else cause = nodes.some((n) => n.name === nm) ? "src-written-candidate" : "tool-generated-no-source-counterpart";
           unmapped.push({ file: rel(scriptPath), name: fn.functionName, reason: reason ?? "mapped-outside-scope", cause });
+          unmappedIds.push({ file: rel(scriptPath), startOffset: start, name: fn.functionName });
         }
       }
     }
   }
-  return { mapped, unmapped, wrappers };
+  return { mapped, unmapped, wrappers, unmappedIds };
 }
 
 // ---- aggregate per step and gap bucket ----
 const steps = {}; // step -> {mapped:Map, unmapped:Map}
 const gap = new Map();
 const unmappedAll = new Map();
+const unmappedIdAll = [];
 const perTest = []; // only kept with --per-test (inputs of m-a-checks.mjs)
 let entries = 0, wrapperTotal = 0;
 const addTo = (m, e) => { for (const [k, v] of e.mapped) m.mapped.set(k, v); for (const u of e.unmapped) m.unmapped.set(`${u.file}:${u.name}:${u.cause}`, u); };
@@ -182,6 +201,7 @@ for (const row of metaRows) {
   const e = processEntry(row);
   wrapperTotal += e.wrappers;
   for (const u of e.unmapped) unmappedAll.set(`${u.file}:${u.name}:${u.cause}`, u);
+  for (const x of e.unmappedIds) unmappedIdAll.push(x);
   if (a["per-test"]) perTest.push({ seq: row.seq, phase: row.phase, name: row.name, mapped: [...e.mapped.keys()].sort() });
   if (row.phase === "gap") { for (const [k, v] of e.mapped) gap.set(k, v); continue; }
   for (const s of stepsOfTest(row.name)) { steps[s] ??= { mapped: new Map(), unmapped: new Map() }; addTo(steps[s], e); }
@@ -207,7 +227,7 @@ for (const k of Object.keys(stepMap)) if (matchCount[k] !== 1) throw new Error(`
 const allMapped = new Map();
 for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);
 const pool = sortCandidates([...allMapped.entries()].map(([k, m]) => ({ file: m.file, symbol: `${m.name}@${m.line}`, key: k, status: m.status })));
-const sample = partialShuffle(pool, 30, mulberry32(Number(a["i3-seed"])));
+const sample = partialShuffle(pool, 30, mulberry32(i3aSeed));
 const MATCHED = new Set(["exact", "matched-decorator-position", "matched-reexport-getter", "matched-implicit-constructor"]);
 const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, matchedReexportGetter: sample.filter((x) => x.status === "matched-reexport-getter").length, matchedImplicitConstructor: sample.filter((x) => x.status === "matched-implicit-constructor").length, notExact: sample.filter((x) => !MATCHED.has(x.status)) };
 i3a.pass30of30 = sample.length === 30 && i3a.notExact.length === 0;
@@ -229,5 +249,20 @@ const result = {
   ...(a["per-test"] ? { perTest } : {}),
   i3b: { unmappedInScopeCount: unmappedAll.size, causeCounts, srcWrittenFiles: [...new Set([...unmappedAll.values()].filter((u) => u.cause === "src-written-candidate").map((u) => u.file))].sort(), needsHumanReview: [...unmappedAll.values()].filter((u) => u.cause !== "tool-generated-no-source-counterpart") },
 };
+// Registered modes (lock 6.3b, 7.2; DECISIONS rows dq, dt, du): per-root applicability of I3a and the I3b sample. Without --mode none of this is written.
+let modeExit = 0, modeMessage = null;
+if (MODE !== undefined) {
+  const applicability = i3aApplicability(pool.length);
+  result.mode = MODE;
+  result.i3a.applicability = applicability;
+  const frame = i3bFrame(unmappedIdAll);
+  const sel = i3bSelect(frame, i3bSeed);
+  result.i3b.sample = { seed: i3bSeed, key: "file, V8 start offset (10 digits), V8 function name; the cause is not part of the key", frameCount: sel.frameCount, frameSha256: sha256(JSON.stringify(frame)), classifyAll: sel.classifyAll, selectedCount: sel.selected.length, selected: sel.selected, selectedSha256: sha256(JSON.stringify(sel.selected)) };
+  if (MODE === "gate") {
+    if (applicability === "insufficient-pool-stop") { modeExit = 2; modeMessage = `STOP (6.3b): the I3a pool of this root has ${pool.length} functions, fewer than 30; missing data, no sample reduced`; }
+    else if (applicability === "evaluate-30-of-30" && !result.i3a.pass30of30) { modeExit = 3; modeMessage = "STOP (H1): I3a is not 30 of 30 for this root; no new draw, no earlier result is used"; }
+  }
+}
 writeNew(a.out, JSON.stringify(result, null, 2));
+if (modeMessage) { console.error(modeMessage); process.exitCode = modeExit; }
 console.log(JSON.stringify({ out: a.out, i3a: { sampleSize: i3a.sampleSize, exact: i3a.exact, matchedDecoratorPosition: i3a.matchedDecoratorPosition, matchedReexportGetter: i3a.matchedReexportGetter, matchedImplicitConstructor: i3a.matchedImplicitConstructor, pass30of30: i3a.pass30of30 }, i3b: result.i3b.causeCounts }));

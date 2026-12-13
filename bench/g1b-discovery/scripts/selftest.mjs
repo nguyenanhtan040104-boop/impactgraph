@@ -3,7 +3,8 @@
 // It checks evaluate-g1b.mjs (formulas and denominators), labels.mjs (validate and join) and m-a-checks.mjs on tiny fixtures. Passing proves only that the
 // scripts compute what these fixtures say, not that the protocol is right.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+const require_exists = (p) => existsSync(p);
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -110,6 +111,43 @@ const pt = (a) => JSON.stringify({ perTest: [{ seq: 1, phase: "gap", name: "befo
 const i4 = run("m-a-checks.mjs", ["i4", "--runs", [w("p1.json", pt(["a", "b"])), w("p2.json", pt(["a", "b"])), w("p3.json", pt(["a", "c"]))].join(",")]);
 const i4r = JSON.parse(i4.out);
 check("i4 reports one test with a differing delta (union 3, intersection 1)", i4r.testsWithDifferingDelta === 1 && i4r.rows[0].union === 3 && i4r.rows[0].intersection === 1, i4.out);
+
+// ---------- registered seeds, review sample, I3a applicability, I3b sample (lock 6.3b and 7.2; DECISIONS rows dq, dt, du) ----------
+const lib = await import("./lib.mjs");
+check("registered gate seeds are the five owner values", JSON.stringify(lib.RESERVED_GATE_SEEDS) === JSON.stringify({ "must-reach": 20261210, "change-draw": 20261211, "review-sample": 20261212, i3a: 20261213, i3b: 20261214 }));
+const pairs = (n) => Array.from({ length: n }, (_, i) => ({ file: "C" + String(i + 1).padStart(2, "0"), symbol: "J1-S" + ((i % 3) + 1) }));
+const drawArgs = (cand, seed, k, mode, purpose, out) => ["--candidates", cand, "--seed", String(seed), "--k", String(k), "--mode", mode, "--purpose", purpose, "--out", join(tmp, out)];
+const c25 = w("pairs25.json", JSON.stringify(pairs(25))), c25r = w("pairs25r.json", JSON.stringify(pairs(25).reverse())), c19 = w("pairs19.json", JSON.stringify(pairs(19))), c20 = w("pairs20.json", JSON.stringify(pairs(20)));
+const d1 = run("draw.mjs", drawArgs(c25, 20261212, 20, "gate", "review-sample", "rs1.json"));
+const d1r = run("draw.mjs", drawArgs(c25r, 20261212, 20, "gate", "review-sample", "rs1r.json"));
+const rs1 = JSON.parse(readFileSync(join(tmp, "rs1.json"), "utf8")), rs1r = JSON.parse(readFileSync(join(tmp, "rs1r.json"), "utf8"));
+check("review sample, gate seed 20261212, k 20 of 25 pairs: 20 distinct pairs", rs1.selected.length === 20 && new Set(rs1.selected.map((x) => x.file + "|" + x.symbol)).size === 20 && rs1.seed === 20261212 && rs1.purpose === "review-sample");
+check("review sample does not depend on the order of the input list", rs1.selectedSha256 === rs1r.selectedSha256 && rs1.candidatesSha256 === rs1r.candidatesSha256);
+check("review sample rejects another gate seed", !run("draw.mjs", drawArgs(c25, 20261211, 20, "gate", "review-sample", "rs2.json"), true).ok);
+check("review sample rejects k other than 20 in gate mode", !run("draw.mjs", drawArgs(c25, 20261212, 19, "gate", "review-sample", "rs3.json"), true).ok);
+const few = run("draw.mjs", drawArgs(c19, 20261212, 20, "gate", "review-sample", "rs4.json"), true);
+check("review sample with 19 pairs stops and says it is not sufficient", !few.ok && /fewer than 20/.test(few.out) && !require_exists(join(tmp, "rs4.json")), few.out);
+const d20 = run("draw.mjs", drawArgs(c20, 20261212, 20, "gate", "review-sample", "rs5.json"));
+const rs5 = JSON.parse(readFileSync(join(tmp, "rs5.json"), "utf8"));
+check("review sample with exactly 20 pairs takes all 20", rs5.selected.length === 20 && new Set(rs5.selected.map((x) => x.file)).size === 20);
+for (const s of [20261210, 20261211, 20261212, 20261213, 20261214]) check("exploratory draw refuses reserved seed " + s, !run("draw.mjs", drawArgs(c25, s, 5, "exploratory", "review-sample", "ex" + s + ".json"), true).ok);
+check("must-reach gate draw still needs 20261210", !run("draw.mjs", drawArgs(c25, 20261212, 5, "gate", "must-reach", "mr1.json"), true).ok && run("draw.mjs", drawArgs(c25, 20261210, 5, "gate", "must-reach", "mr2.json"), true).ok);
+check("draw.mjs does not draw I3a or I3b (they are sampled in the converter)", !run("draw.mjs", drawArgs(c25, 20261213, 5, "gate", "i3a", "i3a1.json"), true).ok);
+check("I3a applicability: 0 not applicable, 1 and 29 stop, 30 and 31 evaluate", lib.i3aApplicability(0) === "not-applicable" && lib.i3aApplicability(1) === "insufficient-pool-stop" && lib.i3aApplicability(29) === "insufficient-pool-stop" && lib.i3aApplicability(30) === "evaluate-30-of-30" && lib.i3aApplicability(31) === "evaluate-30-of-30");
+const fns = [{ file: "b.ts", startOffset: 10, name: "g", cause: "x" }, { file: "a.ts", startOffset: 9, name: "f", cause: "y" }, { file: "a.ts", startOffset: 10, name: "f" }, { file: "a.ts", startOffset: 9, name: "f", cause: "z" }];
+const fr = lib.i3bFrame(fns);
+check("I3b frame: unique, ordinal by file then numeric offset, cause not in the key", JSON.stringify(fr) === JSON.stringify([{ file: "a.ts", symbol: "0000000009:f" }, { file: "a.ts", symbol: "0000000010:f" }, { file: "b.ts", symbol: "0000000010:g" }]), JSON.stringify(fr));
+check("I3b frame is the same whatever the causes are", JSON.stringify(lib.i3bFrame(fns.map((f) => ({ ...f, cause: "other" })))) === JSON.stringify(fr) && JSON.stringify(lib.i3bFrame(fns.slice().reverse())) === JSON.stringify(fr));
+const mk = (n) => lib.i3bFrame(Array.from({ length: n }, (_, i) => ({ file: "f" + (i % 7) + ".ts", startOffset: i * 3, name: "n" + i })));
+const s200 = lib.i3bSelect(mk(200), 20261214), s201 = lib.i3bSelect(mk(201), 20261214), s201b = lib.i3bSelect(mk(201), 20261214), s201c = lib.i3bSelect(mk(201), 1);
+check("I3b: 200 functions are all classified", s200.classifyAll === true && s200.selected.length === 200 && s200.frameCount === 200);
+check("I3b: 201 functions give exactly 100, distinct, from the frame", s201.classifyAll === false && s201.selected.length === 100 && new Set(s201.selected.map((x) => x.file + x.symbol)).size === 100 && s201.frameCount === 201);
+check("I3b: the same seed gives the same 100 (no new draw), another seed another selection", JSON.stringify(s201.selected) === JSON.stringify(s201b.selected) && JSON.stringify(s201.selected) !== JSON.stringify(s201c.selected));
+const cv = (argv) => run("coverage-to-functions.mjs", ["--coverage-dir", "x", "--meta", "x", "--scope-root", "x", "--journey", "J", "--step-map", "x", "--out", join(tmp, "never.json"), ...argv], true);
+check("converter, gate mode: refuses an I3a seed other than 20261213", /requires --i3-seed 20261213/.test(cv(["--mode", "gate", "--i3-seed", "7", "--i3b-seed", "20261214"]).out));
+check("converter, gate mode: refuses an I3b seed other than 20261214", /requires --i3b-seed 20261214/.test(cv(["--mode", "gate", "--i3-seed", "20261213", "--i3b-seed", "8"]).out));
+check("converter refuses a reserved seed without gate mode", /only with --mode gate/.test(cv(["--mode", "exploratory", "--i3-seed", "20261213", "--i3b-seed", "8"]).out) && /only with --mode gate/.test(cv(["--i3-seed", "20261212"]).out));
+check("converter: --i3b-seed needs a mode, exploratory mode needs --i3b-seed", /needs --mode/.test(cv(["--i3-seed", "7", "--i3b-seed", "8"]).out) && /needs --i3b-seed/.test(cv(["--mode", "exploratory", "--i3-seed", "7"]).out));
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

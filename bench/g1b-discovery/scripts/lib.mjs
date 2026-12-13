@@ -9,7 +9,34 @@ export const ordinalCompare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export const normalizeLf = (s) => s.split("\r\n").join("\n");
 
 // Gate seeds reserved by the owner (DECISIONS item u). Exploratory mode must NOT use them (scope lock 8.4, S13, U21).
-export const RESERVED_GATE_SEEDS = { "must-reach": 20261210, "change-draw": 20261211 };
+// Registered 2026-12-12/13: 20261210 and 20261211 (owner decision U7); 20261212, 20261213 and 20261214 (DECISIONS row dt, lock 7.2). Gate seeds are never used in exploratory mode.
+export const RESERVED_GATE_SEEDS = { "must-reach": 20261210, "change-draw": 20261211, "review-sample": 20261212, i3a: 20261213, i3b: 20261214 };
+// Purposes that draw.mjs can draw (I3a and I3b are sampled inside the converter, with the same algorithm).
+export const DRAW_PURPOSES = ["must-reach", "change-draw", "review-sample"];
+export const REVIEW_SAMPLE_K = 20, I3A_K = 30, I3B_ALL_LIMIT = 200, I3B_SAMPLE_K = 100;
+
+// I3a per root (lock 6.3b, DECISIONS row dq): pool 0 is not applicable (not a pass), 1 to 29 stops the run, 30 or more draws exactly 30 and needs 30 of 30.
+export function i3aApplicability(poolSize) {
+  if (!Number.isInteger(poolSize) || poolSize < 0) throw new Error("pool size must be a non-negative integer");
+  return poolSize === 0 ? "not-applicable" : poolSize < I3A_K ? "insufficient-pool-stop" : "evaluate-30-of-30";
+}
+
+// I3b per root (lock 7.2, DECISIONS row dt). The sampling key is the stable identity of a function as V8 reports it: file (relative to the scope root), V8 start offset in the script
+// (zero-padded to 10 digits so that the ordinal order is the numeric order) and the V8 function name. The cause of a function is a RESULT of classification and is never part of the key.
+export function i3bFrame(functions) {
+  const seen = new Map();
+  for (const f of functions) {
+    if (typeof f.file !== "string" || !Number.isInteger(f.startOffset) || f.startOffset < 0 || typeof f.name !== "string") throw new Error("i3b function needs file, startOffset and name");
+    const symbol = `${String(f.startOffset).padStart(10, "0")}:${f.name}`;
+    seen.set(`${f.file}|${symbol}`, { file: f.file, symbol });
+  }
+  return sortCandidates([...seen.values()]);
+}
+// At most 200 functions: all are classified. More than 200: exactly 100, drawn once with the registered seed; no new draw.
+export function i3bSelect(frame, seed) {
+  if (frame.length <= I3B_ALL_LIMIT) return { classifyAll: true, frameCount: frame.length, selected: frame };
+  return { classifyAll: false, frameCount: frame.length, selected: partialShuffle(frame, I3B_SAMPLE_K, mulberry32(seed)) };
+}
 
 export const ALGORITHM_TEXT =
   "mulberry32(seed as unsigned 32-bit); candidates sorted by (file, symbol) with ordinal string comparison; " +

@@ -1,6 +1,6 @@
 # Proposal: seeds and procedure for the 20-pair review sample, I3a and I3b of the gate run
 
-Drafted 2026-12-12 on the owner's instruction (register seeds and algorithms before any draw). **Nothing here is registered or decided until the owner says so.** No sample is drawn, no gate run is made, no analyzer is run, nothing is pushed. The lock stays DRAFT.
+Drafted 2026-12-12 on the owner's instruction. **Update 2026-12-13: the owner kept the three values and decided the two open points; the registered text is in lock 7.2 and DECISIONS rows dt and du, and where they differ (I3b key without the cause; fewer than 20 pairs stops; I3b per root) the lock text governs.** Original draft below, corrected where the owner required:  No sample is drawn, no gate run is made, no analyzer is run, nothing is pushed. The lock stays DRAFT.
 
 ## 1. What is already registered, and what is missing
 
@@ -35,13 +35,13 @@ mulberry32 with the seed as an unsigned 32-bit integer; the frame is sorted by (
 - Frame: every unique labeled pair, as (change ID, step ID), taken from the labeler's file **after the labeler has finished and the file is hashed**, before the reviewer sees anything. Sorted by change ID, then step ID, ordinal. No stratification and no use of any label value, `impact` or `chain` in the frame or the draw.
 - Draw: k = 20 with seed 20261212, using the `draw.mjs` input shape with `file` = change ID and `symbol` = step ID (so its sort order is exactly the order above).
 - The output file (frame hash, algorithm text, selection, hash of selection) is hashed and committed before it goes to the reviewer. Reviewed in addition, outside the sample and outside the denominator of 8.2 step 5: every `chain` that uses a dispatch hop or `not-executed` reachability, as the lock says.
-- If the frame has fewer than 20 pairs: **not decided here** (options: the sample is all pairs and the report says so, or the run stops for the owner); the lock does not say.
+- If the frame has fewer than 20 pairs (decided 2026-12-13): the run stops and reports that the sample is not sufficient; the sample is not reduced.
 
 **I3a (per run and per root under 6.3b).**
-- Frame: the root's pool as 6.3a defines it (mapped functions of the steps and the gap bucket under that root), sorted by (file, symbol); seed 20261213; k = 30; pool 0 not applicable, 1 to 29 stop and report, 30 or more draw and require 30 of 30 (6.3b). The converter computes the sample itself from `--i3-seed` when it converts the coverage, so **the seed must be registered before the gate coverage is converted**.
+- Frame: the root's pool exactly as the converter computes and orders it (6.3a; no other order is defined here); seed 20261213; k = 30; pool 0 not applicable, 1 to 29 stop and report, 30 or more draw and require 30 of 30 (6.3b). The converter computes the sample itself from `--i3-seed` when it converts the coverage, so **the seed must be registered before the gate coverage is converted**.
 
 **I3b.**
-- Frame: the distinct unmapped in-scope functions of a root (key file, function name, cause), sorted ordinal; all of them classified if at most 200; otherwise a sample of 100 with seed 20261214. Whether I3b is assessed per root like I3a is **not decided here**; the same per-root reading as 6.3b is the consistent one.
+- Frame (corrected 2026-12-13): the distinct unmapped in-scope functions of a root and run, keyed by V8 identity (file, V8 start offset, V8 name); **the cause is not part of the key** because it is a result of classification; sorted ordinal; at most 200 all classified, otherwise exactly 100 with seed 20261214, drawn once. Assessed per root.
 
 ## 5. What would have to be registered, and in what order (no step is done)
 
