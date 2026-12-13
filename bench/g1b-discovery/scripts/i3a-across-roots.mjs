@@ -33,7 +33,10 @@ for (const it of items) {
   if (i3a.sampleSize !== expectSample) fail(`${it.label}: sample size ${i3a.sampleSize} for pool ${i3a.poolSize}`);
   if (i3a.pass30of30 !== (i3a.sampleSize === 30 && i3a.notExact.length === 0)) fail(`${it.label}: pass30of30 does not match the sample`);
   const result = applicability === "not-applicable" ? "not-applicable" : applicability === "insufficient-pool-stop" ? "stop-insufficient-pool" : i3a.pass30of30 ? "pass-30-of-30" : "stop-not-30-of-30";
-  results.push({ label: it.label, file: it.path.split("\\").join("/"), fileSha256: sha256(text), scopeRoot: j.scopeRoot ?? null, journey: j.journey ?? null, poolSize: i3a.poolSize, sampleSize: i3a.sampleSize, notExactCount: i3a.notExact.length, seed: i3a.seed, applicability, result });
+  // Reported next to the I3a result, never used by it (lock 6.3b, owner 2026-12-13): u per step and the I3b summary of this root, also for a root with pool 0.
+  const uPerStep = Object.fromEntries(Object.entries(j.steps ?? {}).map(([s, v]) => [s, { mappedCount: v.mappedCount ?? null, unmappedInScopeCount: v.unmappedInScopeCount ?? null, unmappedShare_u: v.unmappedShare_u ?? null }]));
+  const i3bSummary = j.i3b ? { countBasis: j.i3b.countBasis ?? "file, function name, cause (old grouping)", unmappedInScopeCount: j.i3b.unmappedInScopeCount ?? null, causeCounts: j.i3b.causeCounts ?? null, sampleClassifyAll: j.i3b.sample?.classifyAll ?? null, sampleSelectedCount: j.i3b.sample?.selectedCount ?? null, needsHumanReviewCount: Array.isArray(j.i3b.needsHumanReview) ? j.i3b.needsHumanReview.length : null } : null;
+  results.push({ label: it.label, uPerStep, i3b: i3bSummary, file: it.path.split("\\").join("/"), fileSha256: sha256(text), scopeRoot: j.scopeRoot ?? null, journey: j.journey ?? null, poolSize: i3a.poolSize, sampleSize: i3a.sampleSize, notExactCount: i3a.notExact.length, seed: i3a.seed, applicability, result });
 }
 
 const reasons = [];
@@ -49,7 +52,7 @@ const record = {
   mode: a.mode, decision: stop ? "stop" : "continue", reasons,
   passedConversions: results.filter((r) => r.result === "pass-30-of-30").map((r) => r.label),
   notApplicableConversions: results.filter((r) => r.result === "not-applicable").map((r) => r.label),
-  statement: stop ? "The run stops; I3a is not claimed as passed." : "I3a passed on the conversions listed in passedConversions only; the not-applicable ones are not counted.",
+  statement: stop ? "The run stops; I3a is not claimed as passed." : "I3a passed on the conversions listed in passedConversions only; the not-applicable ones are not counted. That I3a may go on does not mean a root with pool 0 was mapped well: u per step and the I3b summary of every conversion, pool 0 included, are listed in conversions and decide nothing here.",
   conversions: results,
 };
 writeNew(a.out, JSON.stringify(record, null, 2));
