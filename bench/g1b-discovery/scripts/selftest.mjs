@@ -464,5 +464,43 @@ writeFileSync(join(ccRepo, "t.ts"), "changed"); const ccOut2 = join(tmp, "cc-out
 const ccRec2 = JSON.parse(readFileSync(ccOut2, "utf8"));
 check("clone-check: a modified tracked file is listed and the flag is false; the output is never overwritten", ccRec2.trackedFilesUnchanged === false && ccRec2.trackedStatus.length === 1 && /t\.ts/.test(ccRec2.trackedStatus[0]) && !run("clone-check.mjs", ["--clone", ccRepo, "--out", ccOut2], true).ok);
 
+// row em: title-guard checks files added or changed since a base for Vendure test titles (literal, 3+ words), prints counts only
+{
+  const gg = (dir, ...argv) => execFileSync("git", ["-C", dir, "-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "-c", "core.autocrlf=false", ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const T1 = "frobnicates the quux widget carefully", T2 = "recalibrates zebra flux capacitors nightly", T3S = "short one"; // invented phrases on purpose: a real Vendure title would also make title-guard stop on this file
+  const vend = join(tmp, "tg-vendure"); mkdirSync(join(vend, "packages", "core", "e2e"), { recursive: true });
+  writeFileSync(join(vend, "packages", "core", "e2e", "x.e2e-spec.ts"), `describe('Shop orders in the fake suite', () => {\n  it('${T1}', () => {});\n  it('${T2}', () => {});\n  it('${T3S}', () => {});\n});\n`);
+  gg(vend, "init", "-q"); gg(vend, "add", "."); gg(vend, "commit", "-q", "-m", "x");
+  const rp = join(tmp, "tg-repo"); mkdirSync(rp); gg(rp, "init", "-q");
+  writeFileSync(join(rp, "old-with-title.md"), `already there: ${T1}\n`); writeFileSync(join(rp, "plain.md"), "nothing here\n");
+  gg(rp, "add", "."); gg(rp, "commit", "-q", "-m", "base");
+  const tg = (extra = []) => run("title-guard.mjs", ["--clone", vend, "--repo", rp, "--base", "HEAD", ...extra], true);
+  const base0 = tg();
+  check("title-guard: nothing added since the base gives exit 0, and it says it is not a certificate", base0.ok && /not a certificate/.test(base0.out));
+  writeFileSync(join(rp, "new-with-title.md"), `see ${T2} for details\n`);
+  const r1 = tg();
+  check("title-guard: an untracked new file with a title stops (exit 2), names the path and a count, and prints no title", !r1.ok && /new-with-title\.md/.test(r1.out) && !r1.out.includes(T2) && /"addedTitles": 1/.test(r1.out));
+  unlinkSync(join(rp, "new-with-title.md"));
+  writeFileSync(join(rp, "new-clean.md"), "a clean new file with a short phrase only: " + T3S + "\n");
+  check("title-guard: a new file with no title, or only a short one, passes", tg().ok);
+  unlinkSync(join(rp, "new-clean.md"));
+  writeFileSync(join(rp, "old-with-title.md"), `already there: ${T1}\nand an edit that adds nothing\n`);
+  check("title-guard: a changed file that keeps a title its base already had passes", tg().ok);
+  writeFileSync(join(rp, "old-with-title.md"), `already there: ${T1}\nnow also ${T2}\n`);
+  const r2 = tg();
+  check("title-guard: a changed file that adds a title its base did not have stops, with a count of 1 and no text", !r2.ok && /old-with-title\.md/.test(r2.out) && /"addedTitles": 1/.test(r2.out) && !r2.out.includes(T2));
+  gg(rp, "checkout", "--", "old-with-title.md");
+  writeFileSync(join(rp, "staged-new.md"), `${T1} and ${T2}\n`); gg(rp, "add", "staged-new.md");
+  check("title-guard: a new file that is staged is checked too, with both titles counted", /"addedTitles": 2/.test(tg().out) && !tg().ok);
+  gg(rp, "reset", "-q", "staged-new.md"); unlinkSync(join(rp, "staged-new.md"));
+  writeFileSync(join(rp, "big.bin"), Buffer.from([0, 1, 2, 3]));
+  const rb = tg();
+  check("title-guard: a binary file is listed as skipped and is not read", rb.ok && /binary/.test(rb.out));
+  unlinkSync(join(rp, "big.bin"));
+  check("title-guard: a missing --clone, a clone without spec titles or an unknown base is an error (exit 1), not a pass", !run("title-guard.mjs", ["--repo", rp, "--base", "HEAD"], true).ok && /need --clone/.test(run("title-guard.mjs", ["--repo", rp, "--base", "HEAD"], true).out) && /no test titles were found/.test(run("title-guard.mjs", ["--clone", rp, "--repo", rp, "--base", "HEAD"], true).out) && /does not exist/.test(run("title-guard.mjs", ["--clone", vend, "--repo", rp, "--base", "nosuchbase"], true).out));
+  const gtext = readFileSync(join(here, "title-guard.mjs"), "utf8");
+  check("title-guard: the script has no write, delete or hook-installing call", !/writeFileSync|unlinkSync|rmSync|mkdirSync|\.git\/hooks|git", \["(add|commit|push|reset|checkout)/.test(gtext));
+}
+
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
