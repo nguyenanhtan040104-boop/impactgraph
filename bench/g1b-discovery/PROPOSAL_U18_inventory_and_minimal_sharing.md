@@ -1,5 +1,7 @@
 # U18 inventory of Vendure text and proposal for minimal sharing (draft for the owner's review, 2026-12-13)
 
+**Update 2026-12-13 (DECISIONS row eh):** the owner chose M-c for the gate for now (no further checkout to chats L or R until the review is finished; afterwards M/F1), confirmed the repository is public, asked for a review by a person competent in licensing or law, and had `bench/g1b-discovery/local/` added to `.gitignore`. The pushed files and the history are untouched. The text below is the version written before that decision and is kept as it was.
+
 Status: **proposal and inventory only. U18 is not decided.** No legal conclusion is drawn anywhere in this file, and nothing was copied, moved, deleted, shared or pushed to make it. Facts are what I read or counted on this machine today; where I could not check something it is written as "not checked". The owner decides who performs the licence review (U10, U18), what "distribution" covers, and what is done about the findings in section 5. This file contains paths, counts and hashes only; it quotes no Vendure source or test title (U10).
 
 ## 1. How the inventory was made, and what it cannot see

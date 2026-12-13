@@ -6,3 +6,4 @@ bench/work/
 bench/results/*/graph.json
 bench/results-r2/*/graph.json
 bench/g1b-discovery/work/
+bench/g1b-discovery/local/
