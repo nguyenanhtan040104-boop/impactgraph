@@ -2,7 +2,8 @@
 // NOT RUN, NOT TESTED beyond a syntax check. Written 2026-12-10 for the DRAFT scope lock (bench/g1b-discovery/G1B_SCOPE_LOCK_vendure.md).
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { execFileSync } from "node:child_process";
+import { basename, dirname, resolve } from "node:path";
 
 export const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 export const ordinalCompare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -200,8 +201,22 @@ export function readUDecision({ reportPath, decisionsPath, rowId }) {
   if (rep.kind !== "u-report" || rep.mode !== "gate") throw new Error("STOP (6.6): the file is not a gate-mode u report");
   if (sha256(JSON.stringify(rep.rows)) !== rep.rowsSha256) throw new Error("STOP (6.6): the u report does not match its own rows hash");
   const reportSha256 = sha256(reportText);
-  const row = readFileSync(decisionsPath, "utf8").split(/\r?\n/).find((l) => l.startsWith(`| ${rowId} | `));
-  if (!row) throw new Error(`STOP (6.6): no row "${rowId}" in ${decisionsPath}; the owner decides the cap or no cap in a DECISIONS row first`);
+  const rowsOf = (text) => text.split(/\r?\n/).filter((l) => l.startsWith(`| ${rowId} | `));
+  const workRows = rowsOf(readFileSync(decisionsPath, "utf8"));
+  if (workRows.length === 0) throw new Error(`STOP (6.6): no row "${rowId}" in ${decisionsPath}; the owner decides the cap or no cap in a DECISIONS row first`);
+  if (workRows.length > 1) throw new Error(`STOP (6.6): row id "${rowId}" appears ${workRows.length} times in ${decisionsPath}`);
+  const row = workRows[0];
+  // Row dz (DECISIONS row dz): the row must already be in the commit HEAD of the repository that holds the file, with exactly the text that is read here. A row that is only on disk,
+  // only staged or edited after the commit does not unlock anything.
+  const git = (...argv) => execFileSync("git", ["-C", dirname(resolve(decisionsPath)), ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  let rel, headText, headCommit;
+  try { rel = git("ls-files", "--error-unmatch", "--full-name", "--", basename(decisionsPath)).trim(); }
+  catch { throw new Error(`STOP (6.6): ${decisionsPath} is not a tracked file of a git repository; the decision row must be committed`); }
+  try { headText = git("show", `HEAD:${rel}`); headCommit = git("rev-parse", "HEAD").trim(); }
+  catch { throw new Error(`STOP (6.6): ${rel} is not in the commit HEAD; commit the decision row first`); }
+  const headRows = rowsOf(headText);
+  if (headRows.length === 0) throw new Error(`STOP (6.6): row "${rowId}" is not in the commit HEAD (${headCommit.slice(0, 12)}); a row that is only on disk or only staged does not count`);
+  if (headRows.length !== 1 || headRows[0] !== row) throw new Error(`STOP (6.6): row "${rowId}" on disk is not the text in the commit HEAD (${headCommit.slice(0, 12)}); commit it first`);
   if (!row.includes(`u-report-sha256: ${reportSha256}`)) throw new Error(`STOP (6.6): row ${rowId} does not name this u report (u-report-sha256: ${reportSha256})`);
   const marks = [...row.matchAll(/u-decision: (no cap|cap (\d+(?:\.\d+)?))(?![\d.])/g)];
   if (marks.length !== 1 || (row.match(/u-decision:/g) ?? []).length !== 1) throw new Error(`STOP (6.6): row ${rowId} must contain exactly one "u-decision: no cap" or "u-decision: cap <number>"`);
@@ -213,5 +228,5 @@ export function readUDecision({ reportPath, decisionsPath, rowId }) {
     application = m ? m[1].trim() : "";
     if (application.length < 20) throw new Error(`STOP (6.6): a cap needs "u-application:" in row ${rowId} saying how it applies to each root, to a root of pool 0 and to a null u (6.3b point 3)`);
   }
-  return { rowId, reportSha256, rowSha256: sha256(row), cap, application };
+  return { rowId, reportSha256, rowSha256: sha256(row), headCommit, cap, application };
 }

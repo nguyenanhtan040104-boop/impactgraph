@@ -48,6 +48,7 @@ const evaluated = results.filter((r) => r.poolSize >= 30);
 if (evaluated.length === 0) reasons.push("no conversion has a pool of 30 or more: I3a cannot be evaluated, no claim that it passed");
 const stop = reasons.length > 0;
 const record = {
+  kind: "i3a-across-roots",
   note: "I3a across the roots of one run (lock 6.3b). A not-applicable conversion is neither a pass nor a fail and is not counted as satisfying I3a.",
   mode: a.mode, decision: stop ? "stop" : "continue", reasons,
   passedConversions: results.filter((r) => r.result === "pass-30-of-30").map((r) => r.label),

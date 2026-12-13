@@ -228,14 +228,21 @@ const uconv = (name, steps, { mode = "gate", seed = 20261213 } = {}) => w(name +
 const S1 = { "J4-S1": { mappedCount: 0, unmappedInScopeCount: 26, unmappedShare_u: 1 }, "J4-S2": { mappedCount: 0, unmappedInScopeCount: 0, unmappedShare_u: null } };
 const S2 = { "J4-S1": { mappedCount: 90, unmappedInScopeCount: 10, unmappedShare_u: 0.1 }, "J4-S2": { mappedCount: 50, unmappedInScopeCount: 0, unmappedShare_u: 0 } };
 const uA = uconv("ua", S1), uB = uconv("ub", S2);
-const i3aRec = w("i3arec.json", JSON.stringify({ decision: "continue" }));
-const rep = (spec, extra = [], mode = "gate") => { const out = join(tmp, "urep" + ++n + ".json"); const md = join(tmp, "urep" + n + ".md"); const r = run("u-report.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out, "--md", md, ...extra], true); return { ...r, out, md, rep: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null }; };
+const mkRec = (name, spec) => { const out = join(tmp, name + ".json"); const r = run("i3a-across-roots.mjs", ["--mode", "gate", "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out], true); return { out, ok: r.ok, rec: JSON.parse(readFileSync(out, "utf8")) }; };
+const i3aRec = mkRec("i3arec", [["op-r1-ws", uA], ["op-r1-clone", uB]]).out;
+const rep = (spec, extra = [], mode = "gate") => { const out = join(tmp, "urep" + ++n + ".json"); const md = join(tmp, "urep" + n + ".md"); const r = run("u-report.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out, "--md", md, ...extra], true); return { ...r, text: r.out, out, md, rep: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null }; };
 const ur = rep([["op-r1-ws", uA], ["op-r1-clone", uB]], ["--i3a-record", i3aRec]);
 check("u report: one row per conversion and step, 1 and null kept as written, nothing aggregated", ur.ok && ur.rep.rows.length === 4 && ur.rep.rows.find((r) => r.label === "op-r1-ws" && r.step === "J4-S1").u === 1 && ur.rep.rows.find((r) => r.label === "op-r1-ws" && r.step === "J4-S2").u === null && !/max|cap":|threshold|pass":/i.test(JSON.stringify(ur.rep.rows)) && ur.rep.i3aRecordSha256 === sha256(readFileSync(i3aRec, "utf8")), ur.out);
 check("u report: the markdown shows 1 and null and the I3b summary per conversion", /\| op-r1-ws \| J4-S1 \| 0 \| 26 \| 1 \|/.test(readFileSync(ur.md, "utf8")) && /null \(no function\)/.test(readFileSync(ur.md, "utf8")) && /39 \(V8 identity/.test(readFileSync(ur.md, "utf8")));
 check("u report: refuses a conversion whose u does not match its counts, a non-gate file, a gate report without the I3a record", !rep([["x", uconv("ubad", { "J4-S1": { mappedCount: 90, unmappedInScopeCount: 10, unmappedShare_u: 0.5 } })]], ["--i3a-record", i3aRec]).ok && !rep([["x", uconv("uexp", S2, { mode: "exploratory", seed: 7 })]], ["--i3a-record", i3aRec]).ok && !rep([["x", uB]]).ok);
 const reportSha = sha256(readFileSync(ur.out, "utf8"));
-const dec = (name, rowText) => w(name + ".md", "| a | x | y | z |\n" + rowText + "\n| b | x | y | z |\n");
+// DECISIONS rows are read from the commit HEAD of a git repository (row dz): the selftest uses a throwaway repository inside the temporary folder.
+const repo = join(tmp, "gitrepo"); mkdirSync(repo);
+const gitc = (...argv) => execFileSync("git", ["-C", repo, "-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid", "-c", "core.autocrlf=false", ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+gitc("init", "-q");
+const decText = (rowText) => "| a | x | y | z |\n" + rowText + "\n| b | x | y | z |\n";
+const decUncommitted = (name, rowText) => { const p = join(repo, name + ".md"); writeFileSync(p, decText(rowText)); return p; };
+const dec = (name, rowText) => { const p = decUncommitted(name, rowText); gitc("add", name + ".md"); gitc("commit", "-q", "-m", name); return p; };
 const rowNo = `| dz | **u: no cap** | u-report-sha256: ${reportSha}; u-decision: no cap; reason: written by the owner | rows dy |`;
 const rowCap = `| dz | **u: cap** | u-report-sha256: ${reportSha}; u-decision: cap 0.05; u-application: applies to each root separately, a root of pool 0 and a null u are not capped, they are reported | rows dy |`;
 const dNo = dec("decNo", rowNo), dCap = dec("decCap", rowCap);
@@ -258,6 +265,43 @@ check("gate must-reach draw: with the no-cap row, the report and its summary it 
 check("exploratory must-reach draw is not affected by the u decision", run("draw.mjs", drawArgs(c25, 5, 5, "exploratory", "must-reach", "ex-mr.json"), true).ok);
 const mrGate = (extra) => run("must-reach.mjs", ["--runs", "a,b,c", "--out-dir", join(tmp, "mrout"), "--mode", "gate", ...extra], true).out;
 check("must-reach.mjs gate mode: stops without the decision, refuses --u-cap, refuses a cap row; a no-cap row passes the stop and fails later on the missing runs", /STOP \(6\.6\)/.test(mrGate([])) && /not from --u-cap/.test(mrGate(["--u-cap", "0.02"])) && /not scripted yet/.test(mrGate(["--u-report", ur.out, "--decisions", dCap, "--u-decision-row", "dz"])) && !/STOP \(6/.test(mrGate(["--u-report", ur.out, "--decisions", dNo, "--u-decision-row", "dz"])));
+
+// ---------- row dz: the I3a record must cover the same conversions and say continue; the decision row must be in the commit HEAD ----------
+const sA = mkRec("recstop", [["A", conv("z29", 29)], ["B", p0a]]);
+check("u report: an I3a record that stopped the run gives no report", sA.rec.decision === "stop" && !rep([["A", conv("z29", 29)], ["B", p0a]], ["--i3a-record", sA.out]).ok && /does not say that the run continues/.test(rep([["A", conv("z29", 29)], ["B", p0a]], ["--i3a-record", sA.out]).text));
+check("u report: an I3a record of a run with no pool of 30 or more gives no report", /does not say that the run continues/.test(rep([["A", p0a], ["B", p0b]], ["--i3a-record", mkRec("recnone", [["A", p0a], ["B", p0b]]).out]).text));
+const uA2 = uconv("ua2", S1), uB2 = uconv("ub2", S2), uC2 = uconv("uc2", S2);
+const recAB = mkRec("recab", [["op-r1-ws", uA2], ["op-r1-clone", uB2]]).out;
+const missingConv = rep([["op-r1-ws", uA2]], ["--i3a-record", recAB]);
+check("u report: a conversion missing from the inputs is refused and named", !missingConv.ok && /missing: op-r1-clone/.test(missingConv.text) && missingConv.rep === null);
+const extra = rep([["op-r1-ws", uA2], ["op-r1-clone", uB2], ["op-r2-ws", uC2]], ["--i3a-record", recAB]);
+check("u report: an extra conversion in the inputs is refused and named", !extra.ok && /extra: op-r2-ws/.test(extra.text) && extra.rep === null);
+const uChanged = w("uchanged.json", readFileSync(uB2, "utf8").replace('"scopeRoot"', '"scopeRoot": "x", "scopeRoot2"'));
+const hashBad = rep([["op-r1-ws", uA2], ["op-r1-clone", uChanged]], ["--i3a-record", recAB]);
+check("u report: a conversion file with another sha256 than the I3a record gives is refused", !hashBad.ok && /does not have the sha256 the I3a record gives/.test(hashBad.text) && hashBad.rep === null);
+const recEdited = w("recedited.json", JSON.stringify({ ...JSON.parse(readFileSync(sA.out, "utf8")), decision: "continue", reasons: [] }));
+check("u report: an I3a record edited to say continue is refused (its own conversions still say stop)", /does not say that the run continues/.test(rep([["A", conv("z29", 29)], ["B", p0a]], ["--i3a-record", recEdited]).text));
+const recNoKind = w("recnokind.json", JSON.stringify({ ...JSON.parse(readFileSync(recAB, "utf8")), kind: undefined }));
+const recExpl = w("recexpl.json", JSON.stringify({ ...JSON.parse(readFileSync(recAB, "utf8")), mode: "exploratory" }));
+check("u report: a record that is not from i3a-across-roots, or of another mode, is refused", !rep([["op-r1-ws", uA2], ["op-r1-clone", uB2]], ["--i3a-record", recNoKind]).ok && /not an output/.test(rep([["op-r1-ws", uA2], ["op-r1-clone", uB2]], ["--i3a-record", recNoKind]).text) && /another|not gate|mode exploratory/.test(rep([["op-r1-ws", uA2], ["op-r1-clone", uB2]], ["--i3a-record", recExpl]).text));
+check("u report: the same conversions with their record give a report", rep([["op-r1-ws", uA2], ["op-r1-clone", uB2]], ["--i3a-record", recAB]).ok);
+const uncommitted = decUncommitted("decUnc", rowNo);
+check("u decision: a row only on disk (file not tracked) does not unlock", /not a tracked file/.test(tryUd(() => ud(uncommitted, "dz")) ?? ""));
+gitc("add", "decUnc.md");
+check("u decision: a row only staged (not in HEAD) does not unlock", /not in the commit HEAD/.test(tryUd(() => ud(uncommitted, "dz")) ?? ""));
+gitc("commit", "-q", "-m", "decUnc");
+check("u decision: once committed the same row unlocks and the HEAD commit is recorded", ud(uncommitted, "dz").cap === null && /^[0-9a-f]{40}$/.test(ud(uncommitted, "dz").headCommit));
+writeFileSync(uncommitted, decText(rowNo).replace("reason: written", "reason: edited after the commit, written"));
+check("u decision: a row edited after the commit (text differs from HEAD) does not unlock", /not the text in the commit HEAD/.test(tryUd(() => ud(uncommitted, "dz")) ?? ""));
+writeFileSync(uncommitted, decText(rowNo) + rowCap.replace("| dz |", "| dq1 |") + "\n");
+check("u decision: a new row added only on disk does not unlock, although the file is tracked", /not in the commit HEAD/.test(tryUd(() => ud(uncommitted, "dq1")) ?? "") && ud(uncommitted, "dz").cap === null);
+writeFileSync(uncommitted, decText(rowNo) + rowNo + "\n");
+check("u decision: a repeated row id is refused", /appears 2 times/.test(tryUd(() => ud(uncommitted, "dz")) ?? ""));
+check("u decision: a file outside any git repository does not unlock", /not a tracked file/.test(tryUd(() => ud(w("decOutside.md", decText(rowNo)), "dz")) ?? ""));
+const sumOk2 = mrSum("sumok2", { rowId: "dz", rowSha256: ud(dNo, "dz").rowSha256, reportSha256: ud(dNo, "dz").reportSha256, cap: null });
+const uncommitted2 = decUncommitted("decUnc2", rowNo);
+check("gate must-reach draw: a decision row that is not committed does not unlock the draw", /not a tracked file/.test(gateDraw(["--u-report", ur.out, "--decisions", uncommitted2, "--u-decision-row", "dz", "--must-reach-summary", sumOk2], "g5.json").out) && !existsSync(join(tmp, "g5.json")));
+check("must-reach.mjs gate mode: a decision row that is not committed does not unlock the candidates", /not a tracked file/.test(mrGate(["--u-report", ur.out, "--decisions", uncommitted2, "--u-decision-row", "dz"])));
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

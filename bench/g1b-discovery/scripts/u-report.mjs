@@ -14,10 +14,27 @@ const items = String(a.inputs).split(",").filter(Boolean).map((s) => { const i =
 if (items.length === 0) fail("no input");
 if (new Set(items.map((x) => x.label)).size !== items.length) fail("duplicate label");
 
+// I3a record (row dz): in gate mode it must be the record of THIS set of conversions, and it must say that the run goes on. A run that I3a stopped gets no u report.
+const rec = a["i3a-record"] ? JSON.parse(readFileSync(a["i3a-record"], "utf8")) : null;
+if (rec) {
+  if (rec.kind !== "i3a-across-roots") fail("the I3a record is not an output of i3a-across-roots.mjs");
+  if (rec.mode !== a.mode) fail(`the I3a record was written with mode ${rec.mode}, not ${a.mode}`);
+  if (!Array.isArray(rec.conversions) || rec.conversions.length === 0) fail("the I3a record has no conversions");
+  const stops = rec.conversions.filter((c) => String(c.result).startsWith("stop")).length + (rec.conversions.some((c) => c.poolSize >= 30) ? 0 : 1);
+  if (rec.decision !== "continue" || (rec.reasons ?? []).length > 0 || stops > 0) fail("the I3a record does not say that the run continues; no u report is made for a run that I3a stopped, and so no cap is decided");
+  const want = new Set(rec.conversions.map((c) => c.label)), have = new Set(items.map((x) => x.label));
+  const missing = [...want].filter((l) => !have.has(l)), extra = [...have].filter((l) => !want.has(l));
+  if (missing.length || extra.length) fail(`the conversions of the u report and of the I3a record differ; missing: ${missing.join(" ") || "none"}; extra: ${extra.join(" ") || "none"}`);
+}
 const conversions = [], rows = [];
 for (const it of items) {
   const text = readFileSync(it.path, "utf8"), j = JSON.parse(text);
   if (j.mode !== a.mode) fail(`${it.label}: written with mode ${j.mode === undefined ? "(none)" : j.mode}, not ${a.mode}`);
+  if (rec) {
+    const rc = rec.conversions.find((c) => c.label === it.label);
+    if (rc.fileSha256 !== sha256(text)) fail(`${it.label}: the file does not have the sha256 the I3a record gives (record ${rc.fileSha256}, file ${sha256(text)})`);
+    if (rc.poolSize !== j.i3a?.poolSize || rc.sampleSize !== j.i3a?.sampleSize) fail(`${it.label}: pool or sample size differs from the I3a record`);
+  }
   if (a.mode === "gate" && j.i3a?.seed !== RESERVED_GATE_SEEDS.i3a) fail(`${it.label}: I3a seed is not the registered ${RESERVED_GATE_SEEDS.i3a}`);
   if (!j.steps || typeof j.steps !== "object" || Object.keys(j.steps).length === 0) fail(`${it.label}: no steps`);
   if (!j.i3b || typeof j.i3b.unmappedInScopeCount !== "number") fail(`${it.label}: no i3b record`);

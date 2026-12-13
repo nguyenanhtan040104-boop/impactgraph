@@ -6,7 +6,7 @@ Written 2026-12-13 for the owner's review (lock 6.6, 6.3b; DECISIONS row dy). It
 
 1. Gate coverage is taken (three runs of each journey, each converted once per root) and converted with `coverage-to-functions.mjs --mode gate` (I3a seed 20261213, I3b seed 20261214).
 2. `i3a-across-roots.mjs --mode gate` writes the I3a record of the run (row dw). If it stops the run, the run ends here; no u decision is asked for.
-3. `u-report.mjs --mode gate --i3a-record <step 2 record> --inputs <label=path ...> --out <report.json> --md <report.md>` writes the u report. It computes nothing but a hash of its rows.
+3. `u-report.mjs --mode gate --i3a-record <step 2 record> --inputs <label=path ...> --out <report.json> --md <report.md>` writes the u report. It computes nothing but a hash of its rows. It refuses unless the I3a record is the output of `i3a-across-roots.mjs`, says that the run continues (and its own conversions agree), lists exactly the conversions given as inputs (none missing, none extra) and gives for each the sha256 of the file given. A run that I3a stopped therefore gets no u report and no cap decision (row dz).
 4. The u report, the I3a record and every conversion are hashed and locked in one DECISIONS row ("locked result"), written with the analyzer author's hands but containing only hashes, counts and file names.
 5. **STOP.** Nothing after this line runs, in any mode that touches the gate, until the owner writes the decision row of section 4. `must-reach.mjs --mode gate` and `draw.mjs` for the gate must-reach draw read that row and refuse without it (selftest cases in row dy).
 6. The owner reads the filled report (section 3) and writes one DECISIONS row, with a reason: a cap or "no cap".
@@ -51,6 +51,8 @@ One row in `docs/DECISIONS.md`, with an id of the owner's choice, containing as 
 - exactly one of `u-decision: no cap` or `u-decision: cap <number>`.
 - if a cap: `u-application: <how it applies to each root, to a root of pool 0 and to a null u>` (6.3b point 3). **A cap cannot be used by the scripts until a script step that applies it to two roots is registered with its selftest**; `must-reach.mjs --mode gate` and `draw.mjs` refuse a cap row until then.
 - the reason, in the owner's words.
+
+The row must be **committed**: the scripts read it from the file on disk and then from the commit HEAD of the repository that holds the file, and stop unless the row is in HEAD with exactly the text on disk. A row only on disk, only staged, or edited after the commit unlocks nothing (row dz).
 
 ## 5. After the decision
 

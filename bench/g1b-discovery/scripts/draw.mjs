@@ -37,7 +37,7 @@ const selected = partialShuffle(sorted, k, mulberry32(seed));
 const result = {
   note: a.mode === "exploratory" ? "EXPLORATORY: not gate evidence (scope lock 8.4, S13)" : "GATE draw",
   mode: a.mode, purpose: a.purpose, label: a.label ?? null, seed, k,
-  ...(uDecision ? { uDecision: { rowId: uDecision.rowId, rowSha256: uDecision.rowSha256, reportSha256: uDecision.reportSha256, cap: null } } : {}),
+  ...(uDecision ? { uDecision: { rowId: uDecision.rowId, rowSha256: uDecision.rowSha256, reportSha256: uDecision.reportSha256, cap: null, headCommit: uDecision.headCommit } } : {}),
   algorithm: ALGORITHM_TEXT, candidateCount: sorted.length, candidatesSha256,
   requestedMoreThanAvailable: k > sorted.length, // pools are never padded (S7)
   selected, selectedSha256: sha256(JSON.stringify(selected)),
