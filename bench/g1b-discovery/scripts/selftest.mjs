@@ -192,5 +192,33 @@ const m2 = run("coverage-to-functions.mjs", ["--coverage-dir", join(fx, "cov"), 
 const fxs = m2.ok ? JSON.parse(readFileSync(join(tmp, "fx-small.json"), "utf8")) : null;
 check("converter in a mode, 3 identities: all classified, the review list holds all three", m2.ok && fxs.i3b.sample.classifyAll === true && fxs.i3b.sample.selectedCount === 3 && fxs.i3b.needsHumanReview.length === 3, m2.out);
 
+// ---------- I3a across roots: whole-run stop rule (row dw) ----------
+const conv = (name, pool, { notExact = 0, seed = 20261213, mode = "gate", applicability } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, i3a: { seed, poolSize: pool, sampleSize: pool === 0 ? 0 : Math.min(30, pool), notExact: Array.from({ length: notExact }, (_, i) => ({ key: "k" + i })), pass30of30: Math.min(30, pool) === 30 && notExact === 0, applicability: applicability ?? lib.i3aApplicability(pool) } }));
+let n = 0;
+const agg = (spec, mode = "gate") => { const out = join(tmp, "agg" + ++n + ".json"); const r = run("i3a-across-roots.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out], true); return { ...r, rec: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null, out }; };
+const p0a = conv("p0a", 0), p0b = conv("p0b", 0), p29 = conv("p29", 29), p30 = conv("p30", 30), p30bad = conv("p30bad", 30, { notExact: 1 }), p45 = conv("p45", 45), p1 = conv("p1", 1);
+const g00 = agg([["A", p0a], ["B", p0b]]);
+check("roots 0 and 0: the run stops, no pass is claimed, both are not applicable", !g00.ok && g00.rec.decision === "stop" && /cannot be evaluated/.test(g00.rec.reasons.join(" ")) && g00.rec.passedConversions.length === 0 && g00.rec.notApplicableConversions.length === 2 && /not claimed/.test(g00.rec.statement), g00.out);
+const g029 = agg([["A", p0a], ["B", p29]]);
+check("roots 0 and 29: the run stops for insufficient pool, nothing reduced", !g029.ok && g029.rec.decision === "stop" && g029.rec.conversions[1].result === "stop-insufficient-pool" && g029.rec.conversions[1].sampleSize === 29 && g029.rec.passedConversions.length === 0);
+const g030 = agg([["A", p0a], ["B", p30]]);
+check("roots 0 and 30 with 30 of 30: the run continues; I3a passed on B only; A is not applicable and not counted", g030.ok && g030.rec.decision === "continue" && JSON.stringify(g030.rec.passedConversions) === '["B"]' && JSON.stringify(g030.rec.notApplicableConversions) === '["A"]' && /listed in passedConversions only/.test(g030.rec.statement));
+const gbad = agg([["A", p0a], ["B", p30bad]]);
+check("roots 0 and 30 where the 30 is not 30 of 30: the run stops, no new draw, nothing passed", !gbad.ok && gbad.rec.decision === "stop" && gbad.rec.conversions[1].result === "stop-not-30-of-30" && gbad.rec.passedConversions.length === 0 && /no new draw/.test(gbad.rec.reasons.join(" ")));
+const gmix = agg([["A", p30], ["B", p30bad]]);
+check("a failing root stops the run although another root is 30 of 30", !gmix.ok && gmix.rec.decision === "stop" && JSON.stringify(gmix.rec.passedConversions) === '["A"]' && gmix.rec.conversions[1].result === "stop-not-30-of-30");
+const gOne = agg([["A", p1], ["B", p45]]);
+check("a root of 1 function stops the run even when another root has 45", !gOne.ok && gOne.rec.decision === "stop" && gOne.rec.conversions[0].result === "stop-insufficient-pool");
+check("two roots of 30 and 45, both 30 of 30: continue", agg([["A", p30], ["B", p45]]).ok);
+check("every conversion carries the sha256 of its file and its own pool", g030.rec.conversions.every((c, i) => c.fileSha256 === sha256(readFileSync([p0a, p30][i], "utf8")) && c.poolSize === [0, 30][i]));
+check("the record is not overwritten", !run("i3a-across-roots.mjs", ["--mode", "gate", "--inputs", "A=" + p30, "--out", g030.out], true).ok && JSON.parse(readFileSync(g030.out, "utf8")).decision === "continue");
+const aggBad = (name, spec, mode = "gate") => { const out = join(tmp, "bad-" + name + ".json"); const r = run("i3a-across-roots.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out], true); return !r.ok && !existsSync(out) && /Error:/.test(r.out); };
+check("gate mode refuses a conversion written with another mode", aggBad("mode", [["A", conv("expl", 30, { mode: "exploratory", seed: 7 })]]));
+check("gate mode refuses an I3a seed other than 20261213", aggBad("seed", [["A", conv("sd", 30, { seed: 7 })]]));
+check("exploratory mode refuses a reserved gate seed", aggBad("res", [["A", conv("rs", 30, { mode: "exploratory", seed: 20261213 })]], "exploratory"));
+check("a conversion whose applicability does not match its pool is refused", aggBad("app", [["A", conv("ap", 0, { applicability: "evaluate-30-of-30" })]]));
+check("a duplicate label is refused", aggBad("dup", [["A", p30], ["A", p45]]));
+check("a conversion written without --mode is refused", aggBad("nomode", [["A", w("nomode.json", JSON.stringify({ i3a: { seed: 7, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true } }))]]));
+
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
