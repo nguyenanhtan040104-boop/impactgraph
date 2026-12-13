@@ -3,6 +3,7 @@
   "attempt": "<fill: attempt number, same as the folder name attempt-N>",
   "previousAttempt": "<fill: null for attempt 1; otherwise folder, sha256 of its attempt-closed.json and the reason code r1-recollect-after-dist-deleted>",
   "inputsFromOtherAttempts": [],
+  "cloneReuse": "<fill: null for attempt 1. For attempt 2 and later an object: reused (true or false), pinnedCommitChecked (the commit read again), trackedFilesUnchanged (true), trackedFilesCheck (file name and sha256 of the output), previousAttemptSrcTreeSha256 (the step 1 tree hash of the previous attempt), srcTreeEqualsPreviousAttempt (true), installBuildCoverageChecksRepeated (true)>",
   "vendure": { "commit": "<fill>", "coreAutocrlf": "<fill>" },
   "tools": { "bun": "<fill>", "node": "<fill>", "os": "<fill>" },
   "install": { "command": "<fill>", "exitCode": "<fill>", "durationSeconds": "<fill>", "packageCount": "<fill>" },

@@ -82,7 +82,7 @@ New point from S-B: the neutral list of test titles (343 titles from seven spec 
 
 ## 6. Environment record template for a gate run (lock 3.3a)
 
-**Written 2026-12-13 as `TEMPLATE_gate_environment_record.json` and `.md` (row ea); fields added to the list below are marked there. Not yet accepted by the owner.**
+**Written 2026-12-13 as `TEMPLATE_gate_environment_record.json` and `.md` (row ea); fields added to the list below are marked there. Approved by the owner on 2026-12-13 with the added fields kept (row eb); `stepMap.reviewer` stays undecided.**
 
 Fields proposed, for the owner to accept or change; the file is not created: Vendure commit; `core.autocrlf`; Bun version; Node version; OS; `bun install --frozen-lockfile` exit code, duration and package count; hashes of `bun.lock`, `bunfig.toml`, `package.json` before and after; packages built and commands; hash of the file tree of `packages/core/src` (before coverage, and after the delete); verification run result (131 spec files; pass, skip, fail lists; failed specs excluded from ground truth with reasons); signed step map (writer's name, date, hash, statement of what the writer has seen); baseline tests named and approved; I3a seed and result; I3b classification and `u` per step; the cap (if any) and the date it was registered; coverage output hashes; `dist` listing deleted and time; S5, C1 and S4 outputs and hashes; analyzer version and hash; seeds registered with dates (must-reach, change draw, review sample).
 

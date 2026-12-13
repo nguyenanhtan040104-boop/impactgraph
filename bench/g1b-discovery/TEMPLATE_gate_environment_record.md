@@ -7,7 +7,8 @@ Fields marked **(P6)** are those listed in `PROPOSAL_open_items.md` section 6. F
 | Field | Source and how it is filled |
 |---|---|
 | `attempt`, `previousAttempt`, `inputsFromOtherAttempts` **(added)** | Folder name; for attempt 2 and later the lineage of `attempt-open.json` (folder, sha256 of the previous `attempt-closed.json`, reason code `r1-recollect-after-dist-deleted`). `inputsFromOtherAttempts` is `[]`: nothing from another attempt is read. |
-| `vendure.commit`, `vendure.coreAutocrlf` **(P6)** | `git rev-parse HEAD`, `git config core.autocrlf` in the clone. The lock pins the commit. |
+| `vendure.commit`, `vendure.coreAutocrlf` **(P6)** | `git rev-parse HEAD`, `git config core.autocrlf` in the clone. The lock pins the commit; `close` refuses a record whose commit is not `13b5a596ca20c251c4e0005a091cc2d7354021e3`. |
+| `cloneReuse` **(added, owner 2026-12-13)** | `null` for attempt 1. For attempt 2 and later: `reused`; if `true`, the pinned commit read again, `trackedFilesUnchanged` (true), the output of that check (file and sha256), the step 1 tree hash of the previous attempt and `srcTreeEqualsPreviousAttempt` (true, and equal to this attempt's `srcTree.beforeCoverage.treeSha256`), and `installBuildCoverageChecksRepeated` (true). A difference or a missing check stops: the attempt is closed as `stopped`, nothing is mixed. |
 | `tools.bun`, `tools.node`, `tools.os` **(P6)** | `bun --version`, `node --version`, the operating system and version. |
 | `install` **(P6)** | The `bun install --frozen-lockfile` command, exit code, duration, package count. |
 | `fileHashes` **(P6)** | sha256 of `bun.lock`, `bunfig.toml`, `package.json` before the install and after the whole attempt. |

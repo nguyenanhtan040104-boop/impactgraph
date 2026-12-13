@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { RESERVED_GATE_SEEDS, args, ordinalCompare, sha256, writeNew } from "./lib.mjs";
 
 export const R1_REASON = "r1-recollect-after-dist-deleted";
+export const PINNED_COMMIT = "13b5a596ca20c251c4e0005a091cc2d7354021e3"; // the pin of the lock (section 3.1)
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = join(here, "..", "TEMPLATE_gate_environment_record.json");
 
@@ -55,13 +56,30 @@ export function checkEnvironmentRecord(rec, attempt, lineage) {
   const problems = [];
   const tpl = JSON.parse(readFileSync(TEMPLATE, "utf8"));
   problems.push(...shapeDiff(tpl, rec));
-  problems.push(...unfilled(rec).filter((p) => !(p === "previousAttempt" && attempt === 1 && rec.previousAttempt === null)).map((p) => `${p} is not filled`));
+  problems.push(...unfilled(rec).filter((p) => !((p === "previousAttempt" || p === "cloneReuse") && attempt === 1 && rec[p] === null)).map((p) => `${p} is not filled`));
   if (rec.templateVersion !== tpl.templateVersion) problems.push("templateVersion differs");
   if (rec.attempt !== attempt) problems.push(`attempt is ${JSON.stringify(rec.attempt)}, the folder is attempt-${attempt}`);
   if (!Array.isArray(rec.inputsFromOtherAttempts) || rec.inputsFromOtherAttempts.length !== 0) problems.push("inputsFromOtherAttempts must be []");
   const seeds = { mustReach: "must-reach", changeDraw: "change-draw", reviewSample: "review-sample", i3a: "i3a", i3b: "i3b" };
   for (const [k, purpose] of Object.entries(seeds)) if (rec.seeds?.[k]?.value !== RESERVED_GATE_SEEDS[purpose]) problems.push(`seeds.${k}.value is not the registered ${RESERVED_GATE_SEEDS[purpose]}`);
   if (attempt === 1 && rec.previousAttempt !== null) problems.push("previousAttempt must be null for attempt 1");
+  if (rec.vendure?.commit !== PINNED_COMMIT) problems.push(`vendure.commit is not the pinned ${PINNED_COMMIT}`);
+  // Lock 3.3b point 5 (owner, 2026-12-13): the same clone may be used again for an R1 attempt only after the pinned commit, the tracked files and the tree hash of src were checked again and the whole install, build, coverage and checks were repeated; a difference or a missing check stops (the attempt is closed as stopped, nothing is mixed).
+  if (attempt === 1) { if (rec.cloneReuse !== null) problems.push("cloneReuse must be null for attempt 1"); }
+  else {
+    const c = rec.cloneReuse;
+    if (!c || typeof c !== "object" || Array.isArray(c)) problems.push("cloneReuse must be an object for attempt 2 and later");
+    else {
+      for (const k of ["reused", "pinnedCommitChecked", "trackedFilesUnchanged", "trackedFilesCheck", "previousAttemptSrcTreeSha256", "srcTreeEqualsPreviousAttempt", "installBuildCoverageChecksRepeated"]) if (!(k in c)) problems.push(`cloneReuse.${k} is missing`);
+      if (typeof c.reused !== "boolean") problems.push("cloneReuse.reused must be true or false");
+      if (c.reused === true) {
+        if (c.pinnedCommitChecked !== PINNED_COMMIT) problems.push("cloneReuse.pinnedCommitChecked is not the pinned commit");
+        if (c.trackedFilesUnchanged !== true) problems.push("cloneReuse.trackedFilesUnchanged is not true");
+        if (c.srcTreeEqualsPreviousAttempt !== true || c.previousAttemptSrcTreeSha256 !== rec.srcTree?.beforeCoverage?.treeSha256) problems.push("the tree hash of src before coverage is not the one of the previous attempt");
+        if (c.installBuildCoverageChecksRepeated !== true) problems.push("cloneReuse.installBuildCoverageChecksRepeated is not true");
+      }
+    }
+  }
   if (attempt > 1) {
     const p = rec.previousAttempt;
     if (!p || p.dir !== `attempt-${attempt - 1}` || p.closedSha256 !== lineage?.closedSha256 || p.reasonCode !== R1_REASON) problems.push("previousAttempt does not match the lineage written by open");
@@ -90,6 +108,7 @@ if (process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("gate-attemp
       console.log(JSON.stringify({ opened: dir, previous }));
     } else if (cmd === "close") {
       if (typeof a["attempt-dir"] !== "string" || !["completed", "stopped"].includes(a.status) || typeof a["reason-code"] !== "string") throw new Error("need --attempt-dir, --status completed|stopped and --reason-code");
+      if (a["reason-code"].trim().length < 3) throw new Error("the reason code must say why the attempt is closed (at least 3 characters); an attempt is not closed without a clear reason");
       const dir = a["attempt-dir"], n = attemptNo(dir);
       if (!existsSync(join(dir, "attempt-open.json"))) throw new Error("the attempt was not opened with this script (no attempt-open.json)");
       if (existsSync(join(dir, "attempt-closed.json"))) throw new Error("the attempt is already closed");

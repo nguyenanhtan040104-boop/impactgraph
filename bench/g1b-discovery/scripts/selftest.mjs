@@ -342,7 +342,11 @@ const tplRec = readFileSync(join(here, "..", "TEMPLATE_gate_environment_record.j
 writeFileSync(join(A1, "environment-record.json"), tplRec);
 check("attempt: the unfilled template does not make a completed attempt", /not filled/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
 const fillRec = (rec) => { const f = (v) => (typeof v === "string" && v.startsWith("<fill") ? "x" : Array.isArray(v) ? v : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f(x)])) : v); return f(rec); };
-const filled = fillRec(JSON.parse(tplRec)); filled.attempt = 1; filled.previousAttempt = null;
+const PIN = "13b5a596ca20c251c4e0005a091cc2d7354021e3";
+const filled = fillRec(JSON.parse(tplRec)); filled.attempt = 1; filled.previousAttempt = null; filled.cloneReuse = null; filled.vendure.commit = PIN;
+check("attempt: a record whose commit is not the pinned one is refused", /vendure\.commit is not the pinned/.test((writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, vendure: { ...filled.vendure, commit: "abc" } })), ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out)));
+check("attempt: cloneReuse other than null is refused for attempt 1", /cloneReuse must be null/.test((writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, cloneReuse: { reused: false } })), ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out)));
+check("attempt: an empty or too short reason code does not close an attempt", /clear reason/.test(ga(["close", "--attempt-dir", A1, "--status", "stopped", "--reason-code", " "]).out) && !existsSync(join(A1, "attempt-closed.json")));
 writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, inputsFromOtherAttempts: ["attempt-0/x"] }));
 check("attempt: data taken from another attempt is refused", /inputsFromOtherAttempts must be \[\]/.test(ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]).out));
 writeFileSync(join(A1, "environment-record.json"), JSON.stringify({ ...filled, seeds: { ...filled.seeds, mustReach: { value: 7, registeredOn: "x" } } }));
@@ -352,7 +356,7 @@ check("attempt: a field that is not in the template is refused", /extraField is 
 writeFileSync(join(A1, "environment-record.json"), JSON.stringify(filled));
 const cl1 = ga(["close", "--attempt-dir", A1, "--status", "completed", "--reason-code", "done"]);
 check("attempt: a complete environment record lets the attempt close as completed, with a manifest of every other file", cl1.ok && JSON.parse(readFileSync(join(A1, "attempt-closed.json"), "utf8")).files.map((f) => f.path).join() === "attempt-open.json,coverage-1.txt,environment-record.json,step.txt");
-check("attempt: a closed attempt cannot be closed again", /already closed/.test(ga(["close", "--attempt-dir", A1, "--status", "stopped", "--reason-code", "x"]).out));
+check("attempt: a closed attempt cannot be closed again", /already closed/.test(ga(["close", "--attempt-dir", A1, "--status", "stopped", "--reason-code", "again"]).out));
 check("attempt: a completed attempt does not open a next one", /only "r1-recollect-after-dist-deleted"/.test(ga(["open", "--runs-dir", runsDir, "--attempt", "2"]).out) && !existsSync(A2));
 // a stopped attempt for an R1 reason
 const R2d = join(tmp, "runs2"); mkdirSync(R2d); const B1 = join(R2d, "attempt-1"), B2 = join(R2d, "attempt-2"), B3 = join(R2d, "attempt-3");
@@ -375,7 +379,10 @@ ga(["open", "--runs-dir", hMod, "--attempt", "1"]); writeFileSync(join(D1, "cov.
 check("attempt: a stopped attempt edited after its close does not open a next attempt", /no longer matches its manifest/.test(ga(["open", "--runs-dir", hMod, "--attempt", "2"]).out) && !existsSync(join(hMod, "attempt-2")));
 // an attempt 2 that completes needs its lineage in the environment record
 writeFileSync(join(C2d, "cov.txt"), "c2");
-const filled2 = { ...filled, attempt: 2, previousAttempt: { dir: "attempt-1", closedSha256: hBefore, reasonCode: "r1-recollect-after-dist-deleted" } };
+const reuseOk = { reused: true, pinnedCommitChecked: PIN, trackedFilesUnchanged: true, trackedFilesCheck: "x", previousAttemptSrcTreeSha256: "x", srcTreeEqualsPreviousAttempt: true, installBuildCoverageChecksRepeated: true };
+const filled2 = { ...filled, attempt: 2, previousAttempt: { dir: "attempt-1", closedSha256: hBefore, reasonCode: "r1-recollect-after-dist-deleted" }, cloneReuse: reuseOk };
+const reuseTry = (cr, srcHash) => { writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, cloneReuse: cr, ...(srcHash ? { srcTree: { ...filled2.srcTree, beforeCoverage: { ...filled2.srcTree.beforeCoverage, treeSha256: srcHash } } } : {}) })); return ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).out; };
+check("attempt: a reused clone is refused with another pinned commit, tracked files changed, a different tree hash or a check not repeated", /pinnedCommitChecked is not the pinned/.test(reuseTry({ ...reuseOk, pinnedCommitChecked: "abc" })) && /trackedFilesUnchanged is not true/.test(reuseTry({ ...reuseOk, trackedFilesUnchanged: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry({ ...reuseOk, srcTreeEqualsPreviousAttempt: false })) && /tree hash of src before coverage is not the one of the previous attempt/.test(reuseTry(reuseOk, "y")) && /installBuildCoverageChecksRepeated is not true/.test(reuseTry({ ...reuseOk, installBuildCoverageChecksRepeated: false })) && /cloneReuse must be an object/.test(reuseTry(null)) && /cloneReuse\.trackedFilesCheck is missing/.test(reuseTry((({ trackedFilesCheck, ...r }) => r)(reuseOk))));
 writeFileSync(join(C2d, "environment-record.json"), JSON.stringify({ ...filled2, previousAttempt: { ...filled2.previousAttempt, closedSha256: "0".repeat(64) } }));
 check("attempt: attempt 2's environment record must carry the lineage of attempt-open.json", /previousAttempt does not match/.test(ga(["close", "--attempt-dir", C2d, "--status", "completed", "--reason-code", "done"]).out));
 writeFileSync(join(C2d, "environment-record.json"), JSON.stringify(filled2));
