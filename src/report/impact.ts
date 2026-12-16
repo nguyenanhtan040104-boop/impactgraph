@@ -20,6 +20,7 @@ import { loadJourneys } from "../journey/validate.js";
 import { buildIndex } from "../ts/symbols.js";
 import { loadProject } from "../ts/program.js";
 import { extractGraph } from "../ts/edges.js";
+import { applyFrameworkAdapters } from "../adapters/index.js";
 import { mapChanges, type ChangeSet } from "../ts/changes.js";
 
 export type StepLevel = Level | "no-evidence";
@@ -240,7 +241,8 @@ export function analyzeFull(opts: AnalyzeOptions): FullAnalysis {
   const resolved = resolveSnapshot({ cwd: root, baseRef: opts.baseRef, ...(opts.head !== undefined ? { head: opts.head } : {}), ...(opts.exclude ? { exclude: opts.exclude } : {}) });
   const project = loadProject({ root, tsconfig: config.tsconfig, testPatterns: config.testPatterns });
   const index = buildIndex(project);
-  const graph = addTests(project, index, extractGraph(project, index));
+  const baseGraph = applyFrameworkAdapters(project, index, extractGraph(project, index), config.adapters);
+  const graph = addTests(project, index, baseGraph);
   const diffs = [...diffAgainst(root, resolved.snapshot.mergeBaseSha), ...untrackedDiffs(root, opts.exclude)];
   const changes = mapChanges(index, project, diffs, (p) => showFile(root, resolved.snapshot.mergeBaseSha, p));
   const loaded = loadJourneys(root, index);

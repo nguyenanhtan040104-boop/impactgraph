@@ -16,6 +16,7 @@ export * from "./graph/model.js";
 export { GraphBuilder } from "./graph/builder.js";
 export * from "./graph/journeys.js";
 export * from "./ts/edges.js";
+export * from "./adapters/index.js";
 export * from "./impact/flow.js";
 export * from "./impact/completeness.js";
 export * from "./journey/load.js";

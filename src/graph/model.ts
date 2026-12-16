@@ -6,6 +6,10 @@ export type Level = "confirmed" | "strongly_supported" | "potential" | "unknown"
 export const STRENGTH: Record<Level, number> = { confirmed: 3, strongly_supported: 2, potential: 1, unknown: 0 };
 export const LEVELS_STRONGEST_FIRST: Level[] = ["confirmed", "strongly_supported", "potential", "unknown"];
 export const weaker = (a: Level, b: Level): Level => (STRENGTH[a] <= STRENGTH[b] ? a : b);
+/** Engine-enforced trust ceiling: framework-origin edges can NEVER reach `confirmed`. */
+export const clampFrameworkConfidence = (level: Level): Level => (level === "confirmed" ? "strongly_supported" : level);
+
+export type EdgeOrigin = "core" | "framework";
 
 export type EdgeType =
   | "declares" | "calls" | "references" | "references_type" | "extends" | "implements_member"
@@ -51,6 +55,8 @@ export interface GraphEdge {
   to: string;
   confidence: Level;
   reason: string;
+  /** Omitted for core edges (preserving v0.1 byte-identical output); `"framework"` for opt-in adapter edges. */
+  origin?: EdgeOrigin;
   evidence: Evidence[];
   provenance: Provenance;
 }

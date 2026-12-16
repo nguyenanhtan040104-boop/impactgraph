@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { AnalysisError } from "../errors.js";
+import { KNOWN_ADAPTERS, type AdapterName } from "../adapters/types.js";
 import { DEFAULT_TEST_PATTERNS } from "../ts/program.js";
 import { DEFAULT_COMPLETENESS_LIMIT } from "../impact/completeness.js";
 
@@ -12,13 +13,15 @@ export interface Config {
   testPatterns: string[];
   maxDepth: number;
   completenessMaxSymbols: number;
+  /** Opt-in built-in framework adapters (default empty; v0.2+). */
+  adapters: AdapterName[];
 }
 
 /** `maxDepth` is a placeholder until the first benchmark (MVP_SPEC 6); 12 is the documented example value. */
 export const DEFAULT_MAX_DEPTH = 12;
 
 export function defaultConfig(): Config {
-  return { tsconfig: "tsconfig.json", testPatterns: [...DEFAULT_TEST_PATTERNS], maxDepth: DEFAULT_MAX_DEPTH, completenessMaxSymbols: DEFAULT_COMPLETENESS_LIMIT };
+  return { tsconfig: "tsconfig.json", testPatterns: [...DEFAULT_TEST_PATTERNS], maxDepth: DEFAULT_MAX_DEPTH, completenessMaxSymbols: DEFAULT_COMPLETENESS_LIMIT, adapters: [] };
 }
 
 const bad = (msg: string, hint?: string): never => { throw new AnalysisError("CONFIG", `${CONFIG_PATH}: ${msg}`, hint); };
@@ -33,7 +36,7 @@ export function loadConfig(root: string): Config {
   try { raw = parse(readFileSync(p, "utf8")); } catch (e) { return bad(`not valid YAML: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`); }
   if (raw === null || raw === undefined) return cfg;
   if (!isObj(raw)) return bad("must be a mapping");
-  for (const k of Object.keys(raw)) if (!["version", "tsconfig", "tests", "analysis"].includes(k)) bad(`unknown field "${k}"`, "allowed: version, tsconfig, tests, analysis");
+  for (const k of Object.keys(raw)) if (!["version", "tsconfig", "tests", "analysis", "adapters"].includes(k)) bad(`unknown field "${k}"`, "allowed: version, tsconfig, tests, analysis, adapters");
   if (raw["version"] !== 1) bad("`version` must be 1");
   if (raw["tsconfig"] !== undefined) {
     if (typeof raw["tsconfig"] !== "string" || raw["tsconfig"] === "") bad("`tsconfig` must be a path");
@@ -60,6 +63,16 @@ export function loadConfig(root: string): Config {
       if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 1) bad(`\`analysis.${k}\` must be a positive integer`);
       cfg[target] = v as number;
     }
+  }
+  const adapters = raw["adapters"];
+  if (adapters !== undefined) {
+    if (!Array.isArray(adapters) || adapters.some((x) => typeof x !== "string")) bad("`adapters` must be a list of adapter names");
+    const seen = new Set<AdapterName>();
+    for (const name of adapters as string[]) {
+      if (!(KNOWN_ADAPTERS as readonly string[]).includes(name)) bad(`unknown adapter "${name}"`, `allowed: ${KNOWN_ADAPTERS.join(", ")}`);
+      seen.add(name as AdapterName);
+    }
+    cfg.adapters = [...seen];
   }
   return cfg;
 }

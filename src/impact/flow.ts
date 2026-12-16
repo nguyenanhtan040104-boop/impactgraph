@@ -1,5 +1,5 @@
 import {
-  cmp, LEVELS_STRONGEST_FIRST, STRENGTH,
+  clampFrameworkConfidence, cmp, LEVELS_STRONGEST_FIRST, STRENGTH,
   type Graph, type GraphEdge, type Level,
 } from "../graph/model.js";
 
@@ -38,9 +38,11 @@ function shuffle<T>(arr: T[], seed: number): T[] {
 
 /** Apply table 3.2.1 to one stored edge. Returns null for edges that are not traversed. */
 export function flowOf(e: GraphEdge, implementations: (declared: string) => number): FlowEdge | null {
+  // Engine-enforced trust ceiling: framework-origin edges can never traverse at `confirmed`.
+  const hop = e.origin === "framework" ? clampFrameworkConfidence(e.confidence) : e.confidence;
   switch (e.type) {
     case "calls": case "references": case "references_type": case "extends": case "entrypoint": case "tests":
-      return { id: `${e.id}#against`, edge: e.id, direction: "against", from: e.to, to: e.from, hop: e.confidence, reason: e.reason };
+      return { id: `${e.id}#against`, edge: e.id, direction: "against", from: e.to, to: e.from, hop, reason: e.reason };
     case "imports":
       return { id: `${e.id}#against`, edge: e.id, direction: "against", from: e.to, to: e.from, hop: "potential", reason: "module-level-change" };
     case "implements_member":

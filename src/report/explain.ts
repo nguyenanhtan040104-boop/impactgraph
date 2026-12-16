@@ -1,6 +1,6 @@
 import { AnalysisError } from "../errors.js";
 import { bindJourneys } from "../graph/journeys.js";
-import { cmp, type Evidence, type Graph, type GraphEdge } from "../graph/model.js";
+import { clampFrameworkConfidence, cmp, type Evidence, type Graph, type GraphEdge } from "../graph/model.js";
 import { bestPerStep, buildFlow, stepImpacts } from "../impact/flow.js";
 import { closestMatches } from "../util/closest.js";
 import type { ImpactReport } from "./impact.js";
@@ -12,9 +12,11 @@ function evidenceLines(list: Evidence[], indent: string): string[] {
 }
 
 function edgeLines(e: GraphEdge, name: (id: string) => string): string[] {
+  const conf = e.origin === "framework" ? clampFrameworkConfidence(e.confidence) : e.confidence;
+  const originTag = e.origin === "framework" ? ", origin framework" : "";
   return [
     `${e.type}: ${name(e.from)} to ${name(e.to)}`,
-    `  confidence ${e.confidence}, reason ${e.reason}`,
+    `  confidence ${conf}, reason ${e.reason}${originTag}`,
     ...evidenceLines(e.evidence, "  "),
   ];
 }

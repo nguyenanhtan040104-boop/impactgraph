@@ -112,6 +112,7 @@
         "to": { "type": "string" },
         "confidence": { "$ref": "#/$defs/level" },
         "reason": { "type": "string" },
+        "origin": { "enum": ["core", "framework"], "description": "Present as `framework` on opt-in framework adapter edges (always capped below `confirmed`)." },
         "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
         "provenance": { "$ref": "#/$defs/provenance" }
       }
