@@ -6,9 +6,9 @@ import type { LoadedProject } from "../ts/program.js";
 import type { ProjectIndex, Range } from "../ts/symbols.js";
 import { normalizeText } from "../util/text.js";
 
-export type AdapterName = "nestjs-di";
+export type AdapterName = "nestjs-di" | "typeorm-subscribers" | "graphql-fields";
 
-export const KNOWN_ADAPTERS: readonly AdapterName[] = ["nestjs-di"];
+export const KNOWN_ADAPTERS: readonly AdapterName[] = ["nestjs-di", "typeorm-subscribers", "graphql-fields"];
 
 export interface AdapterEdgeInput {
   id: string;

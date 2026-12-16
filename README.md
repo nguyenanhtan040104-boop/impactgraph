@@ -134,6 +134,24 @@ steps:
 `impactgraph journey validate` reports errors J001 to J009 with file and line. `schemas/journey.schema.json` is provided for
 editor completion. Optional configuration lives in `.impactgraph/config.yml` (see `impactgraph init`).
 
+## Opt-in framework adapters (experimental)
+
+By default, ImpactGraph analyzes pure TypeScript static calls only (`adapters: []`). For NestJS / TypeORM / GraphQL
+codebases, you can opt in to built-in, statically compiled framework adapters in `.impactgraph/config.yml`:
+
+```yaml
+version: 1
+adapters:
+  - nestjs-di             # APP_GUARD, @UseGuards, single-provider @Inject / useExisting (di-resolution)
+  - typeorm-subscribers   # @EventSubscriber listenTo() & @Entity lifecycle hooks (orm-entity-lifecycle)
+  - graphql-fields        # @Field() getters, @ResolveField, schema-first @Entity getters (graphql-field-serialization)
+```
+
+Every adapter edge is stamped `origin: "framework"` and **clamped by the engine below `confirmed`** (at most
+`strongly_supported`, or `potential` for un-decorated schema-first entity getters). Ambiguous multi-provider bindings,
+dynamic `useFactory`/`useValue` providers, and global subscribers without `listenTo()` never emit edges; they are
+recorded as unresolved sites instead. When `adapters` is omitted or empty, output is byte-identical to core analysis.
+
 ## Using it as a pull-request check
 
 `analyze --fail-on confirmed` exits 1 when a journey step has a confirmed impact, so it can fail a CI job.

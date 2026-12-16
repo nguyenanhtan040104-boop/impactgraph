@@ -5,12 +5,16 @@ import {
 import type { LoadedProject } from "../ts/program.js";
 import type { ProjectIndex } from "../ts/symbols.js";
 import { nestjsDiAdapter } from "./nestjs-di.js";
+import { typeormSubscribersAdapter } from "./typeorm-subscribers.js";
+import { graphqlFieldsAdapter } from "./graphql-fields.js";
 import type { AdapterName, FrameworkAdapter } from "./types.js";
 
 export { KNOWN_ADAPTERS, type AdapterName, type FrameworkAdapter } from "./types.js";
 
 const REGISTRY: Record<AdapterName, FrameworkAdapter> = {
   "nestjs-di": nestjsDiAdapter,
+  "typeorm-subscribers": typeormSubscribersAdapter,
+  "graphql-fields": graphqlFieldsAdapter,
 };
 
 /**
@@ -30,7 +34,11 @@ export function applyFrameworkAdapters(
 ): Graph {
   const uniqueNames = [...new Set(adapterNames)].sort(cmp) as AdapterName[];
   const adapters: FrameworkAdapter[] = [
-    ...uniqueNames.map((n) => REGISTRY[n]),
+    ...uniqueNames.map((n) => {
+      const a = REGISTRY[n];
+      if (!a) throw new Error(`unknown framework adapter "${String(n)}"`);
+      return a;
+    }),
     ...extraAdapters,
   ];
   if (adapters.length === 0) return graph;

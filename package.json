@@ -36,7 +36,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && npm run check:fixtures && node --test \"dist/test/**/*.test.js\"",
-    "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json && tsc --noEmit -p fixtures/depth/tsconfig.json && tsc --noEmit -p examples/shop/tsconfig.json",
+    "check:fixtures": "tsc --noEmit -p fixtures/shop/tsconfig.json && tsc --noEmit -p fixtures/depth/tsconfig.json && tsc --noEmit -p examples/shop/tsconfig.json && tsc --noEmit -p fixtures/nestjs-di/tsconfig.json && tsc --noEmit -p fixtures/typeorm-subscribers/tsconfig.json && tsc --noEmit -p fixtures/graphql-fields/tsconfig.json",
     "demo": "node tools/demo.mjs",
     "prepublishOnly": "npm run build"
   },
