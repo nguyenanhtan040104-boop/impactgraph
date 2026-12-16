@@ -2,7 +2,7 @@
 
 Format: newest first. The 0.1.x versions are pre-releases: packages on npm (0.1.0 and 0.1.1 published 2026-12-11) and a GitHub pre-release for 0.1.0; the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
 
-## Unreleased (v0.2-adapters, experimental)
+## 0.2.0 (pre-release, 2026-12-17)
 
 - Built-in, opt-in `FrameworkAdapter` architecture configured via `adapters` in `.impactgraph/config.yml` (default `[]`, byte-identical to v0.1.2 when disabled).
 - Engine-enforced trust ceiling across `applyFrameworkAdapters`, `buildFlow`, and `explain`: every `origin: "framework"` edge is clamped below `confirmed` (never `confirmed`), verified by invariant tests.
