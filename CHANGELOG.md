@@ -2,7 +2,7 @@
 
 Format: newest first. The 0.1.x versions are pre-releases: packages on npm (0.1.0 and 0.1.1 published 2026-12-11) and a GitHub pre-release for 0.1.0; the validation gates in docs/IMPLEMENTATION_PLAN.md are not declared passed.
 
-## Unreleased
+## 0.3.0 (pre-release, 2026-12-17)
 
 - `impactgraph init --auto`: zero-config entrypoint discovery for NestJS `@Controller`/`@Resolver`, Express/Fastify/Hono routes, and Next.js App Router `route.ts(x)` handlers (including `export const GET/POST/...`), plus automatic framework adapter detection; never overwrites existing files.
 - `impactgraph mcp`: zero-dependency JSON-RPC 2.0 stdio MCP server exposing `impactgraph_analyze`, `impactgraph_validate_journeys`, and `impactgraph_explain` directly to Claude Code, Cursor, and other MCP clients.
