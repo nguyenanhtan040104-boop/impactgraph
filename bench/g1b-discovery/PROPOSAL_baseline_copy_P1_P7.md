@@ -9,11 +9,11 @@ Written 2026-12-12 after the owner's H1 decision (row cv), as the owner asked ("
 
 | Spec | Step tests (start line) | Block that holds them | Hook of the block that runs for them |
 |---|---|---|---|
-| `order-promotion` | 267 (J4-S1), 337 (J4-S4) | `coupon codes` (163 to 509) | none per test (`beforeAll`/`afterAll` only) |
-| `order-promotion` | 515 (J1-S1 and J4-S2, shared test) | `default PromotionConditions` (510 to 851) | `beforeEach` at 511: logout call to the server |
-| `shop-auth` | 149, 278 (J2-S1, J2-S2) | `customer account creation with deferred password` (124 to 345), first server setup | `beforeEach` at 130: assigns a mock function |
-| `shop-auth` | 460, 499 (J2-S4a, J2-S4b) | `password reset` (433 to 534), first server setup | `beforeEach` at 444: assigns a mock function |
-| `shop-auth` | 952 (J2-S3) | `Registration without email verification` (893 to 1014), third server setup | `beforeEach` at 913: assigns a mock function |
+| `order-promotion` | 267 (J4-S1), 337 (J4-S4) | `order-promotion.e2e-spec.ts` lines 163 to 509 (block 1) | none per test (`beforeAll`/`afterAll` only) |
+| `order-promotion` | 515 (J1-S1 and J4-S2, shared test) | `order-promotion.e2e-spec.ts` lines 510 to 851 (block 2) | `beforeEach` at 511: logout call to the server |
+| `shop-auth` | 149, 278 (J2-S1, J2-S2) | `shop-auth.e2e-spec.ts` lines 124 to 345 (block 3), first server setup | `beforeEach` at 130: assigns a mock function |
+| `shop-auth` | 460, 499 (J2-S4a, J2-S4b) | `shop-auth.e2e-spec.ts` lines 433 to 534 (block 4), first server setup | `beforeEach` at 444: assigns a mock function |
+| `shop-auth` | 952 (J2-S3) | `shop-auth.e2e-spec.ts` lines 893 to 1014 (block 5), third server setup | `beforeEach` at 913: assigns a mock function |
 
 - `order-promotion` has one server setup (line 98); `shop-auth` has four (lines 102, 804, 894, 1016). The outermost `describe` of `shop-auth` (line 101) and of `order-promotion` (line 96) have no `beforeEach` of their own.
 - The approved baselines are of two kinds: `order` line 227 (a listing read) and `shop-order` line 205 (creates a session). They show what "read-only" has meant so far.
@@ -26,7 +26,7 @@ Written 2026-12-12 after the owner's H1 decision (row cv), as the owner asked ("
 |---|---|---|
 | P1a. One test at the outermost `describe` of each setup that holds steps | `order-promotion`: 1 test. `shop-auth`: 2 tests (first setup, third setup) | Gets no nested `beforeEach`. For J4-S1 and J4-S4 that equals the hook set of the step test; for J1-S1/J4-S2 (logout hook) it does not contain the logout; for `shop-auth` it does not contain the mock-assignment hooks |
 | P1b. One test inside each block that holds step tests | `order-promotion`: 2 tests. `shop-auth`: 3 tests (deferred password, password reset, registration without verification) | Gets the same `beforeEach` as the step tests of that block, so the hook functions are in its delta and can be subtracted. More tests added to the spec |
-| P1c. Mixed | for example P1b for `default PromotionConditions` (the only block whose hook calls the server) and P1a elsewhere | Fewer added tests; the rule is per block |
+| P1c. Mixed | for example P1b for `order-promotion.e2e-spec.ts` lines 510 to 851 (the only block whose hook calls the server) and P1a elsewhere | Fewer added tests; the rule is per block |
 
 Sub-point P1d, position of the added test inside its block: first, last, or between. Tests of a block run in file order and the block's data is shared, so a test that is not truly read-only could change what later tests see; at the end of the block it cannot change earlier tests. This is a consideration, not something measured.
 
@@ -44,7 +44,7 @@ Sub-point P1d, position of the added test inside its block: first, last, or betw
 |---|---|
 | P3a. Reads only | queries through an existing client, no mutation, no login, no data creation |
 | P3b. Same kind as an approved baseline | a listing read like `order` line 227; for specs where that needs an admin login, the login is stated as the one allowed write-like call |
-| P3c. P3a plus the call that the block's hook makes | for the `default PromotionConditions` block, the logout, so that the baseline equals the hook |
+| P3c. P3a plus the call that the block's hook makes | for the `order-promotion.e2e-spec.ts` lines 510 to 851 block, the logout, so that the baseline equals the hook |
 
 Whatever is chosen is written as a list **before** the test is written, and the test is compared to the list (P6).
 

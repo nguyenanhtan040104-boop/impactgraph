@@ -9,7 +9,7 @@ const require_exists = (p) => existsSync(p);
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sha256, normalizeLf } from "./lib.mjs";
+import { sha256, normalizeLf, parseCsv, toCsv } from "./lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), "g1b-selftest-"));
@@ -500,6 +500,162 @@ check("clone-check: a modified tracked file is listed and the flag is false; the
   check("title-guard: a missing --clone, a clone without spec titles or an unknown base is an error (exit 1), not a pass", !run("title-guard.mjs", ["--repo", rp, "--base", "HEAD"], true).ok && /need --clone/.test(run("title-guard.mjs", ["--repo", rp, "--base", "HEAD"], true).out) && /no test titles were found/.test(run("title-guard.mjs", ["--clone", rp, "--repo", rp, "--base", "HEAD"], true).out) && /does not exist/.test(run("title-guard.mjs", ["--clone", vend, "--repo", rp, "--base", "nosuchbase"], true).out));
   const gtext = readFileSync(join(here, "title-guard.mjs"), "utf8");
   check("title-guard: the script has no write, delete or hook-installing call", !/writeFileSync|unlinkSync|rmSync|mkdirSync|\.git\/hooks|git", \["(add|commit|push|reset|checkout)/.test(gtext));
+}
+
+// gate-env-runner, lr-gate, and gate-adapter selftests (synthetic fixtures only; no Vendure files touched)
+{
+  // 1. gate-env-runner: record-coverage and delete-dist
+  const gerRuns = join(tmp, "ger-runs");
+  run("gate-attempt.mjs", ["open", "--runs-dir", gerRuns, "--attempt", "1"]);
+  const att1 = join(gerRuns, "attempt-1");
+  mkdirSync(join(att1, "conv"), { recursive: true });
+  writeFileSync(join(att1, "conv", "a.json"), '{"x":1}\n');
+  writeFileSync(join(att1, "conv", "b.json"), '{"y":2}\n');
+  const rc = run("gate-env-runner.mjs", ["record-coverage", "--attempt-dir", att1, "--command", "synthetic-cov", "--started", "2026-12-16T00:00:00.000Z", "--finished", "2026-12-16T00:01:00.000Z", "--exit-code", "0", "--outputs", "conv/b.json,conv/a.json"]);
+  const covRec = JSON.parse(readFileSync(join(att1, "coverage-record.json"), "utf8"));
+  check("gate-env-runner: record-coverage writes sorted outputs with sha256 and refuses overwrite",
+    rc.ok && covRec.kind === "coverage-record" && covRec.attempt === 1 && covRec.outputs.length === 2 && covRec.outputs[0].path === "conv/a.json" && covRec.outputs[0].sha256 === sha256('{"x":1}\n') && !run("gate-env-runner.mjs", ["record-coverage", "--attempt-dir", att1, "--command", "x", "--started", "2026-12-16T00:00:00.000Z", "--finished", "2026-12-16T00:01:00.000Z", "--exit-code", "0", "--outputs", "conv/a.json"], true).ok);
+
+  const fakeClone = join(tmp, "ger-clone");
+  mkdirSync(join(fakeClone, "packages", "core", "dist", "sub"), { recursive: true });
+  mkdirSync(join(fakeClone, "packages", "core", "src"), { recursive: true });
+  writeFileSync(join(fakeClone, "packages", "core", "dist", "index.js"), "// built\n");
+  writeFileSync(join(fakeClone, "packages", "core", "dist", "sub", "a.js"), "// sub\n");
+  writeFileSync(join(fakeClone, "packages", "core", "src", "index.ts"), "export const ok = 1;\n");
+  const dd = run("gate-env-runner.mjs", ["delete-dist", "--attempt-dir", att1, "--clone", fakeClone]);
+  const ddRec = JSON.parse(readFileSync(join(att1, "dist-deleted-listing.json"), "utf8"));
+  check("gate-env-runner: delete-dist removes only packages/core/dist, keeps src, and records listing",
+    dd.ok && ddRec.kind === "dist-deleted-listing" && ddRec.existedBeforeDelete === true && ddRec.fileCount === 2 && !existsSync(join(fakeClone, "packages", "core", "dist")) && existsSync(join(fakeClone, "packages", "core", "src", "index.ts")));
+
+  // 2. lr-gate: build-manifest, prepare/validate R pass 1, S10 agreement (pass at 2, stop at 3), prepare/validate R pass 2 & 3
+  const lrDir = join(tmp, "lr-gate"); mkdirSync(lrDir, { recursive: true });
+  const synEntry = { "J1-S1": "A.s1", "J1-S2": "A.s2" };
+  const synChanges = [];
+  for (let i = 1; i <= 12; i++) synChanges.push({ change_id: "C" + String(i).padStart(2, "0"), category: i === 12 ? "cosmetic" : "leaf", file: `f${i}.ts`, symbol: `fn${i}@10` });
+  writeFileSync(join(lrDir, "entry.json"), JSON.stringify(synEntry));
+  writeFileSync(join(lrDir, "changes.json"), JSON.stringify(synChanges));
+  const mf = run("lr-gate.mjs", ["build-manifest", "--dir", lrDir, "--files", "changes.json,entry.json", "--pass-label", "L-blind", "--out", join(lrDir, "INPUT_MANIFEST.json")]);
+  const mfDoc = JSON.parse(readFileSync(join(lrDir, "INPUT_MANIFEST.json"), "utf8"));
+  check("lr-gate: build-manifest writes F1 manifest with sorted file hashes",
+    mf.ok && mfDoc.kind === "lr-input-manifest" && mfDoc.vendureCheckout.form === "F1-read-only-pointer" && mfDoc.vendureCheckout.copyMade === false && mfDoc.files.length === 2);
+
+  // Build 24 pairs and draw 20 with gate seed 20261212
+  const allPairs = [];
+  for (const c of synChanges) for (const s of Object.keys(synEntry)) allPairs.push({ file: c.change_id, symbol: s });
+  writeFileSync(join(lrDir, "pairs.json"), JSON.stringify(allPairs));
+  run("draw.mjs", ["--mode", "gate", "--purpose", "review-sample", "--seed", "20261212", "--k", "20", "--label", "review20", "--candidates", join(lrDir, "pairs.json"), "--out", join(lrDir, "sample-20.json")]);
+  const p1Dir = join(lrDir, "p1");
+  const pr1 = run("lr-gate.mjs", ["prepare-r-pass1", "--sample", join(lrDir, "sample-20.json"), "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--out-dir", p1Dir]);
+  const p1Blank = parseCsv(readFileSync(join(p1Dir, "r-pass1-blank.csv"), "utf8"));
+  check("lr-gate: prepare-r-pass1 writes 20-row blank CSV without reachable column",
+    pr1.ok && p1Blank.rows.length === 20 && !p1Blank.header.includes("reachable"));
+
+  // Build L full labels (24 rows) and R pass 1 (20 rows)
+  const lHeader = ["change_id", "category", "file", "symbol", "journey", "step", "impact", "impact_basis", "chain", "confidence"];
+  const lFullRows = [];
+  for (const c of synChanges) for (const s of Object.keys(synEntry)) {
+    const isCos = c.category === "cosmetic";
+    const isImp = !isCos && s === "J1-S1";
+    lFullRows.push({
+      change_id: c.change_id, category: c.category, file: c.file, symbol: c.symbol, journey: "J1", step: s,
+      impact: isImp ? "impacted" : "not-impacted",
+      impact_basis: isImp ? "changes response" : "not reached",
+      chain: isImp && c.change_id === "C01" ? "fn1 (f1.ts:10) -> event bus -> A.s1 (a.ts:1)" : (isImp ? "fn (f.ts:10) -> A.s1 (a.ts:1)" : ""),
+      confidence: "",
+    });
+  }
+  writeFileSync(join(lrDir, "labels-L.csv"), toCsv(lHeader, lFullRows));
+  const lMap = new Map(lFullRows.map((r) => [`${r.change_id}|${r.step}`, r]));
+  // Case A: 2 disagreements (1 impact diff + 1 unsure) -> pass
+  const r1PassRows = p1Blank.rows.map((r, idx) => {
+    const l = lMap.get(`${r.change_id}|${r.step}`);
+    if (idx === 0) return { ...r, impact: l.impact === "impacted" ? "not-impacted" : "impacted", impact_basis: "differs", chain: "x -> y", confidence: "" };
+    if (idx === 1) return { ...r, impact: l.impact, impact_basis: l.impact_basis, chain: l.chain, confidence: "unsure" };
+    return { ...r, impact: l.impact, impact_basis: l.impact_basis, chain: l.chain, confidence: "" };
+  });
+  writeFileSync(join(lrDir, "r-pass1-ok.csv"), toCsv(lHeader, r1PassRows));
+  const v1Ok = run("lr-gate.mjs", ["validate-r-pass1", "--pass1", join(lrDir, "r-pass1-ok.csv"), "--sample", join(lrDir, "sample-20.json"), "--changes", join(lrDir, "changes.json")]);
+  const agOk = run("lr-gate.mjs", ["agreement", "--labels-l", join(lrDir, "labels-L.csv"), "--r-pass1", join(lrDir, "r-pass1-ok.csv"), "--sample", join(lrDir, "sample-20.json"), "--out", join(lrDir, "agree-ok.json")]);
+  const agOkDoc = JSON.parse(readFileSync(join(lrDir, "agree-ok.json"), "utf8"));
+  check("lr-gate: validate-r-pass1 passes and agreement passes at 2 disagreements (including unsure)",
+    v1Ok.ok && agOk.ok && agOkDoc.status === "pass" && agOkDoc.disagreements === 2);
+
+  // Case B: 3 disagreements -> STOP S10 (exit 2)
+  const r1StopRows = r1PassRows.map((r, idx) => (idx === 2 ? { ...r, confidence: "unsure" } : r));
+  writeFileSync(join(lrDir, "r-pass1-stop.csv"), toCsv(lHeader, r1StopRows));
+  const agStop = run("lr-gate.mjs", ["agreement", "--labels-l", join(lrDir, "labels-L.csv"), "--r-pass1", join(lrDir, "r-pass1-stop.csv"), "--sample", join(lrDir, "sample-20.json"), "--out", join(lrDir, "agree-stop.json")], true);
+  const agStopDoc = JSON.parse(readFileSync(join(lrDir, "agree-stop.json"), "utf8"));
+  check("lr-gate: agreement stops with S10 at 3 disagreements",
+    !agStop.ok && agStopDoc.status === "stop-s10" && agStopDoc.disagreements === 3);
+
+  // Pass 2 prepare & validate
+  const lJoinedRows = lFullRows.map((r) => ({ ...r, reachable: r.change_id === "C02" && r.step === "J1-S1" ? "not-executed" : "executed" }));
+  writeFileSync(join(lrDir, "labels-joined.csv"), toCsv([...lHeader, "reachable"], lJoinedRows));
+  const convSyn = { steps: { "J1-S1": { mapped: ["f1.ts:10:fn1"] }, "J1-S2": { mapped: [] } } };
+  writeFileSync(join(lrDir, "conv-r1.json"), JSON.stringify(convSyn));
+  writeFileSync(join(lrDir, "runs.json"), JSON.stringify({ J1: [join(lrDir, "conv-r1.json"), join(lrDir, "conv-r1.json"), join(lrDir, "conv-r1.json")] }));
+  writeFileSync(join(lrDir, "u-syn.json"), JSON.stringify({ rowsSha256: sha256("[]"), rows: [{ label: "j1-r1-clone", step: "J1-S1", mappedCount: 1, unmappedInScopeCount: 0, u: 0 }] }));
+  const p2Dir = join(lrDir, "p2");
+  const pr2 = run("lr-gate.mjs", ["prepare-r-pass2", "--labels-joined", join(lrDir, "labels-joined.csv"), "--r-pass1", join(lrDir, "r-pass1-ok.csv"), "--sample", join(lrDir, "sample-20.json"), "--runs", join(lrDir, "runs.json"), "--u-report", join(lrDir, "u-syn.json"), "--out-dir", p2Dir]);
+  const p2Blank = parseCsv(readFileSync(join(p2Dir, "r-pass2-blank.csv"), "utf8"));
+  const p2Filled = p2Blank.rows.map((r) => ({ ...r, verdict: "agree", reason: "checked against source", chain_check: "verified" }));
+  writeFileSync(join(p2Dir, "r-pass2.csv"), toCsv(p2Blank.header, p2Filled));
+  const v2Ok = run("lr-gate.mjs", ["validate-r-pass2", "--pass2", join(p2Dir, "r-pass2.csv"), "--inputs", join(p2Dir, "r-pass2-inputs.csv")]);
+  check("lr-gate: prepare-r-pass2 and validate-r-pass2 handle sample, dispatch, and not-executed evidence",
+    pr2.ok && p2Blank.rows.length >= 20 && v2Ok.ok && JSON.parse(readFileSync(join(p2Dir, "r-pass2-mechanical-evidence.json"), "utf8")).notExecutedCount === 1);
+
+  // 3. gate-adapter: extract-pass3 -> validate-r-pass3 -> build-eval -> evaluate-g1b --mode gate
+  const adDir = join(tmp, "gate-adapter"); mkdirSync(adDir, { recursive: true });
+  const runDir = join(adDir, "run");
+  for (const c of synChanges) {
+    mkdirSync(join(runDir, c.change_id), { recursive: true });
+    const ji = c.change_id === "C01"
+      ? [{ journey: "j1", step: "j1_s1", criticality: "high", entrypoint: "sym:ep1", changedSymbol: "sym:fn1", level: "confirmed", distance: 1, truncated: false, bestPath: { level: "confirmed", distance: 1, flow: [{ edge: "e1", flowEdge: "e1", direction: "against", hop: "confirmed", reason: "direct-call" }] }, bestWithinLimit: null, weakEvidence: [], completeness: { unresolvedSites: 0, byReason: {}, reachableSymbols: 1, truncated: false, limit: 100, notCounted: [] } }]
+      : c.change_id === "C02"
+        ? [{ journey: "j1", step: "j1_s1", criticality: "high", entrypoint: "sym:ep1", changedSymbol: "sym:fn2", level: "strongly_supported", distance: 2, truncated: false, bestPath: { level: "strongly_supported", distance: 2, flow: [{ edge: "e2", flowEdge: "e2", direction: "against", hop: "strongly_supported", reason: "interface-dispatch" }] }, bestWithinLimit: null, weakEvidence: [], completeness: { unresolvedSites: 0, byReason: {}, reachableSymbols: 1, truncated: false, limit: 100, notCounted: [] } }]
+        : [];
+    writeFileSync(join(runDir, c.change_id, "report.json"), JSON.stringify({
+      schemaVersion: "0.1", graph: "graph.json", meta: { tool: "impactgraph", toolVersion: "0.1.2", typescriptVersion: "6.0.3" },
+      snapshot: null, analysis: { maxDepth: 10, completenessMaxSymbols: 100 },
+      summary: { changedSymbols: 1, cosmeticChanges: 0, stepSummary: { confirmed: 0, strongly_supported: 0, potential: 0, unknown: 0, "no-evidence": 0 }, testsRecommended: 0, unresolvedSites: 0, unresolvedSitesTruncated: false },
+      changes: [], unmappedChanges: [], journeyImpacts: ji, tests: [], limitations: ["test"],
+      display: { nodes: { "sym:ep1": "A.s1", "sym:fn1": "fn1", "sym:fn2": "fn2" }, edges: { e1: { type: "call", from: "sym:ep1", to: "sym:fn1", at: "a.ts:10", reason: "direct" }, e2: { type: "call", from: "sym:ep1", to: "sym:fn2", at: "a.ts:20", reason: "dispatch" } } },
+    }));
+  }
+  const p3Dir = join(adDir, "p3");
+  const ex3 = run("gate-adapter.mjs", ["extract-pass3", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--out-dir", p3Dir]);
+  const p3Rep = JSON.parse(readFileSync(join(p3Dir, "pass3-reported-pairs.json"), "utf8"));
+  check("gate-adapter: extract-pass3 extracts reported pairs with hops and no source text",
+    ex3.ok && p3Rep.pairCount === 2 && p3Rep.pairs[0].hops.length === 1 && p3Rep.pairs[0].hops[0].at === "a.ts:10");
+
+  // Fill r-pass3.csv: C01|J1-S1 non-dispatch, C02|J1-S1 strategies with hops_verified=unsure (counts as not verified -> G1b-D over-confident!)
+  const p3Head = ["pair_id", "level", "dispatch_kind", "hops_verified", "note"];
+  writeFileSync(join(p3Dir, "r-pass3.csv"), toCsv(p3Head, [
+    { pair_id: "C01|J1-S1", level: "confirmed", dispatch_kind: "none", hops_verified: "not-applicable", note: "direct static call" },
+    { pair_id: "C02|J1-S1", level: "strongly_supported", dispatch_kind: "strategies", hops_verified: "unsure", note: "cannot verify concrete strategy statically" },
+  ]));
+  const v3Ok = run("lr-gate.mjs", ["validate-r-pass3", "--pass3", join(p3Dir, "r-pass3.csv"), "--reported", join(p3Dir, "pass3-reported-pairs.json")]);
+  // Bad pass3: unknown dispatch kind
+  writeFileSync(join(p3Dir, "r-pass3-bad.csv"), toCsv(p3Head, [
+    { pair_id: "C01|J1-S1", level: "confirmed", dispatch_kind: "invented-kind", hops_verified: "not-applicable", note: "bad" },
+    { pair_id: "C02|J1-S1", level: "strongly_supported", dispatch_kind: "strategies", hops_verified: "not-applicable", note: "bad" },
+  ]));
+  const v3Bad = run("lr-gate.mjs", ["validate-r-pass3", "--pass3", join(p3Dir, "r-pass3-bad.csv"), "--reported", join(p3Dir, "pass3-reported-pairs.json")], true);
+  check("lr-gate: validate-r-pass3 accepts catalog 9.2 kinds and rejects unknown kind or not-applicable on confirmed/strong dispatch",
+    v3Ok.ok && !v3Bad.ok && /invalid dispatch_kind/.test(v3Bad.out) && /must have hops_verified/.test(v3Bad.out));
+
+  // Build eval inputs and run evaluate-g1b.mjs --mode gate
+  const mrManifest = [{ id: "C01", step: "J1-S1", symbol: "f1.ts#fn1@10" }];
+  writeFileSync(join(adDir, "mr-manifest.json"), JSON.stringify(mrManifest));
+  const be = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report.json"), "--mr-run-dir", runDir, "--must-reach", join(adDir, "mr-manifest.json"), "--out-mr", join(adDir, "mr-report.json")]);
+  const prOut = JSON.parse(readFileSync(join(adDir, "pair-report.json"), "utf8"));
+  const c02Entry = prOut.pairs.find((p) => p.change_id === "C02");
+  writeFileSync(join(adDir, "baseline-b.json"), JSON.stringify({ reported: [{ change_id: "C01", step: "J1-S1" }] }));
+  const lblHash = sha256(readFileSync(join(lrDir, "labels-joined.csv"), "utf8"));
+  const ev = run("evaluate-g1b.mjs", ["--mode", "gate", "--labels", join(lrDir, "labels-joined.csv"), "--labels-sha256", lblHash, "--pair-report", join(adDir, "pair-report.json"), "--must-reach-report", join(adDir, "mr-report.json"), "--baseline", join(adDir, "baseline-b.json"), "--out", join(adDir, "metrics.json")]);
+  const metrics = JSON.parse(readFileSync(join(adDir, "metrics.json"), "utf8"));
+  check("gate-adapter: build-eval maps unsure to staticChainVerified=false and feeds evaluate-g1b --mode gate cleanly",
+    be.ok && ev.ok && c02Entry.dispatchDependent === true && c02Entry.staticChainVerified === false && metrics.userImpact["G1b-D"].num === 1 && metrics.userImpact["G1b-D"].den === 1 && metrics.userImpact["G1b-D"].status === "fail" && metrics.reachability["G1b-1"].num === 1 && metrics.reachability["G1b-1"].den === 1);
 }
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
