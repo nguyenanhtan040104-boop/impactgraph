@@ -1,0 +1,3 @@
+# Post-gate review package (identifier-only record; the package itself is outside the repository)
+
+The package for a new reviewer chat is at `<Downloads>\g1b-post-gate-review-package\` (105 files, about 5 MB). It holds the owner's request file, a brief, extracts of the scope lock (9.2 to 10 and 8.5 rules), four scripts, the 80 official analyzer `report.json` files, the two evaluation files, `metrics-gate.json`, the labels and the chat R passes. It holds no Vendure source and no raw `graph.json`. `MANIFEST.sha256` here is a copy of the package manifest (paths and hashes only). **Not sent to anyone.** Sending it to an AI provider is the owner's decision (provider terms are not checked, row em).
