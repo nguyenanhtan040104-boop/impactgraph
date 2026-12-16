@@ -22,7 +22,8 @@ tested, not code in general.
   downstream of each step so you can judge.
 - `potential` means "possibly related" (module-level, import-only or mocked). It is never evidence of changed behavior.
 - No coverage, no history, no risk score, no AI. Dynamic code (any-typed calls, computed member calls, `eval`, framework
-  routing, decorators, object-literal implementations) is recorded as unresolved or not seen, never guessed.
+  routing, decorators, object-literal implementations) is recorded as unresolved or not seen, never guessed (optional
+  opt-in framework adapters can model bounded NestJS/TypeORM/GraphQL wiring below `confirmed`; see below).
 
 The full rules are in `docs/MVP_SPEC.md`.
 
@@ -128,7 +129,7 @@ steps:
     entrypoint: PricingService.calculate
   - name: process_payment
     entrypoint: PaymentService.charge
-    file: src/payment/payment-service.ts   # only when the name is ambiguous
+    file: src/payment/payment-service.ts   # only when ambiguous; path relative to the repository root
 ```
 
 `impactgraph journey validate` reports errors J001 to J009 with file and line. `schemas/journey.schema.json` is provided for
@@ -137,7 +138,8 @@ editor completion. Optional configuration lives in `.impactgraph/config.yml` (se
 ## Opt-in framework adapters (experimental)
 
 By default, ImpactGraph analyzes pure TypeScript static calls only (`adapters: []`). For NestJS / TypeORM / GraphQL
-codebases, you can opt in to built-in, statically compiled framework adapters in `.impactgraph/config.yml`:
+codebases, you can opt in to built-in, statically compiled framework adapters in `.impactgraph/config.yml` (`version: 1`
+is required):
 
 ```yaml
 version: 1
