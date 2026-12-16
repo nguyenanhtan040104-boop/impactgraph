@@ -661,6 +661,25 @@ check("clone-check: a modified tracked file is listed and the flag is false; the
   const metrics = JSON.parse(readFileSync(join(adDir, "metrics.json"), "utf8"));
   check("gate-adapter: build-eval unions --r-pass2 dispatch (Lock 9.3), maps unsure to staticChainVerified=false, and feeds evaluate-g1b --mode gate cleanly",
     be.ok && ev.ok && c01Entry.dispatchDependent === true && c01Entry.staticChainVerified === true && c02Entry.dispatchDependent === true && c02Entry.staticChainVerified === false && metrics.userImpact["G1b-D"].num === 1 && metrics.userImpact["G1b-D"].den === 2 && metrics.userImpact["G1b-D"].status === "fail" && metrics.reachability["G1b-1"].num === 1 && metrics.reachability["G1b-1"].den === 1);
+
+  // Additional checks from Claude review of commit 78d5ce0:
+  const { DISPATCH_RE: dRe } = await import("./lr-gate.mjs");
+  const mustMatch = ["a -> @inject -> b", "@Inject(Foo)", "@Injectable", "decorators", "subscribers", "state-machines", "dispatcher", "payment method handler", "APP_GUARD guard", "entity hydration", "GraphQL resolver", "args-any"];
+  check("lr-gate: DISPATCH_RE matches @Inject, plurals, payment method handler, guard, hydration, resolver, args-any",
+    mustMatch.every((s) => dRe.test(s)), mustMatch.filter((s) => !dRe.test(s)).join(", "));
+
+  // Cross-field rejection: dispatch_dependent=yes with static_chain_verified=not-applicable
+  writeFileSync(join(p2Dir, "r-pass2-missing-cols.csv"), toCsv(["change_id", "step", "verdict"], [{ change_id: "C01", step: "J1-S1", verdict: "agree" }]));
+  const beBadP2 = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--r-pass2", join(p2Dir, "r-pass2-missing-cols.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report-badp2.json")], true);
+  writeFileSync(join(p2Dir, "r-pass2-crossbad.csv"), toCsv(["change_id", "step", "dispatch_dependent", "static_chain_verified"], [{ change_id: "C01", step: "J1-S1", dispatch_dependent: "yes", static_chain_verified: "not-applicable" }]));
+  const beCrossBad = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--r-pass2", join(p2Dir, "r-pass2-crossbad.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report-crossbad.json")], true);
+  // dispatch_dependent=unsure enters G1b-D denominator as unverified (strict Lock 8.5 rule 6 / 9.3)
+  writeFileSync(join(p2Dir, "r-pass2-unsure.csv"), toCsv(["change_id", "step", "dispatch_dependent", "static_chain_verified"], [{ change_id: "C01", step: "J1-S1", dispatch_dependent: "unsure", static_chain_verified: "unsure" }]));
+  const beUnsure = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--r-pass2", join(p2Dir, "r-pass2-unsure.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report-unsure.json")]);
+  const prUnsure = JSON.parse(readFileSync(join(adDir, "pair-report-unsure.json"), "utf8"));
+  const c01Unsure = prUnsure.pairs.find((p) => p.change_id === "C01");
+  check("gate-adapter: validates --r-pass2 columns & cross-fields and treats dispatch_dependent=unsure as unverified dispatch",
+    !beBadP2.ok && /missing column dispatch_dependent/.test(beBadP2.out) && !beCrossBad.ok && /cannot have static_chain_verified=not-applicable/.test(beCrossBad.out) && beUnsure.ok && c01Unsure.dispatchDependent === true && c01Unsure.staticChainVerified === false);
 }
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);

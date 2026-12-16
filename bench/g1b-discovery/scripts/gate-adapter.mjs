@@ -115,7 +115,20 @@ export function buildEvalInputs({ runDir, changesPath, entrypointsPath, rPass3Pa
   const pass2Map = new Map();
   if (rPass2Path) {
     const p2 = parseCsv(normalizeLf(readFileSync(rPass2Path, "utf8")));
-    for (const r of p2.rows) pass2Map.set(`${r.change_id}|${r.step}`, r);
+    const p2Problems = [];
+    for (const col of ["change_id", "step", "dispatch_dependent", "static_chain_verified"]) {
+      if (!p2.header.includes(col)) p2Problems.push(`missing column ${col}`);
+    }
+    if (!p2Problems.length) {
+      for (const r of p2.rows) {
+        const k = `${r.change_id}|${r.step}`;
+        if (!["yes", "no", "unsure"].includes(r.dispatch_dependent)) p2Problems.push(`${k}: invalid dispatch_dependent "${r.dispatch_dependent}"`);
+        if (!["yes", "no", "unsure", "not-applicable"].includes(r.static_chain_verified)) p2Problems.push(`${k}: invalid static_chain_verified "${r.static_chain_verified}"`);
+        if (r.dispatch_dependent === "yes" && r.static_chain_verified === "not-applicable") p2Problems.push(`${k}: dispatch_dependent=yes cannot have static_chain_verified=not-applicable`);
+        pass2Map.set(k, r);
+      }
+    }
+    if (p2Problems.length) throw new Error("r-pass2.csv validation failed:\n  " + p2Problems.slice(0, 20).join("\n  "));
   }
 
   const pairOut = [];
@@ -124,13 +137,13 @@ export function buildEvalInputs({ runDir, changesPath, entrypointsPath, rPass3Pa
     const kinds = r3.dispatch_kind.split("|").map((s) => s.trim()).filter(Boolean);
     const r3Dispatch = !kinds.includes("none");
     const r2 = pass2Map.get(p.pair_id);
-    const r2Dispatch = r2?.dispatch_dependent === "yes";
+    // Strict Lock 8.5 rule 6 & 9.3: dispatch_dependent "yes" or "unsure" enters the G1b-D denominator; "unsure" is unverified.
+    const r2Dispatch = r2?.dispatch_dependent === "yes" || r2?.dispatch_dependent === "unsure";
     const dispatchDependent = r3Dispatch || r2Dispatch;
-    // Lock 8.5 rule 6 & 9.3: unsure counts as not verified (false). If flagged by both pass 2 and pass 3, both must be verified.
     const entry = { change_id: p.change_id, step: p.step, level: p.level, dispatchDependent };
     if (dispatchDependent) {
       const v3 = !r3Dispatch || r3.hops_verified === "yes";
-      const v2 = !r2Dispatch || r2.static_chain_verified === "yes";
+      const v2 = !r2Dispatch || (r2.dispatch_dependent === "yes" && r2.static_chain_verified === "yes");
       entry.staticChainVerified = v3 && v2;
     }
     pairOut.push(entry);

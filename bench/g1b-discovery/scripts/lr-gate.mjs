@@ -20,7 +20,7 @@ export const MAX_DISAGREEMENTS = 2;
 
 const pairKey = (c, s) => `${c}|${s}`;
 const journeyOf = (s) => s.split("-")[0];
-export const DISPATCH_RE = /\b(event[\s-]*bus|eventbus|payment[\s-]*handler|paymentmethodhandler|fulfil+ment[\s-]*handler|fulfillmenthandler|strateg(?:y|ies)|state[\s-]*machine|@inject|di[\s-]*container|decorator|dispatch|interceptor|subscriber)\b/i;
+export const DISPATCH_RE = /(?:^|[^\w])(event[\s-]*bus\w*|eventbus\w*|payment[\s-]*(?:method[\s-]*)?handler\w*|paymentmethodhandler\w*|fulfil+ment[\s-]*handler\w*|fulfillmenthandler\w*|strateg(?:y|ies)|state[\s-]*machine\w*|@inject\w*|di[\s-]*container\w*|decorator\w*|dispatch\w*|interceptor\w*|subscriber\w*|guard\w*|hydrat\w*|resolver\w*|args[\s-]*any)(?=$|[^\w])/i;
 
 function checkSampleDoc(sample) {
   if (sample.purpose !== "review-sample") throw new Error(`sample purpose must be "review-sample", got ${JSON.stringify(sample.purpose)}`);
@@ -252,6 +252,7 @@ export function validateRPass2({ pass2Path, inputsPath }) {
     if (!["verified", "not-verified", "not-applicable"].includes(r.chain_check)) problems.push(`${k}: invalid chain_check "${r.chain_check}"`);
     if (!["yes", "no", "unsure"].includes(r.dispatch_dependent)) problems.push(`${k}: invalid dispatch_dependent "${r.dispatch_dependent}"`);
     if (!["yes", "no", "unsure", "not-applicable"].includes(r.static_chain_verified)) problems.push(`${k}: invalid static_chain_verified "${r.static_chain_verified}"`);
+    if (r.dispatch_dependent === "yes" && r.static_chain_verified === "not-applicable") problems.push(`${k}: dispatch_dependent=yes cannot have static_chain_verified=not-applicable`);
   }
   for (const k of expected.keys()) if (!seen.has(k)) problems.push(`missing row ${k}`);
   return { rows: rows.length, problems };

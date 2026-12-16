@@ -11,8 +11,8 @@ Given a TypeScript repository, journeys you declare by hand, and a Git base, Imp
 change may affect, how strong the evidence is, the chain of edges behind each claim, and which tests relate to the change.
 
 **Status: pre-release (0.1.x is on npm), not validated.** The validation gates in `docs/IMPLEMENTATION_PLAN.md` (G1a analysis accuracy, G1b ground
-truth and product value, G2 developer usefulness) are decisions for the project owner. None of them is declared passed,
-failed or locked in this repository, so do not read this tool as validated. Results describe the repositories and changes
+truth and product value, G2 developer usefulness) are decisions for the project owner. None of them is declared passed
+in this repository (the G1b `run-2` attempt stopped early at S10; see below), so do not read this tool as validated. Results describe the repositories and changes
 tested, not code in general.
 
 ## What it says, and what it does not
@@ -184,6 +184,15 @@ Other things measured or seen:
   journey-step pairs labeled as impacted, 50 got `no-evidence` and 16 got `confirmed`, and 69 of the 98 were marked
   unsure by the labeler (`docs/DECISIONS.md`, row bo). These are counts of labels and report levels only; they are not a
   measured accuracy.
+- G1b gate attempt on Vendure core (`run-2`): **stopped at S10 (4 of 20 reviewer disagreements, limit 2). This is not a
+  clean gate pass**; labels were not edited. Labeler and reviewer ran as two separate AI subagent sessions (disclosed in
+  the report), not two people. After the stop, diagnostic metrics were computed on the frozen labels: G1b-1 24/57 (42.11%,
+  fail); G1b-2 false negatives 71/126 (56.35%, fail); G1b-6 precision 72.37% and recall 43.65% against Baseline B at
+  20.86% and 84.92% (fail); G1b-3 not evaluable (9 distinct changes, 10 needed); G1b-4a/4b/4c/5 pass; G1b-D 0/13 on
+  analyzer paths (under a literal reading of Lock 9.3 the denominator may be 15–17 and the numerator on those extra pairs
+  is unreviewed/unknown). Most missed pairs sit behind NestJS DI guards, TypeORM subscribers and hydration, GraphQL
+  getters, state-machine and strategy hooks, and path-insensitive static calls. Counts only, no Vendure source. See
+  [`bench/g1b-discovery/GATE_RUN2_FINAL_REPORT.md`](bench/g1b-discovery/GATE_RUN2_FINAL_REPORT.md).
 - Not decided: the outcome of G1a-4 (edge precision) and G1a-5 (classification accuracy). No repository other than
   these three was measured.
 
@@ -195,6 +204,7 @@ Start with [`docs/MVP_SPEC.md`](docs/MVP_SPEC.md) (behavior contract) and [`docs
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): decision log
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): what is not in the MVP
 - [`docs/DISCOVERY.md`](docs/DISCOVERY.md), [`docs/COMPETITOR_ANALYSIS.md`](docs/COMPETITOR_ANALYSIS.md), [`docs/G1_VALIDATION.md`](docs/G1_VALIDATION.md): background and validation design
+- [`bench/g1b-discovery/GATE_RUN2_FINAL_REPORT.md`](bench/g1b-discovery/GATE_RUN2_FINAL_REPORT.md): G1b `run-2` S10-stopped gate report and post-run findings
 - [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)
 
 ## License
