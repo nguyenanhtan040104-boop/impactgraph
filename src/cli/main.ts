@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { AnalysisError } from "../errors.js";
 import { repoRoot } from "../git/refs.js";
 import { initProject } from "../journey/init.js";
+import { startMcpStdioServer } from "../mcp/server.js";
 import { validateJourneys } from "../journey/validate.js";
 import { explain } from "../report/explain.js";
 import { DEFAULT_OUT, FAIL_LEVELS, findingsAtOrAbove, readGraphBeside, readReport, runAnalyze } from "../report/output.js";
@@ -25,12 +26,13 @@ function bugsUrl(): string {
 const USAGE = `impactgraph ${"{version}"}
 usage:
   impactgraph --version
-  impactgraph init [--dir <path>]
+  impactgraph init [--dir <path>] [--auto]
   impactgraph journey validate [<file>...]
   impactgraph analyze --base <ref> [--head WORKTREE|HEAD|<sha>] [--out <dir>]
                       [--format text|json|html]... [--fail-on confirmed|strongly_supported|potential|unknown]
   impactgraph report [--from <report.json>] [--format text|html] [--out <file>]
   impactgraph explain <id> [--from <report.json>]
+  impactgraph mcp
 exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage/config/journey error, 3 analysis or snapshot error,
             4 unexpected error (add --debug to any command to print the stack trace)`;
 
@@ -41,16 +43,22 @@ function usageError(message: string): number {
 
 function runInit(args: string[]): number {
   let dir = process.cwd();
+  let auto = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--dir") {
       const v = args[++i];
       if (v === undefined) return usageError("--dir needs a path");
       dir = resolve(v);
+    } else if (args[i] === "--auto") {
+      auto = true;
     } else return usageError(`unknown option "${args[i]}" for init`);
   }
-  const r = initProject(dir);
+  const r = initProject(dir, { auto });
   for (const f of r.created) console.log(`created ${f}`);
   for (const f of r.skipped) console.log(`skipped ${f} (already exists)`);
+  if (auto) {
+    console.log(`discovered ${r.discoveredJourneys ?? 0} journey(s), ${r.discoveredSteps ?? 0} step(s)` + (r.detectedAdapters?.length ? `; adapters: ${r.detectedAdapters.join(", ")}` : ""));
+  }
   return 0;
 }
 
@@ -159,6 +167,11 @@ export function main(allArgs: string[]): number {
     if (first === "analyze") return runAnalyzeCmd(argv.slice(1));
     if (first === "report") return runReport(argv.slice(1));
     if (first === "explain") return runExplain(argv.slice(1));
+    if (first === "mcp") {
+      if (argv.length > 1) return usageError(`unexpected argument "${argv[1]}" for mcp`);
+      startMcpStdioServer();
+      return 0;
+    }
     return usageError(`unknown command "${first}"`);
   } catch (e) {
     if (e instanceof AnalysisError) {

@@ -102,12 +102,13 @@ the summary, writes `graph.json`, `report.json` and `report.html` to `.impactgra
 ## Commands
 
 ```
-impactgraph init [--dir <path>]
+impactgraph init [--dir <path>] [--auto]
 impactgraph journey validate [<file>...]
 impactgraph analyze --base <ref> [--head WORKTREE|HEAD|<sha>] [--out <dir>]
                     [--format text|json|html]... [--fail-on confirmed|strongly_supported|potential|unknown]
 impactgraph report [--from <report.json>] [--format text|html] [--out <file>]
 impactgraph explain <id> [--from <report.json>]
+impactgraph mcp
 ```
 
 Exit codes: 0 success; 1 findings at or above `--fail-on`; 2 usage, configuration or journey error (also a report or graph
@@ -134,6 +135,35 @@ steps:
 
 `impactgraph journey validate` reports errors J001 to J009 with file and line. `schemas/journey.schema.json` is provided for
 editor completion. Optional configuration lives in `.impactgraph/config.yml` (see `impactgraph init`).
+
+**Zero-config discovery:** run `impactgraph init --auto` to scan NestJS `@Controller`/`@Resolver` handlers, Express/Fastify/Hono
+routes (`router.get/post/...`), and Next.js App Router `route.ts(x)` handlers, generate starter `.impactgraph/journeys/auto-*.yml`
+files (never overwriting existing ones), and detect matching framework adapters.
+
+## Use with Claude Code / Cursor (MCP)
+
+Instead of asking an LLM to guess whether an AI-generated edit broke checkout or login, expose ImpactGraph's deterministic
+static analyzer directly to your coding agent over stdio MCP (`impactgraph mcp`, zero extra dependencies):
+
+```bash
+# Claude Code
+claude mcp add impactgraph -- npx impactgraph mcp
+```
+
+Or in `.mcp.json` / Cursor MCP config:
+
+```json
+{
+  "mcpServers": {
+    "impactgraph": {
+      "command": "npx",
+      "args": ["impactgraph", "mcp"]
+    }
+  }
+}
+```
+
+Exposes three read-only tools: `impactgraph_analyze`, `impactgraph_validate_journeys`, and `impactgraph_explain`.
 
 ## Opt-in framework adapters (experimental)
 

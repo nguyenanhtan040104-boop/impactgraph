@@ -113,11 +113,28 @@ export function renderText(r: ImpactReport): string {
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 
-const CSS = `body{font:16px/1.5 system-ui,sans-serif;max-width:70rem;margin:1rem auto;padding:0 1rem;color:#1b1b1b;background:#fff}
-@media (prefers-color-scheme:dark){body{color:#eaeaea;background:#161616}th,td{border-color:#444}}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top}
-.banner{border:2px solid currentColor;padding:.5rem 1rem;font-weight:bold}
-.level{font-weight:bold}code{font-family:ui-monospace,monospace}summary{cursor:pointer}`;
+const CSS = `:root{--bg:#f8fafc;--card:#ffffff;--fg:#0f172a;--muted:#475569;--border:#e2e8f0;--code-bg:#f1f5f9;--s-fg:#1e40af;--p-bg:#fef3c7;--p-fg:#92400e}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111827;--fg:#f1f5f9;--muted:#94a3b8;--border:#1f2937;--code-bg:#1e293b;--s-fg:#93c5fd;--p-bg:#451a03;--p-fg:#fcd34d}}
+*{box-sizing:border-box}
+body{font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:74rem;margin:0 auto;padding:2rem 1.25rem;color:var(--fg);background:var(--bg)}
+header,section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+h1{font-size:1.5rem;margin:0 0 .5rem;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:0 0 .75rem;letter-spacing:-.01em}
+p{margin:.4rem 0}
+footer{color:var(--muted);font-size:.875rem;padding:.25rem .5rem}
+table{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:.925rem}
+caption{text-align:left;color:var(--muted);font-size:.875rem;margin-bottom:.6rem}
+th,td{border-bottom:1px solid var(--border);padding:.65rem .75rem;text-align:left;vertical-align:top}
+thead th{background:var(--code-bg);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+.banner{border:2px solid var(--p-fg);background:var(--p-bg);color:var(--p-fg);border-radius:8px;padding:.6rem 1rem;font-weight:600;margin:.75rem 0}
+.level{font-weight:700;white-space:nowrap;color:var(--s-fg)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--code-bg);padding:.12rem .35rem;border-radius:4px;overflow-wrap:anywhere}
+details{margin-top:.15rem}
+summary{cursor:pointer;font-weight:500;color:var(--s-fg)}
+details[open] summary{margin-bottom:.5rem}
+ol,ul{padding-left:1.35rem;margin:.4rem 0}
+li{margin:.3rem 0}`;
 
 export function renderHtml(r: ImpactReport): string {
   const e = escapeHtml;
