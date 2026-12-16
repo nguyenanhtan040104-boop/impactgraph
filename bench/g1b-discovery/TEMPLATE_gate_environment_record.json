@@ -21,7 +21,7 @@
   "verificationRun": { "specFileCount": "<fill: 131 expected, a different number is reported>", "passed": "<fill>", "skipped": "<fill>", "failed": "<fill: list with a reason for each spec excluded from ground truth>" },
   "stepMap": { "writer": "<fill: name>", "date": "<fill>", "sha256": "<fill>", "statementOfWhatWriterHasSeen": "<fill>", "reviewer": "<fill: write exactly: coordinating Codex chat; AI; non-blind; completeness only; not A1 reviewer R or human Vendure review. Reference: DECISIONS row ed, ai-step-map/COMPLETENESS_REVIEW.md, SHA-256 937dde323f9e9d121b7b89c81932c63a0be7b1684d90d56322232e13ba8234fd. Compare stepMap.sha256 of this attempt with the raw map reviewed in row ed (1a5ec061b69454163603f779e9cf20df233b5a72c769c9e4fc6999efd3da50a8); a different hash means the review does not cover this map, stop and report>" },
   "baselineTests": { "named": "<fill>", "approvedBy": "<fill>", "approvalDecisionRow": "<fill>" },
-  "i3a": { "seed": 20261213, "recordSha256": "<fill: i3a-across-roots record>", "decision": "<fill>", "perConversion": "<fill: label, pool, result>" },
+  "i3a": { "seed": 20261215, "recordSha256": "<fill: i3a-across-roots record>", "decision": "<fill>", "perConversion": "<fill: label, pool, result>" },
   "i3b": { "seed": 20261214, "summaryPerConversion": "<fill: identity count and basis, causes, classified or drawn, needing review>" },
   "uReport": { "reportSha256": "<fill>", "rowsSha256": "<fill>", "lockedResultDecisionRow": "<fill>" },
   "cap": { "decisionRow": "<fill: id of the owner's row>", "decision": "<fill: no cap or cap number>", "registeredOn": "<fill: date>" },
@@ -38,7 +38,7 @@
     "mustReach": { "value": 20261210, "registeredOn": "<fill>" },
     "changeDraw": { "value": 20261211, "registeredOn": "<fill>" },
     "reviewSample": { "value": 20261212, "registeredOn": "<fill>" },
-    "i3a": { "value": 20261213, "registeredOn": "<fill>" },
+    "i3a": { "value": 20261215, "registeredOn": "<fill>" },
     "i3b": { "value": 20261214, "registeredOn": "<fill>" }
   }
 }

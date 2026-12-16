@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { RESERVED_GATE_SEEDS, i3aApplicability, i3bBuild, args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+import { BURNED_GATE_SEEDS, RESERVED_GATE_SEEDS, i3aApplicability, i3bBuild, args, decodeMappings, mulberry32, normalizeLf, originalPosition, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
 
 const a = args();
 for (const need of ["coverage-dir", "meta", "scope-root", "journey", "step-map", "i3-seed", "out"]) if (a[need] === undefined) throw new Error(`missing --${need}`);
@@ -20,7 +20,7 @@ for (const need of ["coverage-dir", "meta", "scope-root", "journey", "step-map",
 // --mode gate: --i3-seed must be 20261213 and --i3b-seed 20261214. --mode exploratory: no reserved gate seed, --i3b-seed required. Only with --mode the output gets i3a.applicability and the i3b sample.
 const MODE = a.mode;
 if (MODE !== undefined && MODE !== "gate" && MODE !== "exploratory") throw new Error("--mode must be gate or exploratory");
-const reservedSeeds = Object.values(RESERVED_GATE_SEEDS);
+const reservedSeeds = [...Object.values(RESERVED_GATE_SEEDS), ...BURNED_GATE_SEEDS];
 const i3aSeed = Number(a["i3-seed"]), i3bSeed = a["i3b-seed"] === undefined ? undefined : Number(a["i3b-seed"]);
 if (!Number.isSafeInteger(i3aSeed) || i3aSeed < 0 || i3aSeed > 0xffffffff) throw new Error("--i3-seed must be an unsigned 32-bit integer");
 if (i3bSeed !== undefined && (!Number.isSafeInteger(i3bSeed) || i3bSeed < 0 || i3bSeed > 0xffffffff)) throw new Error("--i3b-seed must be an unsigned 32-bit integer");
@@ -74,8 +74,8 @@ function functionNodes(path) {
       ts.forEachChild(n, visit);
     };
     visit(sf);
-    // U23a: class heads (for implicit constructors) and export-from declarations (for TypeScript re-export getters)
-    out.classes = []; out.reexports = [];
+    // U23a & run-2 amendment (DECISIONS row es): class heads, export-from declarations, and enum declarations
+    out.classes = []; out.reexports = []; out.enums = [];
     const lineOf = (pos) => sf.getLineAndCharacterOfPosition(pos).line + 1;
     const visit2 = (n) => {
       if (ts.isClassDeclaration(n) && n.name) {
@@ -84,6 +84,7 @@ function functionNodes(path) {
         out.classes.push({ name: n.name.getText(sf), startLine: lineOf(n.getStart(sf)), firstMemberLine: first, hasCtor });
       }
       if (ts.isExportDeclaration(n) && n.moduleSpecifier) out.reexports.push({ startLine: lineOf(n.getStart(sf)), endLine: lineOf(n.getEnd()) });
+      if (ts.isEnumDeclaration(n)) out.enums.push({ startLine: lineOf(n.getStart(sf)) });
       ts.forEachChild(n, visit2);
     };
     visit2(sf);
@@ -101,12 +102,19 @@ function classify(path, line, v8Name) {
     // Decision U23a: TypeScript-generated functions with no source function. Own statuses, never merged into exact.
     if (v8Name === "get" && nodes.reexports.some((r) => r.startLine <= line && line <= r.endLine)) return "matched-reexport-getter";
     if (nodes.classes.some((c) => c.name === name && !c.hasCtor && c.startLine <= line && line < c.firstMemberLine)) return "matched-implicit-constructor";
+    if (v8Name === "" && nodes.enums.some((e) => e.startLine === line)) return "matched-enum-declaration";
     return "no-function-node-at-line";
   }
   if (at.some((n) => n.name === name || (n.name === "constructor" && (name === "constructor" || name === n.className)))) return "exact";
   // Decision U23 (owner, 2026-12-10): TypeScript emits a wrapper named __decorate.<x> around arrow functions written inside a decorator.
   // Such a function matches by POSITION when a function-like node inside a decorator covers the mapped line. Reported as its own status.
   if (v8Name.startsWith("__decorate.") && at.some((n) => n.inDecorator)) return "matched-decorator-position";
+  // Run-2 amendment (DECISIONS row es, lock 6.3a H1): qualified V8 name (Class.method) and unique anonymous source function at line. Own statuses, never merged into exact.
+  if (name.includes(".")) {
+    const tail = name.slice(name.lastIndexOf(".") + 1);
+    if (tail && at.some((n) => n.name === tail)) return "matched-qualified-v8-name";
+  }
+  if (name !== "" && at.length === 1 && at[0].name === "") return "matched-anonymous-at-line";
   return "name-mismatch";
 }
 
@@ -228,8 +236,8 @@ const allMapped = new Map();
 for (const v of [...Object.values(steps).map((x) => x.mapped), gap]) for (const [k, m] of v) allMapped.set(k, m);
 const pool = sortCandidates([...allMapped.entries()].map(([k, m]) => ({ file: m.file, symbol: `${m.name}@${m.line}`, key: k, status: m.status })));
 const sample = partialShuffle(pool, 30, mulberry32(i3aSeed));
-const MATCHED = new Set(["exact", "matched-decorator-position", "matched-reexport-getter", "matched-implicit-constructor"]);
-const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, matchedReexportGetter: sample.filter((x) => x.status === "matched-reexport-getter").length, matchedImplicitConstructor: sample.filter((x) => x.status === "matched-implicit-constructor").length, notExact: sample.filter((x) => !MATCHED.has(x.status)) };
+const MATCHED = new Set(["exact", "matched-decorator-position", "matched-reexport-getter", "matched-implicit-constructor", "matched-qualified-v8-name", "matched-anonymous-at-line", "matched-enum-declaration"]);
+const i3a = { seed: Number(a["i3-seed"]), poolSize: pool.length, sampleSize: sample.length, exact: sample.filter((x) => x.status === "exact").length, matchedDecoratorPosition: sample.filter((x) => x.status === "matched-decorator-position").length, matchedReexportGetter: sample.filter((x) => x.status === "matched-reexport-getter").length, matchedImplicitConstructor: sample.filter((x) => x.status === "matched-implicit-constructor").length, matchedQualifiedV8Name: sample.filter((x) => x.status === "matched-qualified-v8-name").length, matchedAnonymousAtLine: sample.filter((x) => x.status === "matched-anonymous-at-line").length, matchedEnumDeclaration: sample.filter((x) => x.status === "matched-enum-declaration").length, notExact: sample.filter((x) => !MATCHED.has(x.status)) };
 i3a.pass30of30 = sample.length === 30 && i3a.notExact.length === 0;
 // whole-run status counts (reported, not a pass criterion)
 const statusCounts = {};

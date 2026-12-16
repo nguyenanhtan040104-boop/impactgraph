@@ -4,7 +4,7 @@
 // and the output file is never overwritten. In gate mode the seed must be the reserved one for the purpose; in exploratory mode it must
 // NOT be a reserved gate seed (scope lock 8.4, U21, S13). NOT RUN: written for the DRAFT lock.
 import { readFileSync } from "node:fs";
-import { ALGORITHM_TEXT, DRAW_PURPOSES, RESERVED_GATE_SEEDS, REVIEW_SAMPLE_K, args, readUDecision, mulberry32, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
+import { ALGORITHM_TEXT, BURNED_GATE_SEEDS, DRAW_PURPOSES, RESERVED_GATE_SEEDS, REVIEW_SAMPLE_K, args, readUDecision, mulberry32, partialShuffle, readJson, sha256, sortCandidates, writeNew } from "./lib.mjs";
 
 const a = args();
 for (const need of ["candidates", "seed", "k", "mode", "purpose", "out"]) if (a[need] === undefined) throw new Error(`missing --${need}`);
@@ -13,7 +13,7 @@ if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Erro
 if (!Number.isSafeInteger(k) || k < 1) throw new Error("k must be a positive integer");
 if (!["gate", "exploratory"].includes(a.mode)) throw new Error("mode must be gate or exploratory");
 if (!DRAW_PURPOSES.includes(a.purpose)) throw new Error("purpose must be must-reach, change-draw or review-sample (I3a and I3b are sampled inside the converter)");
-const reserved = Object.values(RESERVED_GATE_SEEDS);
+const reserved = [...Object.values(RESERVED_GATE_SEEDS), ...BURNED_GATE_SEEDS];
 if (a.mode === "gate" && seed !== RESERVED_GATE_SEEDS[a.purpose]) throw new Error(`gate mode requires seed ${RESERVED_GATE_SEEDS[a.purpose]} for ${a.purpose}`);
 if (a.mode === "exploratory" && reserved.includes(seed)) throw new Error("exploratory mode must not use a reserved gate seed");
 

@@ -9,7 +9,7 @@
 //   no conversion with a pool of 30 or more: STOP, I3a cannot be evaluated; no claim that it passed
 // Exit codes: 0 the run may continue, 2 STOP (the record is written first and says why), 1 bad input (nothing is written).
 import { readFileSync } from "node:fs";
-import { RESERVED_GATE_SEEDS, args, i3aApplicability, readJson, sha256, writeNew } from "./lib.mjs";
+import { BURNED_GATE_SEEDS, RESERVED_GATE_SEEDS, args, i3aApplicability, readJson, sha256, writeNew } from "./lib.mjs";
 
 const a = args();
 for (const need of ["mode", "inputs", "out"]) if (a[need] === undefined || a[need] === true) { console.error(`missing --${need}`); process.exit(1); }
@@ -26,7 +26,7 @@ for (const it of items) {
   const i3a = j.i3a;
   if (!i3a || !Number.isInteger(i3a.poolSize) || !Number.isInteger(i3a.sampleSize) || !Array.isArray(i3a.notExact) || typeof i3a.pass30of30 !== "boolean") fail(`${it.label}: i3a record incomplete`);
   if (a.mode === "gate" && i3a.seed !== RESERVED_GATE_SEEDS.i3a) fail(`${it.label}: I3a seed ${i3a.seed} is not the registered ${RESERVED_GATE_SEEDS.i3a}`);
-  if (a.mode === "exploratory" && Object.values(RESERVED_GATE_SEEDS).includes(i3a.seed)) fail(`${it.label}: a reserved gate seed in an exploratory record`);
+  if (a.mode === "exploratory" && [...Object.values(RESERVED_GATE_SEEDS), ...BURNED_GATE_SEEDS].includes(i3a.seed)) fail(`${it.label}: a reserved gate seed in an exploratory record`);
   const applicability = i3aApplicability(i3a.poolSize);
   if (i3a.applicability !== applicability) fail(`${it.label}: applicability "${i3a.applicability}" does not match pool ${i3a.poolSize}`);
   const expectSample = i3a.poolSize === 0 ? 0 : Math.min(30, i3a.poolSize);

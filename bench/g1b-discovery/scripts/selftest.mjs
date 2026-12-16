@@ -115,7 +115,7 @@ check("i4 reports one test with a differing delta (union 3, intersection 1)", i4
 
 // ---------- registered seeds, review sample, I3a applicability, I3b sample (lock 6.3b and 7.2; DECISIONS rows dq, dt, du) ----------
 const lib = await import("./lib.mjs");
-check("registered gate seeds are the five owner values", JSON.stringify(lib.RESERVED_GATE_SEEDS) === JSON.stringify({ "must-reach": 20261210, "change-draw": 20261211, "review-sample": 20261212, i3a: 20261213, i3b: 20261214 }));
+check("registered gate seeds are the five owner values", JSON.stringify(lib.RESERVED_GATE_SEEDS) === JSON.stringify({ "must-reach": 20261210, "change-draw": 20261211, "review-sample": 20261212, i3a: 20261215, i3b: 20261214 }));
 const pairs = (n) => Array.from({ length: n }, (_, i) => ({ file: "C" + String(i + 1).padStart(2, "0"), symbol: "J1-S" + ((i % 3) + 1) }));
 const drawArgs = (cand, seed, k, mode, purpose, out) => ["--candidates", cand, "--seed", String(seed), "--k", String(k), "--mode", mode, "--purpose", purpose, "--out", join(tmp, out)];
 const c25 = w("pairs25.json", JSON.stringify(pairs(25))), c25r = w("pairs25r.json", JSON.stringify(pairs(25).reverse())), c19 = w("pairs19.json", JSON.stringify(pairs(19))), c20 = w("pairs20.json", JSON.stringify(pairs(20)));
@@ -131,7 +131,7 @@ check("review sample with 19 pairs stops and says it is not sufficient", !few.ok
 const d20 = run("draw.mjs", drawArgs(c20, 20261212, 20, "gate", "review-sample", "rs5.json"));
 const rs5 = JSON.parse(readFileSync(join(tmp, "rs5.json"), "utf8"));
 check("review sample with exactly 20 pairs takes all 20", rs5.selected.length === 20 && new Set(rs5.selected.map((x) => x.file)).size === 20);
-for (const s of [20261210, 20261211, 20261212, 20261213, 20261214]) check("exploratory draw refuses reserved seed " + s, !run("draw.mjs", drawArgs(c25, s, 5, "exploratory", "review-sample", "ex" + s + ".json"), true).ok);
+for (const s of [20261210, 20261211, 20261212, 20261213, 20261214, 20261215]) check("exploratory draw refuses reserved seed " + s, !run("draw.mjs", drawArgs(c25, s, 5, "exploratory", "review-sample", "ex" + s + ".json"), true).ok);
 check("must-reach gate draw needs seed 20261210 and, since row dy, the u decision", !run("draw.mjs", drawArgs(c25, 20261212, 5, "gate", "must-reach", "mr1.json"), true).ok && /STOP \(6\.6\)/.test(run("draw.mjs", drawArgs(c25, 20261210, 5, "gate", "must-reach", "mr2.json"), true).out));
 check("draw.mjs does not draw I3a or I3b (they are sampled in the converter)", !run("draw.mjs", drawArgs(c25, 20261213, 5, "gate", "i3a", "i3a1.json"), true).ok);
 check("I3a applicability: 0 not applicable, 1 and 29 stop, 30 and 31 evaluate", lib.i3aApplicability(0) === "not-applicable" && lib.i3aApplicability(1) === "insufficient-pool-stop" && lib.i3aApplicability(29) === "insufficient-pool-stop" && lib.i3aApplicability(30) === "evaluate-30-of-30" && lib.i3aApplicability(31) === "evaluate-30-of-30");
@@ -145,9 +145,9 @@ check("I3b: 200 functions are all classified", s200.classifyAll === true && s200
 check("I3b: 201 functions give exactly 100, distinct, from the frame", s201.classifyAll === false && s201.selected.length === 100 && new Set(s201.selected.map((x) => x.file + x.symbol)).size === 100 && s201.frameCount === 201);
 check("I3b: the same seed gives the same 100 (no new draw), another seed another selection", JSON.stringify(s201.selected) === JSON.stringify(s201b.selected) && JSON.stringify(s201.selected) !== JSON.stringify(s201c.selected));
 const cv = (argv) => run("coverage-to-functions.mjs", ["--coverage-dir", "x", "--meta", "x", "--scope-root", "x", "--journey", "J", "--step-map", "x", "--out", join(tmp, "never.json"), ...argv], true);
-check("converter, gate mode: refuses an I3a seed other than 20261213", /requires --i3-seed 20261213/.test(cv(["--mode", "gate", "--i3-seed", "7", "--i3b-seed", "20261214"]).out));
-check("converter, gate mode: refuses an I3b seed other than 20261214", /requires --i3b-seed 20261214/.test(cv(["--mode", "gate", "--i3-seed", "20261213", "--i3b-seed", "8"]).out));
-check("converter refuses a reserved seed without gate mode", /only with --mode gate/.test(cv(["--mode", "exploratory", "--i3-seed", "20261213", "--i3b-seed", "8"]).out) && /only with --mode gate/.test(cv(["--i3-seed", "20261212"]).out));
+check("converter, gate mode: refuses an I3a seed other than 20261215", /requires --i3-seed 20261215/.test(cv(["--mode", "gate", "--i3-seed", "7", "--i3b-seed", "20261214"]).out) && /requires --i3-seed 20261215/.test(cv(["--mode", "gate", "--i3-seed", "20261213", "--i3b-seed", "20261214"]).out));
+check("converter, gate mode: refuses an I3b seed other than 20261214", /requires --i3b-seed 20261214/.test(cv(["--mode", "gate", "--i3-seed", "20261215", "--i3b-seed", "8"]).out));
+check("converter refuses a reserved seed without gate mode", /only with --mode gate/.test(cv(["--mode", "exploratory", "--i3-seed", "20261213", "--i3b-seed", "8"]).out) && /only with --mode gate/.test(cv(["--mode", "exploratory", "--i3-seed", "20261215", "--i3b-seed", "8"]).out) && /only with --mode gate/.test(cv(["--i3-seed", "20261212"]).out));
 check("converter: --i3b-seed needs a mode, exploratory mode needs --i3b-seed", /needs --mode/.test(cv(["--i3-seed", "7", "--i3b-seed", "8"]).out) && /needs --i3b-seed/.test(cv(["--mode", "exploratory", "--i3-seed", "7"]).out));
 
 // ---------- I3b identities joined to cause and review entries (row dv) ----------
@@ -193,7 +193,7 @@ const fxs = m2.ok ? JSON.parse(readFileSync(join(tmp, "fx-small.json"), "utf8"))
 check("converter in a mode, 3 identities: all classified, the review list holds all three", m2.ok && fxs.i3b.sample.classifyAll === true && fxs.i3b.sample.selectedCount === 3 && fxs.i3b.needsHumanReview.length === 3, m2.out);
 
 // ---------- I3a across roots: whole-run stop rule (row dw) ----------
-const conv = (name, pool, { notExact = 0, seed = 20261213, mode = "gate", applicability } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, i3a: { seed, poolSize: pool, sampleSize: pool === 0 ? 0 : Math.min(30, pool), notExact: Array.from({ length: notExact }, (_, i) => ({ key: "k" + i })), pass30of30: Math.min(30, pool) === 30 && notExact === 0, applicability: applicability ?? lib.i3aApplicability(pool) } }));
+const conv = (name, pool, { notExact = 0, seed = 20261215, mode = "gate", applicability } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, i3a: { seed, poolSize: pool, sampleSize: pool === 0 ? 0 : Math.min(30, pool), notExact: Array.from({ length: notExact }, (_, i) => ({ key: "k" + i })), pass30of30: Math.min(30, pool) === 30 && notExact === 0, applicability: applicability ?? lib.i3aApplicability(pool) } }));
 let n = 0;
 const agg = (spec, mode = "gate") => { const out = join(tmp, "agg" + ++n + ".json"); const r = run("i3a-across-roots.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out], true); return { ...r, rec: existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null, out }; };
 const p0a = conv("p0a", 0), p0b = conv("p0b", 0), p29 = conv("p29", 29), p30 = conv("p30", 30), p30bad = conv("p30bad", 30, { notExact: 1 }), p45 = conv("p45", 45), p1 = conv("p1", 1);
@@ -210,21 +210,21 @@ check("a failing root stops the run although another root is 30 of 30", !gmix.ok
 const gOne = agg([["A", p1], ["B", p45]]);
 check("a root of 1 function stops the run even when another root has 45", !gOne.ok && gOne.rec.decision === "stop" && gOne.rec.conversions[0].result === "stop-insufficient-pool");
 check("two roots of 30 and 45, both 30 of 30: continue", agg([["A", p30], ["B", p45]]).ok);
-const withU = w("withu.json", JSON.stringify({ mode: "gate", journey: "J4", scopeRoot: "empty-root", steps: { "J4-S1": { mappedCount: 0, unmappedInScopeCount: 26, unmappedShare_u: 1 } }, i3b: { countBasis: "V8 identity: file, V8 start offset, V8 function name", unmappedInScopeCount: 39, causeCounts: { "anonymous-needs-review": 25 }, needsHumanReview: new Array(31).fill({}), sample: { classifyAll: true, selectedCount: 39 } }, i3a: { seed: 20261213, poolSize: 0, sampleSize: 0, notExact: [], pass30of30: false, applicability: "not-applicable" } }));
+const withU = w("withu.json", JSON.stringify({ mode: "gate", journey: "J4", scopeRoot: "empty-root", steps: { "J4-S1": { mappedCount: 0, unmappedInScopeCount: 26, unmappedShare_u: 1 } }, i3b: { countBasis: "V8 identity: file, V8 start offset, V8 function name", unmappedInScopeCount: 39, causeCounts: { "anonymous-needs-review": 25 }, needsHumanReview: new Array(31).fill({}), sample: { classifyAll: true, selectedCount: 39 } }, i3a: { seed: 20261215, poolSize: 0, sampleSize: 0, notExact: [], pass30of30: false, applicability: "not-applicable" } }));
 const gu = agg([["E", withU], ["B", p30]]);
 check("a root of pool 0 keeps its own u and I3b in the record while the run continues; no max over roots appears", gu.ok && gu.rec.decision === "continue" && gu.rec.conversions[0].uPerStep["J4-S1"].unmappedShare_u === 1 && gu.rec.conversions[0].i3b.unmappedInScopeCount === 39 && gu.rec.conversions[0].i3b.needsHumanReviewCount === 31 && !/unmappedShare_u/.test(JSON.stringify({ ...gu.rec, conversions: undefined })) && /does not mean/.test(gu.rec.statement) && JSON.stringify(gu.rec.conversions[1].uPerStep) === "{}");
 check("every conversion carries the sha256 of its file and its own pool", g030.rec.conversions.every((c, i) => c.fileSha256 === sha256(readFileSync([p0a, p30][i], "utf8")) && c.poolSize === [0, 30][i]));
 check("the record is not overwritten", !run("i3a-across-roots.mjs", ["--mode", "gate", "--inputs", "A=" + p30, "--out", g030.out], true).ok && JSON.parse(readFileSync(g030.out, "utf8")).decision === "continue");
 const aggBad = (name, spec, mode = "gate") => { const out = join(tmp, "bad-" + name + ".json"); const r = run("i3a-across-roots.mjs", ["--mode", mode, "--inputs", spec.map(([l, p]) => l + "=" + p).join(","), "--out", out], true); return !r.ok && !existsSync(out) && /Error:/.test(r.out); };
 check("gate mode refuses a conversion written with another mode", aggBad("mode", [["A", conv("expl", 30, { mode: "exploratory", seed: 7 })]]));
-check("gate mode refuses an I3a seed other than 20261213", aggBad("seed", [["A", conv("sd", 30, { seed: 7 })]]));
-check("exploratory mode refuses a reserved gate seed", aggBad("res", [["A", conv("rs", 30, { mode: "exploratory", seed: 20261213 })]], "exploratory"));
+check("gate mode refuses an I3a seed other than 20261215", aggBad("seed", [["A", conv("sd", 30, { seed: 7 })]]));
+check("exploratory mode refuses a reserved gate seed", aggBad("res", [["A", conv("rs", 30, { mode: "exploratory", seed: 20261213 })]], "exploratory") && aggBad("res2", [["A", conv("rs2", 30, { mode: "exploratory", seed: 20261215 })]], "exploratory"));
 check("a conversion whose applicability does not match its pool is refused", aggBad("app", [["A", conv("ap", 0, { applicability: "evaluate-30-of-30" })]]));
 check("a duplicate label is refused", aggBad("dup", [["A", p30], ["A", p45]]));
 check("a conversion written without --mode is refused", aggBad("nomode", [["A", w("nomode.json", JSON.stringify({ i3a: { seed: 7, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true } }))]]));
 
 // ---------- u report and the mandatory stop before the must-reach draw (row dy) ----------
-const uconv = (name, steps, { mode = "gate", seed = 20261213 } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, steps, i3a: { seed, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true, applicability: "evaluate-30-of-30" }, i3b: { countBasis: "V8 identity: file, V8 start offset, V8 function name", unmappedInScopeCount: 39, causeCounts: { "anonymous-needs-review": 25 }, needsHumanReview: [{}, {}], srcWrittenFiles: ["a.ts"], sample: { classifyAll: true, selectedCount: 39 } } }));
+const uconv = (name, steps, { mode = "gate", seed = 20261215 } = {}) => w(name + ".json", JSON.stringify({ mode, journey: "J4", scopeRoot: "root-" + name, steps, i3a: { seed, poolSize: 30, sampleSize: 30, notExact: [], pass30of30: true, applicability: "evaluate-30-of-30" }, i3b: { countBasis: "V8 identity: file, V8 start offset, V8 function name", unmappedInScopeCount: 39, causeCounts: { "anonymous-needs-review": 25 }, needsHumanReview: [{}, {}], srcWrittenFiles: ["a.ts"], sample: { classifyAll: true, selectedCount: 39 } } }));
 const S1 = { "J4-S1": { mappedCount: 0, unmappedInScopeCount: 26, unmappedShare_u: 1 }, "J4-S2": { mappedCount: 0, unmappedInScopeCount: 0, unmappedShare_u: null } };
 const S2 = { "J4-S1": { mappedCount: 90, unmappedInScopeCount: 10, unmappedShare_u: 0.1 }, "J4-S2": { mappedCount: 50, unmappedInScopeCount: 0, unmappedShare_u: 0 } };
 const uA = uconv("ua", S1), uB = uconv("ub", S2);
