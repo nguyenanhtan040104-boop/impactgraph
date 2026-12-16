@@ -13,14 +13,14 @@ import { RESERVED_GATE_SEEDS, REVIEW_SAMPLE_K, args, normalizeLf, ordinalCompare
 
 export const PINNED_COMMIT = "13b5a596ca20c251c4e0005a091cc2d7354021e3";
 export const L_HEADER = ["change_id", "category", "file", "symbol", "journey", "step", "impact", "impact_basis", "chain", "confidence"];
-export const R_PASS2_HEADER = ["change_id", "step", "selection", "l_impact", "r_pass1_impact", "verdict", "reason", "chain_check"];
+export const R_PASS2_HEADER = ["change_id", "step", "selection", "l_impact", "r_pass1_impact", "verdict", "reason", "chain_check", "dispatch_dependent", "static_chain_verified"];
 export const R_PASS3_HEADER = ["pair_id", "level", "dispatch_kind", "hops_verified", "note"];
 export const DISPATCH_KINDS = ["none", "event-bus", "payment-handler", "fulfillment-handler", "strategies", "state-machines", "di-decorators", "args-any"];
 export const MAX_DISAGREEMENTS = 2;
 
 const pairKey = (c, s) => `${c}|${s}`;
 const journeyOf = (s) => s.split("-")[0];
-const DISPATCH_RE = /\b(event\s*bus|eventbus|payment\s*handler|paymentmethodhandler|fulfil+ment\s*handler|fulfillmenthandler|strateg(?:y|ies)|state\s*machine|@inject|di\s*container|decorator|dispatch|interceptor|subscriber)\b/i;
+export const DISPATCH_RE = /\b(event[\s-]*bus|eventbus|payment[\s-]*handler|paymentmethodhandler|fulfil+ment[\s-]*handler|fulfillmenthandler|strateg(?:y|ies)|state[\s-]*machine|@inject|di[\s-]*container|decorator|dispatch|interceptor|subscriber)\b/i;
 
 function checkSampleDoc(sample) {
   if (sample.purpose !== "review-sample") throw new Error(`sample purpose must be "review-sample", got ${JSON.stringify(sample.purpose)}`);
@@ -201,6 +201,8 @@ export function prepareRPass2({ labelsJoinedPath, rPass1Path, samplePath, runsPa
       verdict: "",
       reason: "",
       chain_check: "",
+      dispatch_dependent: "",
+      static_chain_verified: "",
     });
     if (r.reachable === "not-executed") {
       const holders = groups.filter((g) => g.docs.every((d) => d.doc.steps?.[r.step]));
@@ -248,14 +250,15 @@ export function validateRPass2({ pass2Path, inputsPath }) {
     if (!["agree", "disagree", "unsure"].includes(r.verdict)) problems.push(`${k}: invalid verdict "${r.verdict}"`);
     if (!r.reason.trim()) problems.push(`${k}: reason must not be empty`);
     if (!["verified", "not-verified", "not-applicable"].includes(r.chain_check)) problems.push(`${k}: invalid chain_check "${r.chain_check}"`);
+    if (!["yes", "no", "unsure"].includes(r.dispatch_dependent)) problems.push(`${k}: invalid dispatch_dependent "${r.dispatch_dependent}"`);
+    if (!["yes", "no", "unsure", "not-applicable"].includes(r.static_chain_verified)) problems.push(`${k}: invalid static_chain_verified "${r.static_chain_verified}"`);
   }
   for (const k of expected.keys()) if (!seen.has(k)) problems.push(`missing row ${k}`);
   return { rows: rows.length, problems };
 }
 
-export function validateRPass3({ pass3Path, reportedPath }) {
-  const rep = readJson(reportedPath);
-  const expected = new Map((rep.pairs ?? []).map((p) => [p.pair_id, p]));
+export function validateRPass3Rows({ pass3Path, reportedPairs }) {
+  const expected = new Map((reportedPairs ?? []).map((p) => [p.pair_id, p]));
   const { header, rows } = parseCsv(normalizeLf(readFileSync(pass3Path, "utf8")));
   const problems = [];
   for (const h of R_PASS3_HEADER) if (!header.includes(h)) problems.push(`missing column ${h}`);
@@ -279,6 +282,11 @@ export function validateRPass3({ pass3Path, reportedPath }) {
   }
   for (const k of expected.keys()) if (!seen.has(k)) problems.push(`missing reported pair ${k}`);
   return { rows: rows.length, problems };
+}
+
+export function validateRPass3({ pass3Path, reportedPath }) {
+  const rep = readJson(reportedPath);
+  return validateRPass3Rows({ pass3Path, reportedPairs: rep.pairs ?? [] });
 }
 
 if (process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("lr-gate.mjs")) {

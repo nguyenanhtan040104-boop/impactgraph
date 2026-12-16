@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { args, normalizeLf, ordinalCompare, parseCsv, readJson, sha256, toCsv, writeNew } from "./lib.mjs";
-import { R_PASS3_HEADER, validateRPass3 } from "./lr-gate.mjs";
+import { R_PASS3_HEADER, validateRPass3Rows } from "./lr-gate.mjs";
 
 const RANK = { confirmed: 4, strongly_supported: 3, potential: 2, unknown: 1, "no-evidence": 0 };
 const normStep = (s) => s.toLowerCase().replace("-", "_");
@@ -90,7 +90,7 @@ export function extractPass3({ runDir, changesPath, entrypointsPath, outDir }) {
   return { pairCount: pairs.length, jsonSha256: sha256(jsonText), csvSha256: sha256(csvText) };
 }
 
-export function buildEvalInputs({ runDir, changesPath, entrypointsPath, rPass3Path, analyzerCommit, outPairPath, mrRunDir, mustReachPath, outMrPath }) {
+export function buildEvalInputs({ runDir, changesPath, entrypointsPath, rPass3Path, rPass2Path, analyzerCommit, outPairPath, mrRunDir, mustReachPath, outMrPath }) {
   const changes = readJson(changesPath);
   const steps = Object.keys(readJson(entrypointsPath));
   const reported = [];
@@ -104,29 +104,38 @@ export function buildEvalInputs({ runDir, changesPath, entrypointsPath, rPass3Pa
       if (level !== "no-evidence") reported.push({ pair_id: `${c.change_id}|${step}`, change_id: c.change_id, step, level });
     }
   }
-  // Validate r-pass3.csv against the reported pairs before building pair-report.json.
-  const tmpReported = { pairs: reported };
-  const { header, rows } = parseCsv(normalizeLf(readFileSync(rPass3Path, "utf8")));
-  for (const h of R_PASS3_HEADER) if (!header.includes(h)) throw new Error(`r-pass3.csv missing column ${h}`);
-  const pass3Map = new Map();
-  for (const r of rows) {
-    if (pass3Map.has(r.pair_id)) throw new Error(`r-pass3.csv duplicate pair_id ${r.pair_id}`);
-    pass3Map.set(r.pair_id, r);
+  // Enforce full catalog 9.2 + hops_verified validation on r-pass3.csv (DECISIONS row fd fix).
+  const val3 = validateRPass3Rows({ pass3Path: rPass3Path, reportedPairs: reported });
+  if (val3.problems.length) throw new Error("r-pass3.csv validation failed:\n  " + val3.problems.slice(0, 20).join("\n  "));
+
+  const { rows } = parseCsv(normalizeLf(readFileSync(rPass3Path, "utf8")));
+  const pass3Map = new Map(rows.map((r) => [r.pair_id, r]));
+
+  // Lock 9.3 union: optional --r-pass2 merges reviewer's dispatch_dependent annotation on L's chain.
+  const pass2Map = new Map();
+  if (rPass2Path) {
+    const p2 = parseCsv(normalizeLf(readFileSync(rPass2Path, "utf8")));
+    for (const r of p2.rows) pass2Map.set(`${r.change_id}|${r.step}`, r);
   }
+
   const pairOut = [];
   for (const p of reported.sort((a, b) => ordinalCompare(a.pair_id, b.pair_id))) {
     const r3 = pass3Map.get(p.pair_id);
-    if (!r3) throw new Error(`r-pass3.csv missing reported pair ${p.pair_id}`);
-    if (r3.level !== p.level) throw new Error(`${p.pair_id}: r-pass3 level "${r3.level}" != analyzer level "${p.level}"`);
     const kinds = r3.dispatch_kind.split("|").map((s) => s.trim()).filter(Boolean);
-    const dispatchDependent = !kinds.includes("none");
-    // Lock 8.5 rule 6 & 9.3: unsure counts as not verified (false).
+    const r3Dispatch = !kinds.includes("none");
+    const r2 = pass2Map.get(p.pair_id);
+    const r2Dispatch = r2?.dispatch_dependent === "yes";
+    const dispatchDependent = r3Dispatch || r2Dispatch;
+    // Lock 8.5 rule 6 & 9.3: unsure counts as not verified (false). If flagged by both pass 2 and pass 3, both must be verified.
     const entry = { change_id: p.change_id, step: p.step, level: p.level, dispatchDependent };
-    if (dispatchDependent) entry.staticChainVerified = r3.hops_verified === "yes";
+    if (dispatchDependent) {
+      const v3 = !r3Dispatch || r3.hops_verified === "yes";
+      const v2 = !r2Dispatch || r2.static_chain_verified === "yes";
+      entry.staticChainVerified = v3 && v2;
+    }
     pairOut.push(entry);
   }
-  if (pass3Map.size !== reported.length) throw new Error(`r-pass3.csv has ${pass3Map.size} rows, expected ${reported.length}`);
-  const pairDoc = { analyzerCommit, rPass3Sha256: sha256(readFileSync(rPass3Path)), pairs: pairOut };
+  const pairDoc = { analyzerCommit, rPass3Sha256: sha256(readFileSync(rPass3Path)), ...(rPass2Path ? { rPass2Sha256: sha256(readFileSync(rPass2Path)) } : {}), pairs: pairOut };
   const pairText = JSON.stringify(pairDoc, null, 2);
   writeNew(outPairPath, pairText);
 
@@ -162,6 +171,7 @@ if (process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("gate-adapte
         changesPath: resolve(a.changes),
         entrypointsPath: resolve(a.entrypoints),
         rPass3Path: resolve(a["r-pass3"]),
+        rPass2Path: typeof a["r-pass2"] === "string" ? resolve(a["r-pass2"]) : undefined,
         analyzerCommit: String(a["analyzer-commit"]),
         outPairPath: resolve(a["out-pair"]),
         mrRunDir: typeof a["mr-run-dir"] === "string" ? resolve(a["mr-run-dir"]) : undefined,

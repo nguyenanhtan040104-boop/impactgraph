@@ -560,7 +560,7 @@ check("clone-check: a modified tracked file is listed and the flag is false; the
       change_id: c.change_id, category: c.category, file: c.file, symbol: c.symbol, journey: "J1", step: s,
       impact: isImp ? "impacted" : "not-impacted",
       impact_basis: isImp ? "changes response" : "not reached",
-      chain: isImp && c.change_id === "C01" ? "fn1 (f1.ts:10) -> event bus -> A.s1 (a.ts:1)" : (isImp ? "fn (f.ts:10) -> A.s1 (a.ts:1)" : ""),
+      chain: isImp && c.change_id === "C01" ? "fn1 (f1.ts:10) -> [state-machine] -> A.s1 (a.ts:1)" : (isImp ? "fn (f.ts:10) -> A.s1 (a.ts:1)" : ""),
       confidence: "",
     });
   }
@@ -598,11 +598,12 @@ check("clone-check: a modified tracked file is listed and the flag is false; the
   const p2Dir = join(lrDir, "p2");
   const pr2 = run("lr-gate.mjs", ["prepare-r-pass2", "--labels-joined", join(lrDir, "labels-joined.csv"), "--r-pass1", join(lrDir, "r-pass1-ok.csv"), "--sample", join(lrDir, "sample-20.json"), "--runs", join(lrDir, "runs.json"), "--u-report", join(lrDir, "u-syn.json"), "--out-dir", p2Dir]);
   const p2Blank = parseCsv(readFileSync(join(p2Dir, "r-pass2-blank.csv"), "utf8"));
-  const p2Filled = p2Blank.rows.map((r) => ({ ...r, verdict: "agree", reason: "checked against source", chain_check: "verified" }));
+  const p2Filled = p2Blank.rows.map((r) => ({ ...r, verdict: "agree", reason: "checked against source", chain_check: "verified", dispatch_dependent: r.change_id === "C01" && r.step === "J1-S1" ? "yes" : "no", static_chain_verified: r.change_id === "C01" && r.step === "J1-S1" ? "yes" : "not-applicable" }));
   writeFileSync(join(p2Dir, "r-pass2.csv"), toCsv(p2Blank.header, p2Filled));
   const v2Ok = run("lr-gate.mjs", ["validate-r-pass2", "--pass2", join(p2Dir, "r-pass2.csv"), "--inputs", join(p2Dir, "r-pass2-inputs.csv")]);
-  check("lr-gate: prepare-r-pass2 and validate-r-pass2 handle sample, dispatch, and not-executed evidence",
-    pr2.ok && p2Blank.rows.length >= 20 && v2Ok.ok && JSON.parse(readFileSync(join(p2Dir, "r-pass2-mechanical-evidence.json"), "utf8")).notExecutedCount === 1);
+  const p2HasHyphenDispatch = p2Blank.rows.some((r) => r.change_id === "C01" && r.step === "J1-S1" && r.selection.includes("dispatch"));
+  check("lr-gate: prepare-r-pass2 and validate-r-pass2 handle hyphenated dispatch tags, 2 Lock 8.5 columns, and not-executed evidence",
+    pr2.ok && p2Blank.rows.length >= 20 && p2HasHyphenDispatch && p2Blank.header.includes("dispatch_dependent") && p2Blank.header.includes("static_chain_verified") && v2Ok.ok && JSON.parse(readFileSync(join(p2Dir, "r-pass2-mechanical-evidence.json"), "utf8")).notExecutedCount === 1);
 
   // 3. gate-adapter: extract-pass3 -> validate-r-pass3 -> build-eval -> evaluate-g1b --mode gate
   const adDir = join(tmp, "gate-adapter"); mkdirSync(adDir, { recursive: true });
@@ -644,18 +645,22 @@ check("clone-check: a modified tracked file is listed and the flag is false; the
   check("lr-gate: validate-r-pass3 accepts catalog 9.2 kinds and rejects unknown kind or not-applicable on confirmed/strong dispatch",
     v3Ok.ok && !v3Bad.ok && /invalid dispatch_kind/.test(v3Bad.out) && /must have hops_verified/.test(v3Bad.out));
 
-  // Build eval inputs and run evaluate-g1b.mjs --mode gate
+  // Build eval inputs: first verify build-eval refuses invalid r-pass3.csv, then test Lock 9.3 union with --r-pass2
+  const beBad = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3-bad.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report-bad.json")], true);
+  check("gate-adapter: build-eval refuses invalid r-pass3.csv via validateRPass3Rows", !beBad.ok && /r-pass3\.csv validation failed/.test(beBad.out));
+
   const mrManifest = [{ id: "C01", step: "J1-S1", symbol: "f1.ts#fn1@10" }];
   writeFileSync(join(adDir, "mr-manifest.json"), JSON.stringify(mrManifest));
-  const be = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report.json"), "--mr-run-dir", runDir, "--must-reach", join(adDir, "mr-manifest.json"), "--out-mr", join(adDir, "mr-report.json")]);
+  const be = run("gate-adapter.mjs", ["build-eval", "--run-dir", runDir, "--changes", join(lrDir, "changes.json"), "--entrypoints", join(lrDir, "entry.json"), "--r-pass3", join(p3Dir, "r-pass3.csv"), "--r-pass2", join(p2Dir, "r-pass2.csv"), "--analyzer-commit", "abc123", "--out-pair", join(adDir, "pair-report.json"), "--mr-run-dir", runDir, "--must-reach", join(adDir, "mr-manifest.json"), "--out-mr", join(adDir, "mr-report.json")]);
   const prOut = JSON.parse(readFileSync(join(adDir, "pair-report.json"), "utf8"));
+  const c01Entry = prOut.pairs.find((p) => p.change_id === "C01");
   const c02Entry = prOut.pairs.find((p) => p.change_id === "C02");
   writeFileSync(join(adDir, "baseline-b.json"), JSON.stringify({ reported: [{ change_id: "C01", step: "J1-S1" }] }));
   const lblHash = sha256(readFileSync(join(lrDir, "labels-joined.csv"), "utf8"));
   const ev = run("evaluate-g1b.mjs", ["--mode", "gate", "--labels", join(lrDir, "labels-joined.csv"), "--labels-sha256", lblHash, "--pair-report", join(adDir, "pair-report.json"), "--must-reach-report", join(adDir, "mr-report.json"), "--baseline", join(adDir, "baseline-b.json"), "--out", join(adDir, "metrics.json")]);
   const metrics = JSON.parse(readFileSync(join(adDir, "metrics.json"), "utf8"));
-  check("gate-adapter: build-eval maps unsure to staticChainVerified=false and feeds evaluate-g1b --mode gate cleanly",
-    be.ok && ev.ok && c02Entry.dispatchDependent === true && c02Entry.staticChainVerified === false && metrics.userImpact["G1b-D"].num === 1 && metrics.userImpact["G1b-D"].den === 1 && metrics.userImpact["G1b-D"].status === "fail" && metrics.reachability["G1b-1"].num === 1 && metrics.reachability["G1b-1"].den === 1);
+  check("gate-adapter: build-eval unions --r-pass2 dispatch (Lock 9.3), maps unsure to staticChainVerified=false, and feeds evaluate-g1b --mode gate cleanly",
+    be.ok && ev.ok && c01Entry.dispatchDependent === true && c01Entry.staticChainVerified === true && c02Entry.dispatchDependent === true && c02Entry.staticChainVerified === false && metrics.userImpact["G1b-D"].num === 1 && metrics.userImpact["G1b-D"].den === 2 && metrics.userImpact["G1b-D"].status === "fail" && metrics.reachability["G1b-1"].num === 1 && metrics.reachability["G1b-1"].den === 1);
 }
 
 console.log(failures === 0 ? "ALL SELF-TESTS PASSED" : `${failures} SELF-TEST(S) FAILED`);
